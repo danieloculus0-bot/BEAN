@@ -3,6 +3,7 @@ import json
 import sqlite3
 import tempfile
 import unittest
+from contextlib import closing
 from pathlib import Path
 from bean.optimization.autodev import canonical
 from bean.runtime.retained_catalog_worker import dispatch,source_function,oracle
@@ -13,11 +14,11 @@ class CatalogTests(unittest.TestCase):
         name="sequence_"+hashlib.sha256(canonical(expr)).hexdigest()[:16]
         with tempfile.TemporaryDirectory() as tmp:
             root=Path(tmp)
-            with sqlite3.connect(root/"verified_skills.sqlite") as db:
+            with closing(sqlite3.connect(root/"verified_skills.sqlite")) as db, db:
                 db.execute("CREATE TABLE verified_skills(name,objective,source,sha256)")
             def install(source):
                 sha=hashlib.sha256(source.encode()).hexdigest()
-                with sqlite3.connect(root/"verified_skills.sqlite") as db:
+                with closing(sqlite3.connect(root/"verified_skills.sqlite")) as db, db:
                     db.execute("DELETE FROM verified_skills")
                     db.execute("INSERT INTO verified_skills VALUES(?,?,?,?)",(name,"a"*64,source,sha))
                 row={"skill":name,"expression":expr,"candidate_sha256":sha,"objective_sha256":"a"*64,"passed":True,"acquisition_passed":True,"transfer":{"passed":True,"fresh_process":True,"source_sha256":sha},"transfer_count":20}
