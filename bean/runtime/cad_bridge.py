@@ -5,15 +5,15 @@ from pathlib import Path
 import subprocess
 
 CAD_PYTHON = Path("/opt/bean-cad/current/.venv/bin/python")
-OPS = {"inspect", "verify", "interference", "motion_scan"}
+OPS = {"inspect", "verify", "interference", "motion_scan", "gear_dimensions", "gear_pair", "fourbar", "inverse_kinematics", "motion_sequence", "swept_envelope"}
 MAX_BYTES = 4_000_000
 
 def cad_reason(args, task_ref=None):
-    if not isinstance(args, dict) or set(args) - {"operation","model","expect","volume_tolerance_mm3","driver","start","end","samples"}:
+    if not isinstance(args, dict) or set(args) - {"operation","model","expect","volume_tolerance_mm3","driver","start","end","samples","gear","mate","parameters"}:
         raise ValueError("Unsupported CAD arguments")
     operation = args.get("operation","inspect")
     if operation not in OPS:
-        raise ValueError("CAD operation must be inspect, verify, interference or motion_scan")
+        raise ValueError("Unsupported CAD operation")
     request = json.dumps({"version":1,**args},allow_nan=False,separators=(",",":")).encode()
     if len(request) > MAX_BYTES:
         raise ValueError("CAD request exceeds 4 MB")
@@ -37,8 +37,8 @@ def cad_reason(args, task_ref=None):
 def register_cad(orchestrator):
     if CAD_PYTHON.is_file() and os.access(CAD_PYTHON,os.X_OK):
         orchestrator.register("cad_reason",
-            "Exact local CAD geometry: {operation:inspect|verify|interference|motion_scan,model:{version:1,features:[...]},"
+            "Exact local CAD geometry: {operation:inspect|verify|interference|motion_scan|gear_dimensions|gear_pair|fourbar|inverse_kinematics|motion_sequence|swept_envelope,model:{version:1,features:[...]},"
             "expect?:{volume_mm3|area_mm2|bounds_mm|solid_count:{value:number or array,tolerance:number}},"
-            "volume_tolerance_mm3?:number,driver?:component_id,start?:number,end?:number,samples?:integer}. Model features are ordered native EZ-CAD sketch/extrude/revolve/sweep/loft/"
+            "volume_tolerance_mm3?:number,driver?:component_id,start?:number,end?:number,samples?:integer,gear?:object,mate?:object,parameters?:object}. Model features are ordered native EZ-CAD sketch/extrude/revolve/sweep/loft/"
             "hole/pattern/mirror/sheet_metal/component operations; dimensions mm. Returns geometric properties and "
             "explicit pass/fail, not engineering approval.",cad_reason)
