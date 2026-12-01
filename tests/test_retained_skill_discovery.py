@@ -4,6 +4,7 @@ from pathlib import Path
 import sqlite3
 import tempfile
 import unittest
+from contextlib import closing
 
 from bean.optimization.skill_incubator import (
     evaluate_retained_skill, list_retained_skills, persist_verified_skill,
@@ -42,7 +43,7 @@ class RetainedSkillDiscoveryTests(unittest.TestCase):
             self.assertTrue(result["passed"], result)
             self.assertEqual(result["test_count"], 1)
             self.assertEqual(result["source_sha256"], sha)
-            with sqlite3.connect(db) as connection:
+            with closing(sqlite3.connect(db)) as connection, connection:
                 connection.execute("UPDATE verified_skills SET source='tampered'")
             with self.assertRaises(ValueError):
                 list_retained_skills(db, name="double")
