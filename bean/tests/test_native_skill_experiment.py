@@ -111,7 +111,8 @@ def test_curiosity_proposes_executes_and_persists_real_skill_without_replay(worl
     assert len(model.calls) == 1
     assert "7, 14" not in model.calls[0][0]
     assert "(-3, -6)" not in model.calls[0][0]
-    assert (root / "skill_artifacts/validated/bean/skills/double.py").read_text() == GOOD
+    accepted = list((root / "skill_artifacts/validated").glob("*/bean/skills/double.py"))
+    assert len(accepted) == 1 and accepted[0].read_text() == GOOD
     restarted = GoalCycle({"run_experiment": handler(root, path, Model())})
     assert restarted.recover_interrupted() == 0
     assert restarted.poll_due() == []
@@ -196,7 +197,7 @@ def test_negative_holdout_stops_skill_creation_and_goals_do_not_repeat(world):
     assert observed["created_executable_code"] is False
     assert len(model.calls) == 1
     assert cycle.poll_due() == []
-    assert not (root / "skill_artifacts/validated/bean/skills/double.py").exists()
+    assert not list((root / "skill_artifacts").glob("validated/**/double.py"))
 
 
 def test_native_reasoning_experiments_still_route_to_original_handler(world):

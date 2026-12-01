@@ -45,7 +45,12 @@ def promote(*, report, output, journal_path, vault):
     sha = report.get("accepted_source")
     if not isinstance(sha, str) or len(sha) != 64 or any(c not in "0123456789abcdef" for c in sha):
         raise ValueError("invalid source digest")
-    source_path = Path(output) / "validated" / target
+    objective = report.get("objective")
+    if (not isinstance(objective, str) or len(objective) != 64
+            or any(c not in "0123456789abcdef" for c in objective)):
+        raise ValueError("invalid objective")
+    # Accepted sources are bound to their immutable objective (see autodev.run_cycle).
+    source_path = Path(output) / "validated" / objective / target
     if source_path.is_symlink() or not source_path.is_file():
         raise ValueError("validated source missing")
     source = source_path.read_text(encoding="utf-8")
