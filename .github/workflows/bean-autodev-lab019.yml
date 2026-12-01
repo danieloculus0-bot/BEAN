@@ -64,7 +64,8 @@ jobs:
           if report['status']=='validated_patch_written':
               assert not report['baseline']['passed']
               assert report['tests_passed']==7 and report['new_attempts']>=2
-              target=pathlib.Path('autodev-output/validated/bean/skills/clip_score.py')
+              # Accepted sources are objective-scoped: validated/<objective>/<target>.
+              target=pathlib.Path('autodev-output/validated')/report['objective']/report['target']
               assert target.is_file()
               assert hashlib.sha256(target.read_bytes()).hexdigest()==report['accepted_source']
               print('BEAN generated source SHA256:', report['accepted_source'])
@@ -110,7 +111,9 @@ jobs:
           python - <<'PY'
           import hashlib,json,pathlib
           report=json.loads(pathlib.Path("agent-evidence/autodev-output/report.json").read_text())
-          source=pathlib.Path("agent-evidence/autodev-output/validated/bean/skills/clip_score.py")
+          source=pathlib.Path("agent-evidence/autodev-output/validated")/report["objective"]/report["target"]
+          assert report["target"]=="bean/skills/clip_score.py"
+          pathlib.Path("agent-evidence/accepted_path.txt").write_text(str(source))
           assert report["status"]=="validated_patch_written"
           assert report["tests_passed"]==7
           assert hashlib.sha256(source.read_bytes()).hexdigest()==report["accepted_source"]
@@ -130,7 +133,7 @@ jobs:
             echo "Existing BEAN Lab019 generated code branch still awaits independent review."
             exit 0
           fi
-          cp agent-evidence/autodev-output/validated/bean/skills/clip_score.py \
+          cp "$(cat agent-evidence/accepted_path.txt)" \
              experiments/autodev/seed_project/bean/skills/clip_score.py
           # Preserve the full failed-then-successful search chain in this PR.
           mkdir -p experiments/autodev/history

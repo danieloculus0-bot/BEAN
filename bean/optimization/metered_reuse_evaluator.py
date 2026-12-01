@@ -13,6 +13,14 @@ import time
 from bean.optimization.reuse_outcome_ledger import append_reuse_outcome
 
 
+
+def _as_bytes(value):
+    if value is None:
+        return b""
+    if isinstance(value, str):
+        return value.encode("utf-8", errors="replace")
+    return bytes(value)
+
 def evaluate_and_record(database, *, skill, source_file, tests_file, argv,
                         experiment_id, condition, model_id, seed,
                         timeout_seconds=30, cwd=None, novel_test_set=False):
@@ -46,12 +54,14 @@ def evaluate_and_record(database, *, skill, source_file, tests_file, argv,
             check=False,
         )
         returncode = completed.returncode
-        stdout, stderr = completed.stdout, completed.stderr
+        stdout, stderr = _as_bytes(completed.stdout), _as_bytes(completed.stderr)
     except subprocess.TimeoutExpired as exc:
         timed_out = True
         returncode = None
-        stdout = exc.stdout or b""
-        stderr = exc.stderr or b""
+        # TimeoutExpired may carry partial output as bytes, str or None
+        # depending on platform and Python version; hash a stable byte form.
+        stdout = _as_bytes(exc.stdout)
+        stderr = _as_bytes(exc.stderr)
     except OSError as exc:
         # A missing evaluator executable is a failed attempt, not lost evidence.
         returncode = None

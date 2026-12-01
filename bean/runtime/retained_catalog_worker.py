@@ -5,6 +5,7 @@ Every returned value is checked against a host-authored reference evaluator.
 Lab metadata is a candidate claim, not authority to execute arbitrary code.
 """
 import ast
+from contextlib import closing
 import hashlib
 import json
 import math
@@ -121,7 +122,7 @@ def catalog(root,kind):
 def read_source(root,entry):
     db=Path(root)/"verified_skills.sqlite"
     if db.is_symlink() or not db.is_file():raise ValueError("skill database")
-    with sqlite3.connect(db.resolve().as_uri()+"?mode=ro",uri=True,timeout=2) as c:
+    with closing(sqlite3.connect(db.resolve().as_uri()+"?mode=ro",uri=True,timeout=2)) as c:
         rows=c.execute("SELECT source,sha256 FROM verified_skills WHERE name=? AND objective=?",
                        (entry["name"],entry["objective_sha256"])).fetchall()
     if len(rows)!=1:raise ValueError("ambiguous source")

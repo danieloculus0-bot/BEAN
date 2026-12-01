@@ -37,7 +37,8 @@ class RetainedReasoningAssimilationTests(unittest.TestCase):
                 register_retained_reasoning(orchestrator)
                 self.assertEqual(set(tools), {"reason_auto", "retained_strategy",
                     "discover_retained_policies", "apply_retained_policy",
-                    "infer_relations", "query_world_relations", "focused_world_memory"})
+                    "infer_relations", "query_world_relations", "focused_world_memory",
+                    "plan_state"})
                 joined = tools["infer_relations"]({
                     "facts": [["pump", "feeds", "pipe", "obs1"], ["pipe", "feeds", "tank", "obs2"]],
                     "patterns": [["?a", "feeds", "?b"], ["?b", "feeds", "?c"]],
