@@ -5,7 +5,7 @@ from pathlib import Path
 import subprocess
 
 CAD_PYTHON = Path("/opt/bean-cad/current/.venv/bin/python")
-OPS = {"inspect", "verify", "interference", "motion_scan", "gear_dimensions", "gear_pair", "fourbar", "inverse_kinematics", "motion_sequence", "swept_envelope"}
+OPS = {"inspect", "verify", "interference", "motion_scan", "gear_dimensions", "gear_pair", "fourbar", "inverse_kinematics", "motion_sequence", "swept_envelope", "sheet_inspect", "spatial_status", "spatial_inspect"}
 MAX_BYTES = 4_000_000
 
 def cad_reason(args, task_ref=None):
@@ -36,9 +36,11 @@ def cad_reason(args, task_ref=None):
 
 def register_cad(orchestrator):
     if CAD_PYTHON.is_file() and os.access(CAD_PYTHON,os.X_OK):
+        from bean.runtime.engineering_resources import EngineeringAdmission
+        orchestrator.cycle.register_admission('cad_reason', EngineeringAdmission().check)
         orchestrator.register("cad_reason",
-            "Exact local CAD geometry: {operation:inspect|verify|interference|motion_scan|gear_dimensions|gear_pair|fourbar|inverse_kinematics|motion_sequence|swept_envelope,model:{version:1,features:[...]},"
+            "Exact local CAD geometry: {operation:inspect|verify|interference|motion_scan|gear_dimensions|gear_pair|fourbar|inverse_kinematics|motion_sequence|swept_envelope|sheet_inspect|spatial_status|spatial_inspect,model:{version:1,features:[...]},"
             "expect?:{volume_mm3|area_mm2|bounds_mm|solid_count:{value:number or array,tolerance:number}},"
             "volume_tolerance_mm3?:number,driver?:component_id,start?:number,end?:number,samples?:integer,gear?:object,mate?:object,parameters?:object}. Model features are ordered native EZ-CAD sketch/extrude/revolve/sweep/loft/"
             "hole/pattern/mirror/sheet_metal/component operations; dimensions mm. Returns geometric properties and "
-            "explicit pass/fail, not engineering approval.",cad_reason)
+            "explicit pass/fail, not engineering approval. spatial_inspect accepts parameters:{capture_id:str} only; spatial_status requires no model. Heavy reconstruction is not enabled.",cad_reason)
