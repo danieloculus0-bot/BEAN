@@ -113,13 +113,24 @@ class NativeReasoningService:
                                   source_ref, probe_ids, observe, reward,
                                   budget=12, method="disagreement", seed=0,
                                   min_gain=0.08, validation_probe_ids=None,
-                                  include_products=False):
+                                  include_products=False, prior_mode="concrete"):
         """Reevaluate a saved numeric rule using fresh matched host feedback.
 
         The new decision is separately journaled; the parent decision and
         negative observations remain intact. Host rewards are not verified.
+
+        ``prior_mode="concrete"`` (legacy) lets the parent's exact rule steer
+        scarce probes. ``prior_mode="lineage"`` first measures, from this
+        lineage's own accepted rules, which abstraction level actually
+        persisted (exact rule, rule form with operands, or rule form only).
+        Only that level is carried forward: an exact level uses the legacy
+        concrete prior; a coarser level focuses probes and training ties on
+        same-form hypotheses; no persistent level means generic search.
+        Both modes keep the same reward budget, gates and acceptance rules.
         """
-        from .active_hypothesis import _vector, _sensor_fingerprint
+        from .active_hypothesis import (_vector, _sensor_fingerprint,
+                                        abstraction_persistence,
+                                        focus_rules_for)
         import math
 
         if self.closed:
@@ -131,6 +142,8 @@ class NativeReasoningService:
         if (type(min_gain) not in (int, float) or not math.isfinite(min_gain)
                 or min_gain < 0):
             raise ValueError("min_gain must be finite and nonnegative")
+        if prior_mode not in ("concrete", "lineage"):
+            raise ValueError("prior_mode must be 'concrete' or 'lineage'")
 
         trials = [event["data"] for event in self.bank.journal.events()
                   if event["kind"] == "trial" and event["data"].get(
@@ -145,6 +158,7 @@ class NativeReasoningService:
         # Treat every previously sampled probe in the ancestry as used
         # evidence: repeating it cannot count as fresh learning.
         used_probes, used_sensor_states, seen_receipts = set(), set(), set()
+        lineage_rules = []  # newest first while walking the ancestry
         complete_observation_history = True
         complete_sensor_history = True
         cursor = parent_receipt_id
@@ -153,6 +167,9 @@ class NativeReasoningService:
                 raise ValueError("Invalid hypothesis revision ancestry")
             seen_receipts.add(cursor)
             previous = by_receipt[cursor]["decision"]
+            lineage_rules.append(previous.get("selected_rule")
+                                 if previous.get("status") == "provisional_rule"
+                                 else None)
             observed = previous.get("observed_probe_ids")
             if observed is None:
                 # Historical receipts retained rewarded probes, not every
@@ -211,14 +228,36 @@ class NativeReasoningService:
         # caller-supplied answer. Only a structurally valid grammar rule can
         # bias the fresh experiment; unsupported priors remain evidence but
         # cannot silently expand the hypothesis language.
-        usable_prior = (prior if prior in generate(
-            dimensions, include_products=include_products) else None)
+        grammar = generate(dimensions, include_products=include_products)
+        usable_prior = prior if prior in grammar else None
+        probe_prior, focus, abstraction = usable_prior, None, None
+        if prior_mode == "lineage":
+            # BEAN measures persistence from its own accepted history; the
+            # host does not label which property of a task is stable.
+            abstraction = abstraction_persistence(lineage_rules[::-1])
+            level = abstraction["level"]
+            probe_prior = usable_prior if level == "exact" else None
+            if level not in (None, "exact"):
+                focus = focus_rules_for(
+                    level, abstraction["reference_rule"], grammar) or None
         fresh = discover(probe_ids=probe_ids, observe=observe_fresh, reward=reward,
                          budget=budget, method=method, seed=seed,
                          validation_probe_ids=validation_probe_ids,
                          include_products=include_products,
-                         prior_rule=usable_prior if method == "disagreement" else None)
+                         prior_rule=probe_prior if method == "disagreement" else None,
+                         focus_rules=focus if method == "disagreement" else None)
         fresh["retained_prior_eligible_for_probing"] = usable_prior is not None
+        if abstraction is not None:
+            fresh["prior_mode"] = "lineage"
+            fresh["lineage_abstraction"] = {
+                **abstraction,
+                "applied": ("concrete_prior" if probe_prior is not None
+                            and method == "disagreement"
+                            else "focus" if focus and method == "disagreement"
+                            else "none"),
+                "measured_from": "own_accepted_revision_ancestry",
+                "host_supplied_family_label": False,
+            }
         prior_regret = None
         if prior is not None:
             loss = 0.0

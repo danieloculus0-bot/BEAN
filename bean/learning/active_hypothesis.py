@@ -65,6 +65,63 @@ def generate(dimensions, *, include_products=False):
     return candidates
 
 
+ABSTRACTION_LEVELS = (
+    ("exact", ("kind", "lhs", "rhs", "polarity")),
+    ("kind_operands", ("kind", "lhs", "rhs")),
+    ("kind", ("kind",)),
+)
+
+
+def abstraction_persistence(history, *, threshold=0.75, min_transitions=2):
+    """Measure which description of past accepted rules actually persisted.
+
+    ``history`` is BEAN's own chronological sequence of selected rules from
+    one revision lineage (``None`` for an abstention). For each abstraction
+    level, persistence is the Laplace-smoothed fraction of consecutive
+    accepted rules that agreed at that level. The most specific level that
+    reaches ``threshold`` with at least ``min_transitions`` comparisons is
+    returned. Nothing about task families is supplied: if only the exact
+    rule recurs, ``exact`` wins; if only the rule's form recurs, ``kind``
+    wins; with too little history, no level is claimed.
+    """
+    if not isinstance(history, (list, tuple)):
+        raise ValueError("Lineage history must be a sequence")
+    accepted = [rule for rule in history if rule is not None]
+    if any(type(rule) is not dict for rule in accepted):
+        raise ValueError("Lineage history must contain rules or None")
+    transitions = max(0, len(accepted) - 1)
+    persistence = {}
+    for name, fields in ABSTRACTION_LEVELS:
+        matches = sum(
+            all(accepted[i].get(f) == accepted[i + 1].get(f) for f in fields)
+            for i in range(transitions))
+        persistence[name] = (matches + 1) / (transitions + 2)
+    level = None
+    if transitions >= min_transitions:
+        for name, _ in ABSTRACTION_LEVELS:
+            if persistence[name] >= threshold:
+                level = name
+                break
+    return {
+        "level": level,
+        "persistence": persistence,
+        "transitions": transitions,
+        "accepted_rules": len(accepted),
+        "reference_rule": accepted[-1] if accepted else None,
+        "threshold": threshold,
+        "min_transitions": min_transitions,
+    }
+
+
+def focus_rules_for(level, reference, rules):
+    """Grammar rules that share ``reference``'s description at ``level``."""
+    fields = dict(ABSTRACTION_LEVELS).get(level)
+    if fields is None or reference is None:
+        return []
+    return [rule for rule in rules
+            if all(rule.get(f) == reference.get(f) for f in fields)]
+
+
 def act(rule, state):
     if rule["kind"] == "constant":
         return rule["polarity"]
@@ -88,7 +145,7 @@ def _entropy(actions):
 def discover(*, probe_ids, observe, reward, budget=12, method="disagreement",
              seed=0, tolerance=0.12, min_gap=0.08,
              validation_probe_ids=None, include_products=False,
-             prior_rule=None):
+             prior_rule=None, focus_rules=None):
     """Choose and execute bounded resettable paired-intervention experiments.
 
     observe(probe_id) exposes ONLY the sensor vector. reward(probe_id, action)
@@ -153,6 +210,22 @@ def discover(*, probe_ids, observe, reward, budget=12, method="disagreement",
                 or prior_rule not in rules):
             raise ValueError("Prior must be a known grammar rule for active revision")
     prior_index = rules.index(prior_rule) if prior_rule is not None else None
+    focus_set = None
+    if focus_rules is not None:
+        # A focus is a retained *abstraction* (a subset of the same grammar),
+        # not an answer. It changes which probes are informative and breaks
+        # exact training ties; it never adds reward calls or bypasses the
+        # tolerance, gap or fresh-validation gates.
+        if (method != "disagreement" or prior_rule is not None
+                or not isinstance(focus_rules, (list, tuple))
+                or not 1 <= len(focus_rules) <= len(rules)
+                or any(type(rule) is not dict or rule not in rules
+                       for rule in focus_rules)):
+            raise ValueError(
+                "Focus must be a nonempty subset of known grammar rules "
+                "for active search without a concrete prior")
+        focus_set = {rules.index(rule) for rule in focus_rules}
+    focused_probes = 0
     losses = [0.0] * len(rules)
     remaining = list(probe_ids)
     rng = random.Random(seed)
@@ -162,7 +235,19 @@ def discover(*, probe_ids, observe, reward, budget=12, method="disagreement",
         # Do not explore candidates already disproven by several probes.
         considered = [i for i, loss in enumerate(losses)
                       if loss - best <= max(0.9, 0.3 * (index + 1))]
-        if method == "disagreement":
+        focused = ([i for i in considered if i in focus_set]
+                   if focus_set is not None else [])
+        if method == "disagreement" and focused:
+            # Discriminate first among hypotheses sharing the retained
+            # abstraction. Once fresh losses push every focused rule out of
+            # the considered pool, sampling reverts to generic disagreement,
+            # so a stale abstraction is abandoned by evidence, not by fiat.
+            focused_probes += 1
+            chosen = max(remaining, key=lambda pid: (
+                _entropy([act(rules[i], views[pid]) for i in focused]),
+                _entropy([act(rules[i], views[pid]) for i in considered]),
+                -remaining.index(pid)))
+        elif method == "disagreement":
             # A prior guides targeted falsification only when feedback is
             # scarce. At standard budgets, revert to generic disagreement
             # sampling so a wrong prior cannot steer evidence collection away
@@ -206,6 +291,20 @@ def discover(*, probe_ids, observe, reward, budget=12, method="disagreement",
     selected = (rules[first] if
                 losses[first] / budget <= tolerance and gap / budget >= min_gap
                 else None)
+    focus_tie = False
+    if selected is None and focus_set is not None:
+        # Among rules that fit the fresh evidence EQUALLY well overall, prefer
+        # the uniquely best one inside the retained abstraction. Same
+        # tolerance and gap thresholds apply within the focus.
+        ranked = sorted(focus_set, key=lambda i: (losses[i], i))
+        lead = ranked[0]
+        inner_gap = (losses[ranked[1]] - losses[lead] if len(ranked) > 1
+                     else float(budget))
+        if (abs(losses[lead] - losses[first]) <= 1e-12
+                and losses[lead] / budget <= tolerance
+                and inner_gap / budget >= min_gap):
+            selected = rules[lead]
+            focus_tie = True
     prior_tie = False
     # When fresh observations alone cannot distinguish equivalent models,
     # retain a proven ancestral candidate *only provisionally*. A separate
@@ -297,6 +396,16 @@ def discover(*, probe_ids, observe, reward, budget=12, method="disagreement",
         "blind_cases_used": False,
         "truth_oracle_used": False,
     }
+    if focus_set is not None:
+        # Only present when a focus was supplied, so legacy receipts and
+        # their evidence hashes are unchanged.
+        result.update({
+            "candidate_source": "retained_abstraction_plus_local_search",
+            "abstraction_focus_size": len(focus_set),
+            "abstraction_focused_probes": focused_probes,
+            "abstraction_selected_at_training_tie": focus_tie,
+            "probe_selection": "abstraction_focus_then_disagreement",
+        })
     if validation is not None:
         result["validation"] = validation
         result["reward_calls"] += len(validation_probe_ids) * len(ACTIONS)
