@@ -69,11 +69,117 @@ def _solve(grammar, values, operation):
     raise ValueError("Unknown rule or unsupported even-sized median")
 
 
+def _consistent(grammar, operation, observations):
+    """True unless a host-labelled observation contradicts the operation.
+
+    An operation that is *inapplicable* to an observation (even-sized median)
+    is neither supported nor refuted by it.
+    """
+    for row in observations:
+        predicted = _solve(grammar, row["values"], operation)
+        if predicted is not None and predicted != row["expected"]:
+            return False
+    return True
+
+
 class LocalReasoner:
     """A deterministic local experimental reasoner sharing Core ExperienceBank."""
 
     def __init__(self, bank):
         self.bank = bank
+
+    def labeled_observations(self, domain, grammar, events=None):
+        """Host-labelled outcomes for questions of this domain and grammar.
+
+        Joins every retained feedback event to its original inference receipt.
+        Both matched and mismatched reports are experience. Labels remain host
+        attestations, never independently authenticated truth.
+        """
+        events = self.bank.journal.events() if events is None else events
+        inferences = {e["data"]["receipt_id"]: e["data"] for e in events
+                      if e["kind"] == "inference"
+                      and isinstance(e["data"].get("receipt_id"), str)}
+        rows = []
+        for e in events:
+            if e["kind"] != "feedback":
+                continue
+            data = e["data"]
+            source = inferences.get(data.get("receipt_id"))
+            if source is None or source.get("domain") != domain:
+                continue
+            try:
+                parsed_grammar, values = _parse(source.get("query"))
+            except ValueError:
+                continue
+            if parsed_grammar != grammar or not isinstance(data.get("expected"), str):
+                continue
+            rows.append({"question": source["query"], "values": values,
+                         "expected": data["expected"].strip(),
+                         "matched": data.get("matched"),
+                         "inference_receipt_id": data["receipt_id"]})
+        return rows
+
+    def revise(self, *, domain, grammar):
+        """Re-induce a rule after host experience has refuted every retained one.
+
+        Uses the same closed hypothesis grammar and uniqueness discipline as
+        learn(): at least three distinct labelled questions and exactly one
+        surviving operation. Otherwise nothing is retained and BEAN stays in
+        explicit abstention/version-space mode. Refuted rules are never deleted.
+        """
+        domain = _text(domain, "domain", 100).casefold()
+        if grammar not in OPS:
+            raise ValueError("Unknown grammar")
+        events = self.bank.journal.events()
+        rules = [e["data"] for e in events if e["kind"] == "local_rule"
+                 and e["data"]["domain"] == domain
+                 and e["data"]["grammar"] == grammar]
+        observations = self.labeled_observations(domain, grammar, events)
+        if not rules or any(_consistent(grammar, r["operation"], observations)
+                            for r in rules):
+            return {"schema": VERSION, "status": "no_revision_needed",
+                    "lesson_retained": False, "model_invoked": False}
+        refuted = [r["rule_id"] for r in rules]
+        survivors = [op for op in OPS[grammar]
+                     if _consistent(grammar, op, observations)]
+        distinct = {row["question"].casefold() for row in observations}
+        base = {"schema": VERSION, "refuted_rule_ids": refuted,
+                "surviving_hypotheses": survivors,
+                "labelled_observations": len(observations),
+                "model_invoked": False, "lesson_retained": False}
+        if len(distinct) < 3:
+            return {**base, "status": "abstain",
+                    "reason": "insufficient_labelled_experience"}
+        if len(survivors) != 1:
+            return {**base, "status": "abstain",
+                    "reason": ("ambiguous_hypothesis" if survivors
+                               else "observations_contradict_all_candidates")}
+        refs = list(dict.fromkeys(
+            "feedback:" + row["inference_receipt_id"] for row in observations))
+        rule = {
+            "schema": VERSION, "domain": domain,
+            "task_ref": "host-feedback-revision", "grammar": grammar,
+            "operation": survivors[0], "evidence_refs": refs[-15:],
+            "examples": [{
+                "question_sha256": sha256(row["question"].encode()).hexdigest(),
+                "answer_sha256": sha256(row["expected"].encode()).hexdigest()
+            } for row in observations[-50:]],
+            "development_examples": len(observations),
+            "origin": "host_feedback_revision",
+            "revises_rule_ids": refuted,
+            "independent_validation": False,
+            "external_model_used": False,
+        }
+        rule["rule_id"] = sha256(canonical(rule)).hexdigest()
+        if any(e["kind"] == "local_rule" and e["data"].get("rule_id") == rule["rule_id"]
+               for e in events):
+            return {**base, "status": "already_retained",
+                    "rule_id": rule["rule_id"], "lesson_retained": True}
+        tip = self.bank.record_local_rule(rule)
+        return {**base, "status": "revised_local_rule",
+                "rule_id": rule["rule_id"], "operation": survivors[0],
+                "journal_tip": tip, "lesson_retained": True,
+                "independent_validation": False}
 
     def learn(self, *, domain, task_ref, examples, evidence_refs):
         domain = _text(domain, "domain", 100).casefold()
@@ -100,6 +206,21 @@ class LocalReasoner:
         viable = [op for op in OPS[grammar]
                   if all(_solve(grammar, values, op) == expected
                          for _, expected, _, values in parsed)]
+        # Prior host-labelled outcomes in this domain are evidence too: a
+        # hypothesis already contradicted by experience cannot be relearned
+        # merely by supplying fresh teaching examples.
+        experience = self.labeled_observations(domain, grammar)
+        if experience:
+            dev_viable = viable
+            viable = [op for op in viable
+                      if _consistent(grammar, op, experience)]
+            if dev_viable and not viable:
+                return {"schema": VERSION, "status": "abstain",
+                        "reason": "candidate_refuted_by_prior_experience",
+                        "surviving_hypotheses": [],
+                        "refuted_by_experience": dev_viable,
+                        "candidate_count": len(OPS[grammar]),
+                        "model_invoked": False, "lesson_retained": False}
         # *Ambiguous* or internally contradictory teaching is not evidence
         # of a unique general rule. Never pick an arbitrary winner.
         if len(viable) != 1:
@@ -121,6 +242,12 @@ class LocalReasoner:
             "independent_validation": False,
             "external_model_used": False,
         }
+        if experience:
+            # Only present when experience shaped the choice, so rule IDs of
+            # journals without feedback are unchanged.
+            rule["experience_refs"] = list(dict.fromkeys(
+                "feedback:" + row["inference_receipt_id"]
+                for row in experience))[-15:]
         rule["rule_id"] = sha256(canonical(rule)).hexdigest()
         existing = [r["data"] for r in self.bank.journal.events()
                     if r["kind"] == "local_rule"
@@ -144,11 +271,20 @@ class LocalReasoner:
         grammar, values = _parse(question)
         if not grammar:
             return self._abstain("unsupported_question_structure")
-        rules = [e["data"] for e in self.bank.journal.events()
+        events = self.bank.journal.events()
+        rules = [e["data"] for e in events
                  if e["kind"] == "local_rule" and e["data"]["domain"] == domain
                  and e["data"]["grammar"] == grammar]
         if not rules:
             return self._abstain("no_learned_rule_in_domain")
+        observations = self.labeled_observations(domain, grammar, events)
+        active = [r for r in rules
+                  if _consistent(grammar, r["operation"], observations)]
+        refuted_ids = [r["rule_id"] for r in rules if r not in active]
+        if not active:
+            return self._version_space(domain, task_ref, question, grammar,
+                                       values, observations, refuted_ids)
+        rules = active
         solutions = []
         for r in rules:
             predicted = _solve(grammar, values, r["operation"])
@@ -168,6 +304,56 @@ class LocalReasoner:
             "local_rule_ids": [rule["rule_id"] for _, rule in solutions],
             "selected_strategy": "native_symbolic",
             "verified_outcome": False,
+            "event_sequence": len(events) + 1,
+        }
+        if refuted_ids:
+            record["refuted_rule_ids"] = refuted_ids
+        record["receipt_id"] = sha256(canonical(record)).hexdigest()
+        tip = self.bank.record_inference(record)
+        trace = ["parse:" + grammar, "test retained rule family"]
+        if refuted_ids:
+            trace.append("exclude %d rule(s) refuted by host feedback"
+                         % len(refuted_ids))
+        return {"schema": VERSION, "status": "locally_solved",
+                "answer": answer, "receipt_id": record["receipt_id"],
+                "journal_tip": tip, "model_invoked": False,
+                "external_cost_usd": 0, "rules_used": record["local_rule_ids"],
+                "refuted_rule_ids": refuted_ids,
+                "trace": trace + ["apply:" + solutions[0][1]["operation"]],
+                "independent_validation": False,
+                "verified_outcome": False}
+
+    def _version_space(self, domain, task_ref, question, grammar, values,
+                       observations, refuted_ids):
+        """Every retained rule is refuted: answer only what all survivors entail.
+
+        The surviving hypotheses are the grammar's operations not contradicted
+        by any labelled outcome. If they disagree on this question, abstain
+        rather than guess. Nothing is retained here; see revise().
+        """
+        survivors = [op for op in OPS[grammar]
+                     if _consistent(grammar, op, observations)]
+        predictions = {_solve(grammar, values, op) for op in survivors}
+        if not survivors or None in predictions or len(predictions) != 1:
+            result = self._abstain("retained_rules_refuted_by_host_feedback")
+            result.update(refuted_rule_ids=refuted_ids,
+                          surviving_hypotheses=survivors)
+            return result
+        answer = predictions.pop()
+        record = {
+            "schema": "bean.native.reasoning.inference.v1",
+            "purpose": "local_rule_applied",
+            "domain": domain, "task_ref": task_ref, "query": question,
+            "answer": answer, "model_id": VERSION,
+            "provider_kind": "native_local", "provider_response_id": None,
+            "source_refs": list(dict.fromkeys(
+                "feedback:" + row["inference_receipt_id"]
+                for row in observations))[-15:],
+            "local_rule_ids": [],
+            "refuted_rule_ids": refuted_ids,
+            "surviving_hypotheses": survivors,
+            "selected_strategy": "native_experience_version_space",
+            "verified_outcome": False,
             "event_sequence": len(self.bank.journal.events()) + 1,
         }
         record["receipt_id"] = sha256(canonical(record)).hexdigest()
@@ -175,10 +361,12 @@ class LocalReasoner:
         return {"schema": VERSION, "status": "locally_solved",
                 "answer": answer, "receipt_id": record["receipt_id"],
                 "journal_tip": tip, "model_invoked": False,
-                "external_cost_usd": 0, "rules_used": record["local_rule_ids"],
+                "external_cost_usd": 0, "rules_used": [],
+                "refuted_rule_ids": refuted_ids,
+                "surviving_hypotheses": survivors,
                 "trace": ["parse:" + grammar,
-                          "test retained rule family",
-                          "apply:" + solutions[0][1]["operation"]],
+                          "all retained rules refuted by host feedback",
+                          "%d surviving hypotheses agree" % len(survivors)],
                 "independent_validation": False,
                 "verified_outcome": False}
 

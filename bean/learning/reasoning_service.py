@@ -893,7 +893,19 @@ class NativeReasoningService:
                 adjustment_hypothesis=contextual_hypothesis,
                 evidence_refs=refs + ("inference:" + receipt_id,))
         event_tip = self.bank.record_feedback(event)
+        revision = None
+        if original.get("purpose") == "local_rule_applied":
+            # Close the loop for native symbolic rules: a refuting outcome
+            # falsifies the retained rule and, when labelled experience
+            # uniquely supports one alternative, retains a revised rule.
+            # Confirming outcomes in a contested domain also narrow it.
+            from .local_reasoner import _parse
+            grammar, _ = _parse(original["query"])
+            if grammar:
+                revision = self.local.revise(domain=original["domain"],
+                                             grammar=grammar)
         return {"schema": event["schema"], "receipt_id": receipt_id,
+                "rule_revision": revision,
                 "matched": correct, "new_feedback": True,
                 "journal_tip": event_tip,
                 "correction_added": bool(saved and saved["new"]),

@@ -1,0 +1,16 @@
+('drift', 'gauge', 'baseline_main') seeds 30 | holdout C/W/A 0 1200 0 | stream C/W/A 0 360 0 rev 0
+('drift', 'gauge', 'candidate') seeds 30 | holdout C/W/A 1200 0 0 | stream C/W/A 330 30 0 rev 30
+('drift', 'tags', 'baseline_main') seeds 30 | holdout C/W/A 67 1133 0 | stream C/W/A 19 341 0 rev 0
+('drift', 'tags', 'candidate') seeds 30 | holdout C/W/A 943 0 257 | stream C/W/A 260 30 70 rev 23
+('false_label', 'gauge', 'baseline_main') seeds 30 | holdout C/W/A 1200 0 0 | stream C/W/A 360 0 0 rev 0
+('false_label', 'gauge', 'candidate') seeds 30 | holdout C/W/A 0 0 1200 | stream C/W/A 186 0 174 rev 0
+('false_label', 'tags', 'baseline_main') seeds 30 | holdout C/W/A 1200 0 0 | stream C/W/A 360 0 0 rev 0
+('false_label', 'tags', 'candidate') seeds 30 | holdout C/W/A 0 0 1200 | stream C/W/A 195 5 160 rev 0
+('stationary', 'gauge', 'baseline_main') seeds 30 | holdout C/W/A 1200 0 0 | stream C/W/A 360 0 0 rev 0
+('stationary', 'gauge', 'candidate') seeds 30 | holdout C/W/A 1200 0 0 | stream C/W/A 360 0 0 rev 0
+('stationary', 'tags', 'baseline_main') seeds 30 | holdout C/W/A 1200 0 0 | stream C/W/A 360 0 0 rev 0
+('stationary', 'tags', 'candidate') seeds 30 | holdout C/W/A 1200 0 0 | stream C/W/A 360 0 0 rev 0
+stationary seeds identical: 60 / 60
+drift POOLED holdout baseline C/W/A 67 2333 0 candidate 2143 0 257 | seeds cand better/worse correct: 57 2
+stationary POOLED holdout baseline C/W/A 2400 0 0 candidate 2400 0 0 | seeds cand better/worse correct: 0 0
+false_label POOLED holdout baseline C/W/A 2400 0 0 candidate 0 0 2400 | seeds cand better/worse correct: 0 60
