@@ -52,6 +52,9 @@ LINEAGE_BUDGET = 12
 BLOCKS = {
     "development": {"lineage_base": 700000, "test_base": 900000},
     "confirmation": {"lineage_base": 3000000, "test_base": 5000000},
+    # Added with preregistered Amendment A after v1 failed H3; never run
+    # before that amendment was committed.
+    "replication": {"lineage_base": 7000000, "test_base": 9000000},
 }
 
 

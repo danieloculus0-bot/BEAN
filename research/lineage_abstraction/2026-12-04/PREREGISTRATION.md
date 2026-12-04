@@ -61,3 +61,32 @@ Cross-domain transfer, open-ended abstraction, general intelligence or
 consciousness. The grammar and the three abstraction levels are handwritten;
 what BEAN learns is which level its own history supports. Scores come from the
 repository's deterministic World fixture, not an independent assessor.
+
+---
+
+## Confirmation outcome for v1 (recorded after the run, criteria unchanged)
+
+`confirmation_block.json`, report SHA-256
+`35dd126da13b98d47a793e7ef923743a2278dcad32f80d8994b4a8085a71d9df`.
+
+| Hypothesis | Result |
+| --- | --- |
+| H1 | **PASS.** b3: lineage 2832 vs concrete 432 vs cold 0 of 4320 (paired wins 50-0 and 59-0). b4: 3984 vs 672 vs 192 (70-1, 79-0). b6: 4253 vs 1133 vs 2976 (65-0, 28-1). All p < 1e-6. |
+| H2 | **PASS.** Identical to concrete at every budget (exact level measured in 90/90 lineages). |
+| H3 | **FAIL.** b6: lineage 2928 vs cold 3312 (-384 > 216 bound; 7 wins, 15 losses). The loss is abstention, not wrong answers: a wrong-form focus spent scarce probes before being abandoned. |
+| H4 | **PASS.** b4 864 vs 528, b6 3134 vs 3024, b8 3936 vs 3888, b12 equal. |
+| S1 | As expected: b2 445 vs concrete 541, b3 432 vs 576. |
+
+**Decision per the promotion rule: v1 is NOT promoted. `prior_mode="lineage"`
+remains opt-in.** This block is now development data for any revision.
+
+## Amendment A (v2), frozen before the replication block
+
+Change: the abstraction focus is applied only while some focused rule is
+still tied with the best fresh loss overall. As soon as fresh evidence shows
+every same-form hypothesis is worse than an outside one, probing reverts to
+generic disagreement for that world. Nothing else changes.
+
+Replication block: lineage worlds 7000000+, held-out worlds 9000000+, never
+run before this amendment, 30 seeds/family. Same H1-H4, same thresholds,
+same promotion rule. The v1 confirmation numbers are not re-scored.

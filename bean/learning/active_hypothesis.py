@@ -235,8 +235,13 @@ def discover(*, probe_ids, observe, reward, budget=12, method="disagreement",
         # Do not explore candidates already disproven by several probes.
         considered = [i for i, loss in enumerate(losses)
                       if loss - best <= max(0.9, 0.3 * (index + 1))]
-        focused = ([i for i in considered if i in focus_set]
-                   if focus_set is not None else [])
+        focused = []
+        if focus_set is not None and min(
+                losses[i] for i in focus_set) <= best + 1e-12:
+            # The retained abstraction stays active only while it remains
+            # consistent with the fresh evidence: once every focused rule is
+            # strictly worse than some outside rule, it is abandoned here.
+            focused = [i for i in considered if i in focus_set]
         if method == "disagreement" and focused:
             # Discriminate first among hypotheses sharing the retained
             # abstraction. Once fresh losses push every focused rule out of
