@@ -7,6 +7,7 @@ endpoint. Never expose this local MCP endpoint to the public network.
 from __future__ import annotations
 import json
 import os
+from typing import Any
 from urllib.request import Request, build_opener, ProxyHandler
 from mcp.server import MCPServer
 from mcp.types import ToolAnnotations
@@ -28,27 +29,27 @@ def call(path, payload=None):
     return json.loads(raw)
 
 @mcp.tool(structured_output=True,annotations=READ)
-def bean_core_status() -> dict:
+def bean_core_status() -> dict[str, Any]:
     """Report the current local Core and reasoning-session state."""
     return call("/api/status")
 
 @mcp.tool(structured_output=True,annotations=READ)
-def bean_core_recall(query:str) -> dict:
+def bean_core_recall(query:str) -> dict[str, Any]:
     """Recall matching explicit notes from the actual local BEAN journal."""
     return {"matches":call("/api/memory/recall",{"query":query})}
 
 @mcp.tool(structured_output=True,annotations=WRITE)
-def bean_core_remember(note:str) -> dict:
+def bean_core_remember(note:str) -> dict[str, Any]:
     """Save an explicit owner-requested note, with unverified provenance."""
     return call("/api/memory/remember",{"note":note})
 
 @mcp.tool(structured_output=True,annotations=WRITE)
-def bean_reasoning_task(prompt:str,session:str|None=None) -> dict:
+def bean_reasoning_task(prompt:str,session:str|None=None) -> dict[str, Any]:
     """Submit an authorized Codex reasoning/development task in BEAN's workspace."""
     return call("/api/tasks",{"prompt":prompt,"session":session})
 
 @mcp.tool(structured_output=True,annotations=ToolAnnotations(readOnlyHint=False,destructiveHint=False,idempotentHint=True,openWorldHint=False))
-def bean_reasoning_result(job:str) -> dict:
+def bean_reasoning_result(job:str) -> dict[str, Any]:
     """Read an actual task result; register terminal receipt in the Core journal."""
     return call("/api/task/status",{"job":job})
 

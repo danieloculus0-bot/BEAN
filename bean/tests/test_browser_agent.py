@@ -2,6 +2,9 @@ import json
 import tempfile
 import threading
 import unittest
+import time
+from types import SimpleNamespace
+from unittest.mock import patch
 from pathlib import Path
 from urllib.request import Request, urlopen
 from urllib.error import HTTPError
@@ -35,6 +38,34 @@ class BrowserAgentTests(unittest.TestCase):
                 finally:
                     server.shutdown();server.server_close();t.join()
             self.assertEqual(select_database(str(db)),db.resolve())
+    def test_reasoning_task_persists_and_resumes_provider_thread(self):
+        with tempfile.TemporaryDirectory() as root:
+            root=Path(root);db=root/"data"/"memory.db";work=root/"work"
+            ws=Workspace(db,work)
+            thread_id="fixture-provider-thread"
+            stdout="\n".join(json.dumps(x) for x in [
+                {"type":"thread.started","thread_id":thread_id},
+                {"type":"item.completed","item":{"type":"agent_message","text":"fixture reasoning only"}}])
+            response=SimpleNamespace(stdout=stdout,returncode=0)
+            with patch("bean.runtime.browser_agent.codex_executable",return_value="codex-fixture"), patch("bean.runtime.browser_agent.subprocess.run",return_value=response) as runner:
+                first=ws.start_task("fixture request")
+                for _ in range(100):
+                    result=ws.task_status(first["job"])
+                    if result["state"]!="running":break
+                    time.sleep(.02)
+                self.assertEqual(result["state"],"completed")
+                self.assertIsInstance(result["event_id"],int)
+                again=Workspace(db,work)
+                self.assertEqual(again.task_status(first["job"])["event_id"],result["event_id"])
+                self.assertEqual(again.sessions[first["session"]],thread_id)
+                resumed=again.start_task("fixture follow-up",first["session"])
+                for _ in range(100):
+                    follow=again.task_status(resumed["job"])
+                    if follow["state"]!="running":break
+                    time.sleep(.02)
+                self.assertEqual(follow["state"],"completed")
+                self.assertIn(thread_id,runner.call_args.args[0])
+                self.assertEqual(runner.call_args.kwargs["input"],"fixture follow-up")
     def test_non_core_rejected(self):
         with tempfile.TemporaryDirectory() as root:
             db=Path(root)/"bad.db";db.write_bytes(b"not a database")

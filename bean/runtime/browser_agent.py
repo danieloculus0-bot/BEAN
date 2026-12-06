@@ -14,7 +14,7 @@ import subprocess
 import threading
 import uuid
 import webbrowser
-from http.server import BaseHTTPRequestHandler, HTTPServer
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from bean.voice.desktop_memory import DesktopMemory, desktop_database_path
 from bean.voice.ollama import OllamaClient
 from bean.voice.chat import BeanConversation
@@ -52,9 +52,13 @@ def codex_executable():
         found=shutil.which(name)
         if found and not found.lower().endswith((".cmd",".bat")): return found
     if os.name=="nt":
-        root=Path(os.environ.get("APPDATA",""))/"npm/node_modules/@openai/codex"
-        for found in root.glob("**/codex.exe"):
-            if found.is_file(): return str(found)
+        roots=[Path(os.environ.get("APPDATA",""))/"npm/node_modules/@openai"]
+        shim=shutil.which("codex.cmd")
+        if shim: roots.append(Path(shim).parent/"node_modules/@openai")
+        for root in roots:
+            for package in ("codex","codex-win32-x64","codex-win32-arm64"):
+                for found in (root/package).glob("**/codex.exe"):
+                    if found.is_file(): return str(found)
     raise ValueError("Install official Codex CLI and run codex login in a terminal")
 
 def local_token():
@@ -119,8 +123,9 @@ class Workspace:
             existing=self.sessions.get(key)
         def worker():
             args=[executable,"exec","--json","--skip-git-repo-check"]
+            args.extend(["--sandbox","workspace-write"])
             if existing: args.extend(["resume",existing,"-"])
-            else: args.extend(["--sandbox","workspace-write","-"])
+            else: args.append("-")
             try:
                 env=os.environ.copy()
                 for name in ("OPENAI_API_KEY","CODEX_API_KEY","OPENAI_BASE_URL","BEAN_LOCAL_API_TOKEN","GH_TOKEN","GITHUB_TOKEN"): env.pop(name,None)
@@ -134,6 +139,8 @@ class Workspace:
                     if event.get("type")=="thread.started": thread_id=event.get("thread_id")
                     item=event.get("item",{})
                     if event.get("type")=="item.completed" and item.get("type")=="agent_message": answers.append(str(item.get("text","")))
+                if existing and thread_id!=existing:
+                    raise RuntimeError("Codex returned a different thread; resume not confirmed")
                 if result.returncode or not answers or not isinstance(thread_id,str):
                     raise RuntimeError("Codex turn failed; check login, limits and CLI availability")
                 with self.lock:
@@ -222,14 +229,16 @@ def make_server(workspace,port=0,token=None):
                         "/api/tasks":lambda:workspace.start_task(data["prompt"],data.get("session")),
                         "/api/task/status":lambda:workspace.task_status(data["job"])}
                 if self.path not in routes: return self.send_data(404,{"error":"Unknown route"})
-                return self.send_data(200,routes[self.path]())
+                with workspace.core_lock:
+                    result=routes[self.path]()
+                return self.send_data(200,result)
             except (ValueError,KeyError,TypeError) as e: return self.send_data(400,{"error":str(e)[:500]})
             except Exception as e:
                 print("BEAN API error:",type(e).__name__,flush=True)
                 return self.send_data(503,{"error":"Operation failed: "+type(e).__name__})
         do_GET=dispatch
         do_POST=dispatch
-    return HTTPServer(("127.0.0.1",port),Handler),secret
+    return ThreadingHTTPServer(("127.0.0.1",port),Handler),secret
 
 def main(argv=None):
     p=argparse.ArgumentParser(description=__doc__)

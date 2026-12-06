@@ -163,6 +163,18 @@ jobs:
           }
           $p = Start-Process (Join-Path $target 'unins000.exe') -ArgumentList '/VERYSILENT /SUPPRESSMSGBOXES /NORESTART' -Wait -PassThru
           if ($p.ExitCode -ne 0 -or !(Test-Path $db)) { throw 'Uninstall or memory retention failed' }
+      - name: Verify installed MCP process and API round trip
+        shell: pwsh
+        run: |
+          $setup = Resolve-Path 'out\BEAN-Setup.exe'
+          $target = Join-Path $env:RUNNER_TEMP 'BEAN MCP fixture'
+          $p = Start-Process $setup -ArgumentList ('/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /DIR="' + $target + '"') -Wait -PassThru
+          if ($p.ExitCode -ne 0) { throw 'MCP fixture install failed' }
+          $env:BEAN_INSTALLED_EXE = Join-Path $target 'BEAN.exe'
+          python -m bean.tests.browser_agent_mcp_smoke
+          if ($LASTEXITCODE -ne 0) { throw 'Installed MCP qualification failed' }
+          $p = Start-Process (Join-Path $target 'unins000.exe') -ArgumentList '/VERYSILENT /SUPPRESSMSGBOXES /NORESTART' -Wait -PassThru
+          if ($p.ExitCode -ne 0) { throw 'MCP fixture uninstall failed' }
       - name: SHA256 checksum
         shell: pwsh
         run: |
@@ -191,3 +203,44 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh release create "${{ github.ref_name }}" out/BEAN-Setup.exe out/BEAN-Setup.exe.sha256 --generate-notes --verify-tag
+
+  qualify-browser-linux:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/co/bean-browser-agent-installer'
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install psutil "mcp>=2,<3" uvicorn
+      - run: python -m unittest bean.tests.test_browser_agent
+      - run: python -m bean.tests.browser_agent_mcp_smoke
+
+  publish-browser-beta:
+    name: Publish qualified browser installer preview
+    if: github.event_name == 'push' && github.ref == 'refs/heads/co/bean-browser-agent-installer'
+    needs: [build-windows-installer, qualify-browser-linux]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: BEAN-Windows-Installer
+          path: out
+      - name: Publish public prerelease from exact tested commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          tag="bean-browser-beta-$(echo "$GITHUB_SHA" | cut -c1-12)"
+          (cd out && sha256sum --check BEAN-Setup.exe.sha256)
+          gh release create "$tag" out/BEAN-Setup.exe out/BEAN-Setup.exe.sha256 --target "$GITHUB_SHA" --prerelease --title "BEAN browser agent preview $tag" --notes "Qualified installed Windows HTTP/MCP and Linux x64/ARM64 tests. Requires owner-authorized Codex and GitHub login for live external work. Physical Jetson, live account, and owner memory migration are not qualified by CI."

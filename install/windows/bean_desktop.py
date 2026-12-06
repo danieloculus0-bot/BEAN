@@ -286,7 +286,10 @@ if __name__ == "__main__":
                 raise SystemExit(2)
             report = sys.argv[index + 1]
         raise SystemExit(self_test(report))
-    if "--mcp" in sys.argv:
+    if "--setup-codex" in sys.argv:
+        from bean.runtime.codex_setup import main as setup_codex
+        setup_codex()
+    elif "--mcp" in sys.argv:
         from bean.runtime.browser_agent_mcp import main as mcp_main
         mcp_main()
     elif "--publish" in sys.argv:

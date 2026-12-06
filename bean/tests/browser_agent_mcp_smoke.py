@@ -35,7 +35,9 @@ def main():
             sock.bind(("127.0.0.1",0));port=sock.getsockname()[1]
         env=os.environ.copy()
         env.update(BEAN_LOCAL_API_TOKEN=token,BEAN_API_PORT=str(server.server_port),BEAN_AGENT_MCP_PORT=str(port))
-        proc=subprocess.Popen([sys.executable,"-m","bean.runtime.browser_agent_mcp"],env=env)
+        exe=os.environ.get("BEAN_INSTALLED_EXE")
+        command=[exe,"--mcp"] if exe else [sys.executable,"-m","bean.runtime.browser_agent_mcp"]
+        proc=subprocess.Popen(command,env=env)
         try:
             for _ in range(120):
                 if proc.poll() is not None: raise RuntimeError("MCP process exited")
