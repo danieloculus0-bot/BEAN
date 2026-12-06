@@ -1,0 +1,22 @@
+name: BEAN browser agent cross-platform
+on:
+  push:
+    branches: ['co/bean-browser-agent-installer']
+  pull_request:
+    paths: ['bean/runtime/browser_agent.py','bean/tests/test_browser_agent.py','install/jetson_browser_install.sh','integrations/chatgpt/agent_mcp.py']
+permissions:
+  contents: read
+jobs:
+  http:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, ubuntu-24.04-arm, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install psutil
+      - run: python -m unittest bean.tests.test_browser_agent

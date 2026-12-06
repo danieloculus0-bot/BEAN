@@ -10,6 +10,7 @@ on:
       - 'examples/capability_proof.py'
   push:
     tags: ['v*']
+    branches: ['co/bean-browser-agent-installer']
   workflow_dispatch:
 
 permissions:
@@ -26,12 +27,14 @@ jobs:
           python-version: '3.12'
       - name: Install build dependencies
         run: python -m pip install pyinstaller psutil
+      - name: Qualify real HTTP and memory continuity
+        run: python -m unittest bean.tests.test_browser_agent
       - name: Compile entry point
         run: python -m py_compile install/windows/bean_desktop.py
       - name: Build self-contained BEAN desktop
         shell: pwsh
         run: |
-          pyinstaller --noconfirm --clean --windowed --onedir --paths "." --name BEAN --add-data "bean/schemas;bean/schemas" install/windows/bean_desktop.py
+          pyinstaller --noconfirm --clean --console --onedir --paths "." --name BEAN --add-data "bean/schemas;bean/schemas" install/windows/bean_desktop.py
       - name: Verify frozen BEAN Core works without Python setup
         shell: pwsh
         run: |
@@ -122,6 +125,42 @@ jobs:
           $p = Start-Process -FilePath $uninstaller -ArgumentList @('/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART') -Wait -PassThru
           if ($p.ExitCode -ne 0) { throw "Uninstall exited $($p.ExitCode)" }
           if (Test-Path $exe) { throw 'Uninstall left the BEAN executable installed' }
+      - name: Exercise installed browser workspace with real HTTP
+        shell: pwsh
+        run: |
+          $setup = Resolve-Path 'out\BEAN-Setup.exe'
+          $target = Join-Path $env:RUNNER_TEMP 'BEAN browser fixture'
+          $p = Start-Process $setup -ArgumentList ('/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /DIR="' + $target + '"') -Wait -PassThru
+          if ($p.ExitCode -ne 0) { throw 'Install failed' }
+          $exe = Join-Path $target 'BEAN.exe'
+          $db = Join-Path $env:RUNNER_TEMP 'BEAN persistent fixture\desktop_memory.sqlite'
+          $env:BEAN_LOCAL_API_TOKEN = [guid]::NewGuid().ToString('N')
+          $headers = @{Authorization = "Bearer $env:BEAN_LOCAL_API_TOKEN"}
+          $launchArgs = '--no-browser --port 18767 --db "' + $db + '" --workspace "' + (Join-Path $env:RUNNER_TEMP 'BEAN development fixture') + '"'
+          $process = Start-Process $exe -ArgumentList $launchArgs -PassThru
+          try {
+            $ready = $false
+            for ($i=0; $i -lt 60; $i++) {
+              if ($process.HasExited) { throw "Browser engine exited: $($process.ExitCode)" }
+              try {
+                $status = Invoke-RestMethod 'http://127.0.0.1:18767/api/status' -Headers $headers -TimeoutSec 2
+                $ready = $status.runtime -eq 'python_bean_core'
+                if ($ready) { break }
+              } catch {}
+              Start-Sleep -Seconds 1
+            }
+            if (!$ready) { throw 'Installed browser engine never became ready' }
+            $page = Invoke-WebRequest 'http://127.0.0.1:18767/' -UseBasicParsing
+            if ($page.Content -notmatch 'BEAN Workspace') { throw 'Workspace missing' }
+            $saved = Invoke-RestMethod 'http://127.0.0.1:18767/api/memory/remember' -Method Post -Headers $headers -ContentType 'application/json' -Body '{"note":"Installed browser qualification zirconium"}'
+            $found = Invoke-RestMethod 'http://127.0.0.1:18767/api/memory/recall' -Method Post -Headers $headers -ContentType 'application/json' -Body '{"query":"zirconium"}'
+            if ($found[0].id -ne $saved.id) { throw 'Actual browser memory readback failed' }
+          } finally {
+            if (!$process.HasExited) { Stop-Process -Id $process.Id -Force }
+            $process.WaitForExit()
+          }
+          $p = Start-Process (Join-Path $target 'unins000.exe') -ArgumentList '/VERYSILENT /SUPPRESSMSGBOXES /NORESTART' -Wait -PassThru
+          if ($p.ExitCode -ne 0 -or !(Test-Path $db)) { throw 'Uninstall or memory retention failed' }
       - name: SHA256 checksum
         shell: pwsh
         run: |

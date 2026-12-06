@@ -286,4 +286,8 @@ if __name__ == "__main__":
                 raise SystemExit(2)
             report = sys.argv[index + 1]
         raise SystemExit(self_test(report))
-    Desktop().mainloop()
+    if "--legacy-desktop" in sys.argv:
+        Desktop().mainloop()
+    else:
+        from bean.runtime.browser_agent import main as browser_main
+        browser_main(sys.argv[1:])
