@@ -3,6 +3,7 @@ from __future__ import annotations
 import argparse
 from contextlib import closing
 import hmac
+import re
 import json
 import os
 from pathlib import Path
@@ -56,6 +57,22 @@ def codex_executable():
             if found.is_file(): return str(found)
     raise ValueError("Install official Codex CLI and run codex login in a terminal")
 
+def local_token():
+    configured=os.environ.get("BEAN_LOCAL_API_TOKEN")
+    if configured: return configured
+    root=Path.home()/".bean-agent"
+    root.mkdir(mode=0o700,exist_ok=True)
+    path=root/"api.token"
+    try:
+        fd=os.open(path,os.O_CREAT|os.O_EXCL|os.O_WRONLY,0o600)
+    except FileExistsError:
+        pass
+    else:
+        with os.fdopen(fd,"w") as f: f.write(secrets.token_urlsafe(32))
+    token=path.read_text().strip()
+    if len(token)<32: raise ValueError("Invalid local API credential")
+    return token
+
 class Workspace:
     def __init__(self,db,workdir):
         self.db=Path(db).resolve()
@@ -66,11 +83,22 @@ class Workspace:
         self.events=inspect_database(self.db)
         self.memory=DesktopMemory(self.db)
         self.jobs={}
+        self.core_lock=threading.RLock()
         self.lock=threading.Lock()
         self.conversation=None
         self.session_file=self.db.parent/"browser-agent-sessions.json"
+        self.job_file=self.db.parent/"browser-agent-jobs.json"
         self.sessions=json.loads(self.session_file.read_text("utf-8")) if self.session_file.exists() else {}
         if not isinstance(self.sessions,dict): raise ValueError("Invalid saved session index")
+        if self.job_file.exists():
+            self.jobs=json.loads(self.job_file.read_text("utf-8"))
+            for job in self.jobs.values():
+                if job["state"]=="running": job.update(state="failed",error="Interrupted by previous process exit")
+            self.persist_jobs()
+    def persist_jobs(self):
+        temp=self.job_file.with_suffix(".tmp")
+        temp.write_text(json.dumps(self.jobs),encoding="utf-8")
+        os.replace(temp,self.job_file)
     def status(self):
         with self.lock:
             return {"runtime":"python_bean_core","database":str(self.db),
@@ -87,6 +115,7 @@ class Workspace:
             key=session or uuid.uuid4().hex
             job=uuid.uuid4().hex
             self.jobs[job]={"state":"running","session":key}
+            self.persist_jobs()
             existing=self.sessions.get(key)
         def worker():
             args=[executable,"exec","--json","--skip-git-repo-check"]
@@ -94,7 +123,7 @@ class Workspace:
             else: args.extend(["--sandbox","workspace-write","-"])
             try:
                 env=os.environ.copy()
-                for name in ("OPENAI_API_KEY","CODEX_API_KEY","OPENAI_BASE_URL"): env.pop(name,None)
+                for name in ("OPENAI_API_KEY","CODEX_API_KEY","OPENAI_BASE_URL","BEAN_LOCAL_API_TOKEN","GH_TOKEN","GITHUB_TOKEN"): env.pop(name,None)
                 result=subprocess.run(args,input=prompt,cwd=self.workdir,text=True,encoding="utf-8",
                     errors="replace",env=env,capture_output=True,timeout=1800,check=False)
                 thread_id=existing
@@ -113,8 +142,11 @@ class Workspace:
                     temp.write_text(json.dumps(self.sessions),encoding="utf-8")
                     os.replace(temp,self.session_file)
                     self.jobs[job].update(state="completed",answer="\n\n".join(answers)[-40000:])
+                    self.persist_jobs()
             except Exception as exc:
-                with self.lock: self.jobs[job].update(state="failed",error=str(exc)[:500])
+                with self.lock:
+                    self.jobs[job].update(state="failed",error=str(exc)[:500])
+                    self.persist_jobs()
         threading.Thread(target=worker,daemon=True).start()
         return {"job":job,"session":key,"state":"running"}
     def task_status(self,job):
@@ -128,6 +160,7 @@ class Workspace:
                         data={"job":job,"session":result["session"],"state":result["state"],"provider":"codex","verification":"not_performed"})
                 self.jobs[job]["event_id"]=event
                 result["event_id"]=event
+                self.persist_jobs()
             return result
     def chat(self,data):
         if self.conversation is None:
@@ -205,7 +238,7 @@ def main(argv=None):
     args=p.parse_args(argv)
     db=select_database(args.db)
     ws=Workspace(db,Path(args.workspace or Path.home()/"BEAN-workspace"))
-    server,token=make_server(ws,args.port,os.environ.get("BEAN_LOCAL_API_TOKEN"))
+    server,token=make_server(ws,args.port,local_token())
     address="http://127.0.0.1:"+str(server.server_port)
     print("BEAN workspace:",address,"Core:",db,flush=True)
     print("Keep this terminal open. Ctrl+C stops the workspace.",flush=True)

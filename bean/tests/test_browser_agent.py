@@ -34,7 +34,7 @@ class BrowserAgentTests(unittest.TestCase):
                         self.assertEqual(items[0]["id"],event)
                 finally:
                     server.shutdown();server.server_close();t.join()
-            self.assertEqual(select_database(str(db)),db)
+            self.assertEqual(select_database(str(db)),db.resolve())
     def test_non_core_rejected(self):
         with tempfile.TemporaryDirectory() as root:
             db=Path(root)/"bad.db";db.write_bytes(b"not a database")
