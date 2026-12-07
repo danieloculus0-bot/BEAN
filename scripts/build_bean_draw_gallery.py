@@ -178,7 +178,51 @@ def validate_index(site: Path, listing: dict) -> None:
             _verify_preview(svg, _asset(site, row["png"], key, ".png").read_bytes())
 
 
-def render_static_gallery(site: Path, *, asset_ref: str = "main") -> int:
+PUBLIC_GALLERY_BASE = "https://danieloculus0-bot.github.io/BEAN/bean-draw/"
+
+
+def _public_asset_base(asset_ref, asset_base):
+    if asset_base is not None:
+        if asset_base not in ("./", PUBLIC_GALLERY_BASE):
+            raise ValueError("Public gallery asset base must be ./ or the approved Pages gallery")
+        return asset_base
+    if not re.fullmatch(r"(?:main|[a-f0-9]{40})", asset_ref):
+        raise ValueError("Public gallery asset ref must be main or an exact Git SHA")
+    return ("https://raw.githubusercontent.com/danieloculus0-bot/BEAN/" +
+            asset_ref + "/docs/bean-draw/")
+
+
+def _subject(row):
+    return str(row.get("subject") or row.get("title") or "Untitled")
+
+
+def _subject_group(row):
+    subject = _subject(row)
+    for pattern, label in ((r"\bdragons?\b", "Dragon"),
+                           (r"\bsunflowers?\b", "Sunflower"),
+                           (r"\bmountains?\b", "Mountains")):
+        if re.search(pattern, subject, flags=re.I):
+            return "family:" + label, label
+    return "subject:" + subject, subject
+
+
+def _history_time(row):
+    for key in ("created_at_utc", "published_at"):
+        try:
+            stamp = datetime.fromisoformat(row[key].replace("Z", "+00:00"))
+            if stamp.utcoffset() is not None:
+                return stamp.astimezone(timezone.utc)
+        except (KeyError, AttributeError, TypeError, ValueError):
+            pass
+    return None
+
+
+def _history_order(row):
+    stamp = _history_time(row)
+    return (stamp.timestamp() if stamp else float("inf"), row.get("attempt", 0), row["id"])
+
+
+def render_static_gallery(site: Path, *, asset_ref: str = "main", asset_base: str | None = None) -> int:
     """Put reviewed live drawings in the document before JavaScript runs.
 
     The same checked index supplies progressive enhancement. A missing or
@@ -186,17 +230,15 @@ def render_static_gallery(site: Path, *, asset_ref: str = "main") -> int:
     page. Fixtures remain available only in their explicitly selected view.
     """
     site = Path(site)
-    if not re.fullmatch(r"(?:main|[a-f0-9]{40})", asset_ref):
-        raise ValueError("Public gallery asset ref must be main or an exact Git SHA")
-    asset_base = ("https://raw.githubusercontent.com/danieloculus0-bot/BEAN/" +
-                  asset_ref + "/docs/bean-draw/")
+    asset_base = _public_asset_base(asset_ref, asset_base)
     listing = json.loads((site / "index.json").read_bytes())
     validate_index(site, listing)
     page = site / "index.html"
     if not page.is_file():
         return 0
     markup = page.read_text(encoding="utf-8")
-    cards, previews = [], {}
+    groups, previews = {}, {}
+    live_count = 0
     for row in listing["entries"]:
         if row.get("png"):
             raw = _asset(site, row["png"], row["id"], ".png").read_bytes()
@@ -206,33 +248,48 @@ def render_static_gallery(site: Path, *, asset_ref: str = "main") -> int:
             }
         if row.get("origin") != "live_model_artifact_verified":
             continue
-        title = escape(str(row.get("title") or "Untitled"))
-        attempt = escape(str(row["attempt"]))
-        label = "BEAN draft intended to depict " + title + ", attempt " + attempt
-        source = {"autonomous": "MODEL-CHOSEN SUBJECT", "human": "HUMAN SUBJECT CHALLENGE"}.get(
-            row.get("subject_source"), "SUBJECT SOURCE UNRECORDED")
-        # validate_index above binds these exact relative filenames to reviewed
-        # bytes and forbids path traversal; escape text independently for HTML.
-        image, svg, receipt = (escape(asset_base + row[key], quote=True)
-                               for key in ("png", "svg", "metadata"))
-        cards.append(
-            '<article class="card" data-entry-id="' + row["id"] + '">'
-            '<a class="art" href="' + image + '" aria-label="Open ' + label + '">'
-            '<img src="' + previews[row["id"]]["data_url"] + '" alt="' + label + '" loading="eager"></a>'
-            '<div class="caption"><span class="pill">LIVE MODEL · ARTIFACT HASHES CHECKED</span> '
-            '<span class="pill">' + source + '</span><div class="sub">Intended subject</div>'
-            '<span class="title">' + title + '</span><div class="sub">Attempt ' + attempt + ' · ' +
-            escape(str(row.get("status") or "unverified")) + '</div>'
-            '<div class="static-links"><a href="' + svg + '">Original SVG</a> · '
-            '<a href="' + receipt + '">Provenance and review</a></div></div></article>')
-    block = '\n'.join(cards)
+        group_key, group_label = _subject_group(row)
+        group = groups.setdefault(group_key, {"label": group_label, "rows": []})
+        group["rows"].append(row)
+    histories = []
+    for group_key, group in sorted(groups.items(), key=lambda pair: pair[1]["label"].casefold()):
+        cards = []
+        for row in sorted(group["rows"], key=_history_order):
+            title = escape(_subject(row))
+            attempt = escape(str(row["attempt"]))
+            label = "BEAN draft intended to depict " + title + ", attempt " + attempt
+            stamp = _history_time(row)
+            date = stamp.strftime("%d %b %Y, %H:%M UTC").lstrip("0") if stamp else "Date not recorded"
+            date_attr = ' datetime="' + stamp.isoformat() + '"' if stamp else ""
+            # validate_index binds these paths to reviewed bytes. Grouping is
+            # presentation only; the exact intended subject and receipts stay intact.
+            image, svg, receipt = (escape(asset_base + row[key], quote=True)
+                                   for key in ("png", "svg", "metadata"))
+            cards.append(
+                '<article class="card" data-entry-id="' + row["id"] + '">'
+                '<a class="art" href="' + image + '" aria-label="Open ' + label + '">'
+                '<img src="' + previews[row["id"]]["data_url"] + '" alt="' + label + '" loading="eager"></a>'
+                '<div class="caption"><div class="sub">Intended subject</div>'
+                '<span class="title">' + title + '</span><div class="sub"><time' + date_attr + '>' +
+                date + '</time> · Attempt ' + attempt + '</div>'
+                '<div class="static-links"><a href="' + svg + '">Original SVG</a> · '
+                '<a href="' + receipt + '">Provenance and review</a></div></div></article>')
+        heading_id = "history-" + _digest(group_key.encode())[:12]
+        histories.append(
+            '<section class="subject-history" aria-labelledby="' + heading_id + '">'
+            '<h3 id="' + heading_id + '">' + escape(group["label"]) + '</h3>'
+            '<div class="history-row history-track" data-subject="' + escape(group_key, quote=True) +
+            '" tabindex="0" role="region" aria-label="' + escape(group["label"], quote=True) +
+            ' drawing history, oldest first">\n' + '\n'.join(cards) + '\n</div></section>')
+        live_count += len(cards)
+    block = '\n'.join(histories)
     markup, replaced = re.subn(
         r'(<div id="gallery" class="gallery">)[\s\S]*?(</div>\s*<p id="empty")',
         lambda match: match[1] + '\n' + block + '\n' + match[2], markup, count=1)
     if replaced != 1:
         raise ValueError("Gallery HTML is missing its static drawing container")
     markup = re.sub(r'(<span id="count" aria-live="polite">).*?(</span>)',
-                    lambda match: match[1] + '(' + str(len(cards)) + ')' + match[2], markup, count=1)
+                    lambda match: match[1] + '(' + str(live_count) + ')' + match[2], markup, count=1)
     markup, replaced = re.subn(
         r'(<meta name="bean-draw-public-asset-base" content=")[^"]*(">)',
         lambda match: match[1] + asset_base + match[2], markup, count=1)
@@ -254,7 +311,7 @@ def render_static_gallery(site: Path, *, asset_ref: str = "main") -> int:
     if replaced != 1:
         raise ValueError("Gallery HTML is missing its bundled original PNG previews")
     page.write_text(markup, encoding="utf-8")
-    return len(cards)
+    return live_count
 
 
 def _review_manifest(review):
@@ -280,7 +337,9 @@ def _utc(value):
         raise ValueError("UTC provenance timestamp required")
 
 
-def curate(source: Path, site: Path, *, review: Path | None = None, asset_ref: str = "main") -> dict:
+def curate(source: Path, site: Path, *, review: Path | None = None, asset_ref: str = "main",
+           asset_base: str | None = None) -> dict:
+    _public_asset_base(asset_ref, asset_base)  # Reject bad destinations before writing any assets.
     source, site = Path(source), Path(site)
     metas = sorted(source.glob("attempt_[0-9][0-9].json"))
     if not metas:
@@ -416,7 +475,7 @@ def curate(source: Path, site: Path, *, review: Path | None = None, asset_ref: s
     validate_index(site, listing)
     site.mkdir(parents=True, exist_ok=True)
     output_index.write_bytes(_json_bytes(listing))
-    render_static_gallery(site, asset_ref=asset_ref)
+    render_static_gallery(site, asset_ref=asset_ref, asset_base=asset_base)
     return {"entries": len(listing["entries"]), "added": len(pending), "index": str(output_index), "schema": SCHEMA}
 
 
@@ -429,15 +488,18 @@ def main() -> None:
                         help="Refresh visible HTML from the already reviewed gallery index")
     parser.add_argument("--asset-ref", default="main",
                         help="Public artifact Git SHA (or main); keeps single-HTML previews visible")
+    parser.add_argument("--asset-base", help="Use ./ or the approved Pages gallery for served runtime assets")
     args = parser.parse_args()
     if args.refresh_html:
         if args.source or args.review:
             parser.error("--refresh-html uses the existing index, without --source or --review")
-        print(json.dumps({"static_live_cards": render_static_gallery(args.site, asset_ref=args.asset_ref)}, sort_keys=True))
+        print(json.dumps({"static_live_cards": render_static_gallery(
+            args.site, asset_ref=args.asset_ref, asset_base=args.asset_base)}, sort_keys=True))
         return
     if args.source is None:
         parser.error("--source is required unless --refresh-html is selected")
-    print(json.dumps(curate(args.source, args.site, review=args.review, asset_ref=args.asset_ref), sort_keys=True))
+    print(json.dumps(curate(args.source, args.site, review=args.review, asset_ref=args.asset_ref,
+                            asset_base=args.asset_base), sort_keys=True))
 
 
 if __name__ == "__main__":

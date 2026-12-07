@@ -52,6 +52,8 @@ def synthetic_http(monkeypatch):
                       "feedback": "Synthetic HTTP test feedback: improve separation",
                       "scores": {"spatial_coherence": 3, "subject_recognition": 3,
                                  "composition": 3}}
+            if "matches_subject" in props:
+                answer["matches_subject"] = True
         elif "subject" in props:
             answer = {"subject": SUBJECT, "reference_query": ""}
         elif "intent" in props:
@@ -115,7 +117,7 @@ def test_core_ollama_draw_uses_scoped_adapter_retains_attempts_and_reopens(
                 assert feedback["model_id"] == VISION
                 evidence = json.loads((Path(result["receipt"]).parent /
                                       feedback["review_file"]).read_text())
-                assert evidence["evaluation_protocol"] == "blind_then_targeted_min_v1"
+                assert evidence["evaluation_protocol"] == "blind_then_targeted_min_v2"
             else:
                 assert feedback["state"] == "unavailable"
                 assert "scores" not in feedback

@@ -239,7 +239,8 @@ def _validate_vision_receipt(row, folder, requested_vision_model=None):
         raise ValueError("Visual model receipt does not bind this evaluator and PNG")
     for key in ("image_sha256", "kind", "evaluator", "provider_kind", "model_id",
                 "model_digest", "recognized_subject", "observations", "feedback", "scores", "satisfactory",
-                "evaluation_protocol", "score_rule", "blind_recognized_subject", "blind_observations"):
+                "evaluation_protocol", "score_rule", "blind_recognized_subject", "blind_observations",
+                "matches_subject"):
         if report.get(key) != feedback.get(key):
             raise ValueError("Retained visual model report and attempt feedback disagree")
     def read_response(key):
@@ -268,16 +269,25 @@ def _validate_vision_receipt(row, folder, requested_vision_model=None):
         if any(decoded.get(key) != report.get(key) for key in
                 ("recognized_subject", "observations", "feedback", "scores")):
             raise ValueError("Raw visual model response does not match retained review")
-    elif protocol_name == "blind_then_targeted_min_v1":
+    elif protocol_name in ("blind_then_targeted_min_v1", "blind_then_targeted_min_v2"):
         blind = read_response("raw_blind_response")
         targeted = read_response("raw_response")
         if blind != record.get("blind_report") or targeted != record.get("targeted_report"):
             raise ValueError("Raw and retained blind/targeted model reports disagree")
         final_scores = {key: min(blind["scores"][key], targeted["scores"][key]) for key in METRICS}
+        score_rule = "minimum_of_blind_object_clarity_and_targeted_scores_not_authenticated_truth"
+        if protocol_name == "blind_then_targeted_min_v2":
+            if (type(targeted.get("matches_subject")) is not bool
+                    or report.get("matches_subject") is not targeted["matches_subject"]
+                    or feedback.get("matches_subject") is not targeted["matches_subject"]):
+                raise ValueError("Visual target match must bind the raw targeted boolean")
+            if targeted["matches_subject"] is False:
+                final_scores["subject_recognition"] = 0
+            score_rule = "minimum_of_blind_object_clarity_and_targeted_scores_with_target_match_not_authenticated_truth"
         final_feedback = ("Title-blind review: " + blind["feedback"][:1000]
                           + " Target-aware review: " + targeted["feedback"][:1000])
         if (report.get("scores") != final_scores
-                or report.get("score_rule") != "minimum_of_blind_object_clarity_and_targeted_scores_not_authenticated_truth"
+                or report.get("score_rule") != score_rule
                 or report.get("recognized_subject") != blind["recognized_subject"]
                 or report.get("observations") != blind["observations"]
                 or report.get("blind_recognized_subject") != blind["recognized_subject"]

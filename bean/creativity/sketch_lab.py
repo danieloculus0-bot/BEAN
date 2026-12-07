@@ -16,6 +16,7 @@ from pathlib import Path
 import xml.etree.ElementTree as ET
 import subprocess
 import uuid
+import unicodedata
 
 from .artifacts import file_hash, write_json, utc_now, rasterize, validate_feedback, FileVisionReviewer, OllamaVisionReviewer
 
@@ -98,9 +99,18 @@ def validate_shapes(shapes):
             else:
                 bounds = None
             if bounds is not None and not all(0 <= v <= 256 for v in bounds):
+                if kind == 'circle':
+                    radius, upper = shape['r'], 256 - shape['r']
+                    legal = (f'; legal intervals for your chosen r={radius}: '
+                             f'{radius} <= cx <= {upper} and {radius} <= cy <= {upper}')
+                    if radius > upper:
+                        legal += '; these intervals are empty because this radius cannot fit'
+                else:
+                    legal = (f"; legal intervals for your chosen w={shape['w']}, h={shape['h']}: "
+                             f"0 <= x <= {256 - shape['w']} and 0 <= y <= {256 - shape['h']}")
                 raise ValueError("Drawing primitive " + str(index) + " " + kind +
                                  " extends outside 0..256 canvas; bounds " +
-                                 "(left,top,right,bottom)=" + repr(bounds))
+                                 "(left,top,right,bottom)=" + repr(bounds) + legal)
             validated.append(shape)
     return validated
 
@@ -266,7 +276,7 @@ def feedback_context(report):
     if not isinstance(report, dict):
         return None
     return {key: report[key] for key in (
-        'state', 'satisfactory', 'feedback', 'scores', 'recognized_subject',
+        'state', 'satisfactory', 'matches_subject', 'feedback', 'scores', 'recognized_subject',
         'observations', 'evaluator', 'model_id', 'model_digest', 'image_sha256',
         'evaluation_protocol', 'score_rule', 'blind_recognized_subject', 'blind_observations')
         if key in report}
@@ -309,6 +319,8 @@ def drawing_memory_context(prior, budget=2400):
                 evidence['scores'] = {k: v for k, v in external['scores'].items()
                                       if k in ('spatial_coherence', 'subject_recognition', 'composition', 'diversity')
                                       and type(v) in (int, float) and math.isfinite(v) and 0 <= v <= 4}
+            if type(external.get('matches_subject')) is bool:
+                evidence['matches_subject'] = external['matches_subject']
             item['external_feedback'] = evidence
             candidate = rows + [item]
             if len(encode(candidate)) <= budget:
@@ -356,9 +368,11 @@ class SketchLab:
     def run(self, *, task_ref, output_dir, allow_online=False,
             provider='auto', max_attempts=3, backend='auto',
             complete_all_attempts=False, subject=None, require_live=False,
-            memory_mode='adaptive', frozen_memory=None, seed=None):
+            memory_mode='adaptive', frozen_memory=None, seed=None,
+            subject_memory_only=False):
         task_ref = text(task_ref, 120)
         if (type(allow_online) is not bool or type(complete_all_attempts) is not bool
+                or type(subject_memory_only) is not bool
                 or type(max_attempts) is not int or not 1 <= max_attempts <= 5):
             raise ValueError('Explicit online choice and 1..5 attempts required')
         if memory_mode not in ('adaptive', 'frozen', 'none'):
@@ -387,6 +401,10 @@ class SketchLab:
                     'task_ref': task_ref, 'created_at_utc': started,
                     'source_git_sha': revision, 'subject_source': subject_source,
                     'memory_mode': memory_mode, 'seed': seed,
+                    'memory_scope': ('same_normalized_subject' if subject_memory_only
+                                     and memory_mode == 'adaptive' and subject_source == 'human'
+                                     else 'all_sketch_subjects' if memory_mode == 'adaptive'
+                                     else 'frozen_snapshot' if memory_mode == 'frozen' else 'none'),
                     'weights_updated': False, 'learning_improvement_verified': False,
                     'independent_visual_verification': False}
         def finish(state, error=None):
@@ -434,6 +452,12 @@ class SketchLab:
                 if not isinstance(frozen_memory, list):
                     raise ValueError('Frozen condition requires a fixed trial snapshot')
                 prior = frozen_memory
+            elif subject_memory_only and subject_source == 'human':
+                def normalized_subject(value):
+                    return ' '.join(unicodedata.normalize('NFKC', value).casefold().split())
+                normalized = normalized_subject(text(subject, 120))
+                prior = [row for row in prior if isinstance(row.get('subject'), str)
+                         and normalized_subject(row['subject']) == normalized]
             precedents = drawing_memory_context(prior)
             manifest['memory_context_records'] = json.loads(precedents)
             manifest['memory_context_sha256'] = hashlib.sha256(precedents.encode()).hexdigest()
@@ -510,7 +534,12 @@ class SketchLab:
                     'Coordinates are image coordinates: x increases to the right; y increases '
                     'downward from the top. All numbers 0..256, positive sizes. The entire '
                     'circle or rectangle must fit inside the canvas, not just its center or '
-                    'origin. Check each component position, size and connection against your '
+                    'origin. For each circle require r <= cx <= 256-r and '
+                    'r <= cy <= 256-r; a radius greater than 128 cannot fit. '
+                    'For each rectangle require x+w <= 256 and y+h <= 256, '
+                    'equivalently 0 <= x <= 256-w and 0 <= y <= 256-h. '
+                    'Compute these limits from your own chosen sizes before answering. '
+                    'Check each component position, size and connection against your '
                     'own plan before answering. Use the canvas for a legible composition. '
                     'Prioritize actual image observations over textual confidence or numeric '
                     'scores: recognizing a different subject means the intended subject failed. '
@@ -580,7 +609,8 @@ class SketchLab:
                 'model_id': model_id, 'provider_kind': model_kind,
                 'model_digest': getattr(model, 'model_digest', None),
                 'execution_mode': mode, 'subject': subject, 'subject_source': subject_source,
-                'memory_mode': memory_mode, 'seed': seed, 'description': description,
+                'memory_mode': memory_mode, 'memory_scope': manifest['memory_scope'],
+                'seed': seed, 'description': description,
                 'drawing_instructions': drawing_instructions,
                 'status': status, 'error': error, 'svg_sha256': digest,
                 'svg_file': path.name if digest else None,
@@ -642,6 +672,8 @@ def main():
     p.add_argument('--subject', help='Optional human subject; geometry always comes from model')
     p.add_argument('--require-live', action='store_true')
     p.add_argument('--memory-mode', choices=('adaptive', 'frozen', 'none'), default='adaptive')
+    p.add_argument('--subject-memory-only', action='store_true',
+                   help='Opt-in same-subject recall for adaptive human-subject practice')
     p.add_argument('--frozen-memory', type=Path)
     p.add_argument('--seed', type=int)
     p.add_argument('--review-dir', type=Path)
@@ -658,6 +690,7 @@ def main():
             provider=args.provider, backend=args.backend, max_attempts=args.attempts,
             complete_all_attempts=args.all_attempts, subject=args.subject,
             require_live=args.require_live, memory_mode=args.memory_mode, seed=args.seed,
+            subject_memory_only=args.subject_memory_only,
             frozen_memory=json.loads(args.frozen_memory.read_text()) if args.frozen_memory else None)
         print(json.dumps(result, indent=2))
         if not any(row['sha256'] for row in result['history']):

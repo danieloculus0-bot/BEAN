@@ -14,7 +14,7 @@ import pytest
 from bean.creativity.artifacts import (
     OllamaVisionReviewer, file_hash, validate_feedback,
 )
-from bean.creativity.drawing_benchmark import execute, protocol
+from bean.creativity.drawing_benchmark import _validate_vision_receipt, execute, protocol
 from bean.creativity.sketch_lab import SketchLab, draw_svg
 from bean.learning import NativeReasoningService
 from bean.tests.test_sketch_lab import FakeModel, drawing, review
@@ -45,6 +45,7 @@ def install_synthetic_vision_transport(monkeypatch, *, reply=None,
         "recognized_subject": "Unconnected lines; intended subject unclear",
         "observations": "A black diagonal mark on a white canvas",
         "feedback": "The visible outline does not make the requested object recognizable.",
+        "matches_subject": False,
         "scores": {"spatial_coherence": 1, "subject_recognition": 0, "composition": 1},
     }
 
@@ -59,8 +60,10 @@ def install_synthetic_vision_transport(monkeypatch, *, reply=None,
 
     def fake_chat(self, model, messages, **kwargs):
         calls.append(("chat_json", {"model": model, "messages": messages, **kwargs}))
-        active = blind_reply if blind_reply is not None and sum(
-            route == "chat_json" for route, _ in calls) == 1 else outcome
+        first_pass = sum(route == "chat_json" for route, _ in calls) == 1
+        active = blind_reply if blind_reply is not None and first_pass else outcome
+        if first_pass and blind_reply is None and isinstance(active, dict):
+            active = {key: value for key, value in active.items() if key != "matches_subject"}
         if isinstance(active, Exception):
             raise active
         return active if isinstance(active, str) else json.dumps(active)
@@ -87,6 +90,10 @@ def test_actual_png_bytes_sent_and_review_identity_retained(pixel_preview, monke
     assert "without a title or claimed subject" in first_prompt
     assert "a synthetic test object" in second_prompt
     assert "A black diagonal mark on a white canvas" in second_prompt
+    assert "matches_subject" not in sent[0]["schema"]["properties"]
+    assert sent[1]["schema"]["properties"]["matches_subject"] == {"type": "boolean"}
+    assert "matches_subject" in sent[1]["schema"]["required"]
+    assert "matches_subject" in second_prompt
     assert result["kind"] == "vision_model"
     assert result["satisfactory"] is False
     assert result["independently_authenticated"] is False
@@ -106,14 +113,16 @@ def test_actual_png_bytes_sent_and_review_identity_retained(pixel_preview, monke
     assert json.loads(retained["raw_blind_response"])["scores"] == result["scores"]
     assert retained["blind_report"]["observations"] == result["observations"]
     assert retained["targeted_report"]["scores"] == result["scores"]
-    assert result["evaluation_protocol"] == "blind_then_targeted_min_v1"
-    assert result["score_rule"] == "minimum_of_blind_object_clarity_and_targeted_scores_not_authenticated_truth"
+    assert result["evaluation_protocol"] == "blind_then_targeted_min_v2"
+    assert result["score_rule"] == "minimum_of_blind_object_clarity_and_targeted_scores_with_target_match_not_authenticated_truth"
+    assert result["matches_subject"] is False
     normalized = validate_feedback(result, pixel_preview)
     assert normalized["model_digest"] == "b" * 64
     assert normalized["evaluation_protocol"] == result["evaluation_protocol"]
     assert normalized["score_rule"] == result["score_rule"]
     assert normalized["blind_recognized_subject"] == result["recognized_subject"]
     assert normalized["blind_observations"] == result["observations"]
+    assert normalized["matches_subject"] is False
 
 
 @pytest.mark.parametrize("available,vision,reason", [
@@ -179,11 +188,97 @@ def test_model_satisfaction_is_derived_from_all_three_scores(pixel_preview, monk
         "recognized_subject": "a synthetic object", "observations": "Test response only",
         "feedback": "Synthetic rating contract, not a genuine visual observation.",
         "satisfactory": False,
+        "matches_subject": True,
         "scores": {"spatial_coherence": 3, "subject_recognition": 4, "composition": 3},
     })
     report = OllamaVisionReviewer("synthetic-vision-fixture")(pixel_preview, "test object")
     assert report["satisfactory"] is True
     assert report["independently_authenticated"] is False
+
+
+def synthetic_target_report(**changes):
+    """Deliberately contradictory fixture, never a real visual judgment."""
+    return {"recognized_subject": "a synthetic lever diagram",
+            "observations": "Synthetic test response only.",
+            "feedback": "Synthetic target mismatch; numeric scores intentionally contradict it.",
+            "matches_subject": False,
+            "scores": {"spatial_coherence": 4, "subject_recognition": 4, "composition": 4},
+            **changes}
+
+
+@pytest.mark.parametrize("matches", [False, True])
+def test_explicit_target_match_controls_recognition_and_binds_receipt(
+        pixel_preview, monkeypatch, matches):
+    target = synthetic_target_report(matches_subject=matches)
+    blind = {key: value for key, value in target.items() if key != "matches_subject"}
+    install_synthetic_vision_transport(monkeypatch, reply=target, blind_reply=blind)
+    png = pixel_preview.with_name("attempt_01.png")
+    png.write_bytes(pixel_preview.read_bytes())
+    result = OllamaVisionReviewer("synthetic-vision-fixture")(png, "a synthetic coast")
+    assert result["scores"]["subject_recognition"] == (4 if matches else 0)
+    assert result["satisfactory"] is matches
+    assert result["matches_subject"] is matches
+    assert result["independently_authenticated"] is False
+    record = json.loads(png.with_suffix(".vision.json").read_text())
+    assert record["evaluation_protocol"] == "blind_then_targeted_min_v2"
+    assert json.loads(record["raw_response"]) == record["targeted_report"] == target
+    assert json.loads(record["raw_blind_response"]) == record["blind_report"] == blind
+    assert record["targeted_report"]["scores"]["subject_recognition"] == 4
+    row = {"attempt": 1, "subject": "a synthetic coast", "png_sha256": file_hash(png),
+           "external_feedback": result}
+    _validate_vision_receipt(row, png.parent, "synthetic-vision-fixture")
+
+
+@pytest.mark.parametrize("invalid_match", [None, 0, 1, "false", [], {}])
+def test_missing_or_nonboolean_target_match_is_unavailable(
+        pixel_preview, monkeypatch, invalid_match):
+    target = synthetic_target_report(matches_subject=invalid_match)
+    if invalid_match is None:
+        target.pop("matches_subject")
+    blind = {key: value for key, value in target.items() if key != "matches_subject"}
+    install_synthetic_vision_transport(monkeypatch, reply=target, blind_reply=blind)
+    result = OllamaVisionReviewer("synthetic-vision-fixture")(pixel_preview, "a synthetic coast")
+    assert result["state"] == "unavailable"
+    record = json.loads(pixel_preview.with_suffix(".vision.json").read_text())
+    assert json.loads(record["raw_response"]) == target
+    assert record["blind_report"] == blind
+    assert "report" not in record
+
+
+@pytest.mark.parametrize("tamper", ["recognition", "satisfactory", "match_binding",
+                                    "missing_match", "nonboolean_match", "feedback_match_type"])
+def test_v2_receipt_recomputes_target_mismatch_after_hash_rebinding(
+        pixel_preview, monkeypatch, tamper):
+    target = synthetic_target_report()
+    install_synthetic_vision_transport(monkeypatch, reply=target)
+    png = pixel_preview.with_name("attempt_01.png")
+    png.write_bytes(pixel_preview.read_bytes())
+    result = OllamaVisionReviewer("synthetic-vision-fixture")(png, "a synthetic coast")
+    receipt = png.with_suffix(".vision.json")
+    record = json.loads(receipt.read_text())
+    if tamper == "recognition":
+        for report in (record["report"], result):
+            report["scores"]["subject_recognition"] = 4
+    elif tamper == "satisfactory":
+        for report in (record["report"], result):
+            report["satisfactory"] = True
+    elif tamper == "match_binding":
+        for report in (record["report"], result):
+            report["matches_subject"] = True
+    elif tamper == "feedback_match_type":
+        result["matches_subject"] = 0
+    else:
+        if tamper == "missing_match":
+            record["targeted_report"].pop("matches_subject")
+        else:
+            record["targeted_report"]["matches_subject"] = 0
+        record["raw_response"] = json.dumps(record["targeted_report"])
+    receipt.write_text(json.dumps(record))
+    result["review_sha256"] = file_hash(receipt)
+    row = {"attempt": 1, "subject": "a synthetic coast", "png_sha256": file_hash(png),
+           "external_feedback": result}
+    with pytest.raises(ValueError):
+        _validate_vision_receipt(row, png.parent, "synthetic-vision-fixture")
 
 
 def test_real_pixel_review_feedback_reaches_next_drawing_prompt(tmp_path, pixel_preview, monkeypatch):
@@ -234,6 +329,7 @@ def test_title_bias_cannot_raise_score_above_blind_object_clarity(pixel_preview,
     biased_target = {
         "recognized_subject": "a synthetic test dragon", "observations": "Biased fixture only.",
         "feedback": "The supplied title seems to fit; this is a synthetic bias test.",
+        "matches_subject": True,
         "scores": {"spatial_coherence": 4, "subject_recognition": 4, "composition": 1},
     }
     calls = install_synthetic_vision_transport(monkeypatch, reply=biased_target, blind_reply=blind)
@@ -256,7 +352,7 @@ def test_title_bias_cannot_raise_score_above_blind_object_clarity(pixel_preview,
     assert evidence["blind_report"] == blind
     assert evidence["targeted_report"] == biased_target
     assert evidence["report"]["scores"] == result["scores"]
-    assert evidence["report"]["evaluation_protocol"] == "blind_then_targeted_min_v1"
+    assert evidence["report"]["evaluation_protocol"] == "blind_then_targeted_min_v2"
 
 
 def test_failed_second_pass_retains_first_pass_without_claiming_final_review(pixel_preview, monkeypatch):

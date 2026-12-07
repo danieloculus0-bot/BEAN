@@ -1,0 +1,41 @@
+{
+  "history": [
+    {
+      "attempt": 1,
+      "description": "The drawing begins with a wide expanse of beach sand sloping gently from top to bottom, with the horizon line cutting through the canvas approximately 70% of the way down. The sun is positioned just above the horizon, creating long shadows that stretch towards the left side of the image. The waterline meets the sand at the base of the horizon, and the area below it is represented by a calm sea, with waves gently breaking. Clouds are situated in the upper half of the canvas, casting soft shadows on the beach. Distant trees are positioned just above the horizon line, adding depth to the scene, while nearby rocks jut out from the shore, providing texture and interest. Seagulls can be seen flying towards the sun, creating dynamic movement within the composition.",
+      "journal_tip": "b94d4cedf377bd1bf33fa26a8a70231b8697c1d4c77b94f77d3b279663dfa873",
+      "metadata": "/var/lib/bean/drawing/runs/20261124-recognition-repair/attempt_01.json",
+      "metadata_sha256": "e30b8c96294934dac77951df889492c73e909fa08fcc503549bada64934bbb4c",
+      "png": "/var/lib/bean/drawing/runs/20261124-recognition-repair/attempt_01.png",
+      "png_sha256": "a6e60dabfbc1136edd70b2f3700cf5239ea7cb747e47ed6a6c4a31def01a9c44",
+      "sha256": "48123aabc9ae2259a1afb823f4cec89eb14711f2cbcfb4efff82e7c93a3d964b",
+      "status": "host_reported_satisfactory",
+      "svg": "/var/lib/bean/drawing/runs/20261124-recognition-repair/attempt_01.svg"
+    },
+    {
+      "attempt": 2,
+      "description": "The drawing features a sunset with a smooth gradient over a quiet beach, including gentle sand lines, distant trees, a lighthouse, nearby trees, a boat, wave lines, and scattered clouds.",
+      "journal_tip": "de373b8864815585677183242f1468025360c87447a605d966cb169c3043ace3",
+      "metadata": "/var/lib/bean/drawing/runs/20261124-recognition-repair/attempt_02.json",
+      "metadata_sha256": "ad6140fc5ed3671594debdd2e6838d9b54cb354cfd7fc61eb8c0c28619fadb21",
+      "png": "/var/lib/bean/drawing/runs/20261124-recognition-repair/attempt_02.png",
+      "png_sha256": "dc1e78358442f284135fe8bbc609d32de60d7e649665789b63dddc144355c5ce",
+      "sha256": "fc822fa0b31aaea2962c71fe59aeb569d68394ffc6c87fabdf421c0229100a1e",
+      "status": "host_reported_satisfactory",
+      "svg": "/var/lib/bean/drawing/runs/20261124-recognition-repair/attempt_02.svg"
+    },
+    {
+      "attempt": 3,
+      "description": "A simple line drawing representing a sunset over a quiet beach, focusing on the horizon, clouds, sun, and sand elements.",
+      "journal_tip": "d733bc9c92e0249f54f1b929f98c991ab8ee3a51c6af2ec56fad768e3152b6bb",
+      "metadata": "/var/lib/bean/drawing/runs/20261124-recognition-repair/attempt_03.json",
+      "metadata_sha256": "dad25ca7417555d8c281f55f26a5e376b1105072cf693c0834b35da0e9ffaaa2",
+      "png": null,
+      "png_sha256": null,
+      "sha256": null,
+      "status": "attempt_failed_ValueError",
+      "svg": null
+    }
+  ],
+  "subject": "A Sunset Over a Quiet Beach"
+}

@@ -1,0 +1,133 @@
+{
+  "attempts": [
+    {
+      "attempt": 1,
+      "local_png_rerender": "identical_RGB_pixels",
+      "model_reported_satisfactory": true,
+      "model_reported_scores": {
+        "composition": 3,
+        "spatial_coherence": 4,
+        "subject_recognition": 4
+      },
+      "model_shapes_to_svg": "exact_bytes",
+      "png_sha256": "a6e60dabfbc1136edd70b2f3700cf5239ea7cb747e47ed6a6c4a31def01a9c44",
+      "prior_pilot_context_delivered_to_geometric_prompt": true,
+      "raw_calls_present_in_model_calls": true,
+      "raw_sha256": "1a65635691d1b4f28ac16f0c74aaa6c90b4b9d38eb9d936ec71b0ba784b37ce1",
+      "recorded_journal_tip": "b94d4cedf377bd1bf33fa26a8a70231b8697c1d4c77b94f77d3b279663dfa873",
+      "self_reported_satisfied": false,
+      "sidecar_sha256": "e30b8c96294934dac77951df889492c73e909fa08fcc503549bada64934bbb4c",
+      "status": "host_reported_satisfactory",
+      "svg_sha256": "48123aabc9ae2259a1afb823f4cec89eb14711f2cbcfb4efff82e7c93a3d964b",
+      "target_aware_prose": "The image’s content remains firmly rooted in its mechanical diagram representation, lacking any visual cues associated with the claimed subject – a sunset over a beach.",
+      "vision_receipt_sha256": "715f051b244b3d487c8f2103c5ac73ef401ff1102015e329a97ccf1befce8895"
+    },
+    {
+      "attempt": 2,
+      "local_png_rerender": "identical_RGB_pixels",
+      "model_reported_satisfactory": true,
+      "model_reported_scores": {
+        "composition": 3,
+        "spatial_coherence": 3,
+        "subject_recognition": 4
+      },
+      "model_shapes_to_svg": "exact_bytes",
+      "png_sha256": "dc1e78358442f284135fe8bbc609d32de60d7e649665789b63dddc144355c5ce",
+      "prior_pilot_context_delivered_to_geometric_prompt": true,
+      "raw_calls_present_in_model_calls": true,
+      "raw_sha256": "6268ca483000b559ea81bd938ac378945a202cc0f55f5f10362ad46c46442095",
+      "recorded_journal_tip": "de373b8864815585677183242f1468025360c87447a605d966cb169c3043ace3",
+      "self_reported_satisfied": false,
+      "sidecar_sha256": "ad6140fc5ed3671594debdd2e6838d9b54cb354cfd7fc61eb8c0c28619fadb21",
+      "status": "host_reported_satisfactory",
+      "svg_sha256": "fc822fa0b31aaea2962c71fe59aeb569d68394ffc6c87fabdf421c0229100a1e",
+      "target_aware_prose": "While the diagram doesn’t depict a sunset or beach, it accurately represents a physics concept of projectile motion with labeled points.",
+      "vision_receipt_sha256": "6204533483c691903e1dd0096d32d0f271c4a5e7948cd6eb97b867304151a66b"
+    },
+    {
+      "attempt": 3,
+      "failure_reproduced_exactly": "ValueError: Drawing primitive 2 circle extends outside 0..256 canvas; bounds (left,top,right,bottom)=(212, 244, 236, 268)",
+      "png_present": false,
+      "prior_pilot_context_delivered_to_geometric_prompt": true,
+      "raw_calls_present_in_model_calls": true,
+      "raw_sha256": "2d2b6cb18b03c027cb3a37b20003aab7465bc6102797294171185c346f573d88",
+      "recorded_journal_tip": "d733bc9c92e0249f54f1b929f98c991ab8ee3a51c6af2ec56fad768e3152b6bb",
+      "sidecar_sha256": "dad25ca7417555d8c281f55f26a5e376b1105072cf693c0834b35da0e9ffaaa2",
+      "status": "attempt_failed_ValueError",
+      "svg_present": false
+    }
+  ],
+  "export_hashes_sha256": "816f9fbfbdceafc3ae7bb5499465e310b193b8478e76b9a610e681891727dcc1",
+  "export_hashes_verified": 20,
+  "feedback_delivery": [
+    {
+      "attempt": 2,
+      "previous_image_feedback_and_hash_delivered": true,
+      "prompt_kind": "Plan an original line drawing",
+      "prompt_sha256": "6c6f6efb9f4268b61586a2b0045a72aafa5f0b7e64fd55f20659904b33e272ad"
+    },
+    {
+      "attempt": 2,
+      "previous_image_feedback_and_hash_delivered": true,
+      "prompt_kind": "Draw your chosen subject, ",
+      "prompt_sha256": "c85a6351e199e963a83b59321e9026166210c7a7207ad2ce493e34872c60ceec"
+    },
+    {
+      "attempt": 3,
+      "previous_image_feedback_and_hash_delivered": true,
+      "prompt_kind": "Plan an original line drawing",
+      "prompt_sha256": "95716b44fdd1bc4bf7aaff300ab8e514ae3408972c1f1d7b2ab133cebe537f3e"
+    },
+    {
+      "attempt": 3,
+      "previous_image_feedback_and_hash_delivered": true,
+      "prompt_kind": "Draw your chosen subject, ",
+      "prompt_sha256": "9d755ef290df95959e03d843d6291de6521565c43ddbce23c3fb505035636ef3"
+    }
+  ],
+  "final_recorded_state": "attempt_failed_ValueError",
+  "human_aesthetic_evaluation_available": false,
+  "independently_authenticated_provider_identity": false,
+  "learning_improvement_verified": false,
+  "memory_context_sha256": "ef63621cf8c6380343139d9ac325d018d1fff0c97f7146534b6ac951d46daca6",
+  "model_calls": 9,
+  "new_model_generation_performed": false,
+  "observed_at_utc": "2026-12-07T18:49:51.661084+00:00",
+  "prior_pilot_memory_records": 2,
+  "raw_model_blobs_locally_available_for_independent_rehash": false,
+  "run_id": "3a81dc17-074c-4dc1-b89a-c557f56ec362",
+  "schema": "bean.draw.recognition_repair.local_audit.v1",
+  "scope": "Preserved file hashes, pinned-source geometry/SVG/pixel replay, linked image-review receipts and feedback delivery; no new generation or live provider call.",
+  "selected_attempt": 2,
+  "sketch_functions_replayed": [
+    "_shape_coord",
+    "coord",
+    "decode",
+    "draw_svg",
+    "validate_shapes"
+  ],
+  "source_git_sha": "e2249f55d951ac1eea352c40621618ada33ad370",
+  "source_modules": [
+    {
+      "matches_pinned_git_blob": true,
+      "path": "bean/creativity/artifacts.py",
+      "sha256": "c72923730d7048fe4a502cb1d2c9ecec993f22e1ec64319d5cb1a9109ccec938"
+    },
+    {
+      "matches_pinned_git_blob": true,
+      "path": "bean/creativity/sketch_lab.py",
+      "sha256": "dbe4a5817fcc6587597e6ebd8d8927a57c5c939e1664c727670dabc9f7d5c003"
+    },
+    {
+      "matches_pinned_git_blob": true,
+      "path": "bean/voice/ollama.py",
+      "sha256": "3f852e850e998767f43bd1c0842852c3562aecfce5152d8b8081e8a6ac8d19ee"
+    },
+    {
+      "matches_pinned_git_blob": true,
+      "path": "scripts/build_bean_draw_gallery.py",
+      "sha256": "f306b06c9db0c2d095895c01fc927f646c311a41b6be6fe88ca5ed7a1a888915"
+    }
+  ],
+  "weights_updated": false
+}
