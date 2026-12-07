@@ -131,13 +131,27 @@ def choose_subject(events: list[dict], requested: str | None = None) -> str:
 @contextmanager
 def practice_lock(db: Path):
     """The existing journal is single-writer; release the lock on process exit."""
-    import fcntl
+    import errno
     path = db.with_name(db.name + ".practice.lock")
-    descriptor = os.open(path, os.O_CREAT | os.O_RDWR | os.O_NOFOLLOW, 0o600)
+    if path.is_symlink():
+        raise ValueError("Practice lock must not be a symlink")
+    descriptor = os.open(path, os.O_CREAT | os.O_RDWR | getattr(os, "O_NOFOLLOW", 0), 0o600)
     try:
         try:
-            fcntl.flock(descriptor, fcntl.LOCK_EX | fcntl.LOCK_NB)
-        except BlockingIOError as exc:
+            if os.name == "nt":
+                # Match Core's audit-mirror byte-lock convention, but fail
+                # immediately when another practice process owns the journal.
+                import msvcrt
+                if os.fstat(descriptor).st_size == 0:
+                    os.write(descriptor, b"1")
+                os.lseek(descriptor, 0, os.SEEK_SET)
+                msvcrt.locking(descriptor, msvcrt.LK_NBLCK, 1)
+            else:
+                import fcntl
+                fcntl.flock(descriptor, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except OSError as exc:
+            if exc.errno not in (errno.EACCES, errno.EAGAIN):
+                raise
             raise ValueError("Another practice process owns this ART journal") from exc
         yield
     finally:
