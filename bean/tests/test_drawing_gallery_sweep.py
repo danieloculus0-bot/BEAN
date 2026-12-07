@@ -16,6 +16,8 @@ def source_response(url, **kwargs):
 
 
 def test_sweep_checks_all_preserved_artifacts_without_claiming_artistic_success(monkeypatch):
+    pytest.importorskip("PIL")
+    pytest.importorskip("cairosvg")
     monkeypatch.setattr(sweep, "read_url", source_response)
     result = sweep.check_gallery("https://gallery.example/bean-draw/", source=SITE, browser=False)
     index = json.loads((SITE / "index.json").read_text())
@@ -65,6 +67,8 @@ def test_sweep_never_follows_untrusted_external_asset_paths():
 
 
 def test_browser_failure_cannot_be_reported_as_a_pass(monkeypatch):
+    pytest.importorskip("PIL")
+    pytest.importorskip("cairosvg")
     monkeypatch.setattr(sweep, "read_url", source_response)
     def unavailable(*args):
         raise RuntimeError("Browser unavailable")
