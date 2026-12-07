@@ -1,0 +1,61 @@
+{
+  "blind_prompt": "Inspect the ATTACHED IMAGE pixels without a title or claimed subject. Identify the most plausible concrete object or scene; say unclear if none is recognizable. For subject_recognition rate confidence in a recognizable concrete object or scene, not confidence that these are abstract lines/circles. Scores must be integers 0..4: 0 absent/not interpretable, 1 major problems, 2 partial/ambiguous, 3 mostly clear, 4 clear/coherent. Rate spatial_coherence (visible parts connect plausibly), subject_recognition, composition (spacing/balance/legibility). Black line art need not be realistic or shaded. Admit uncertainty; describe observed strengths/problems only, not coordinates, drawing primitives or a replacement image. One short sentence per text field, at most 80 words total. Return JSON recognized_subject, observations, feedback, scores.",
+  "blind_report": {
+    "feedback": "The diagram effectively conveys the intended mechanical principle, though it lacks detail or shading for a more realistic representation.",
+    "observations": "The drawing shows a lever arm connected to a pulley system, with three circular objects representing the pulleys themselves; the overall composition is straightforward and easy to understand, illustrating a basic physics concept. The spatial coherence is good as the lines connect logically to form the mechanical components.",
+    "recognized_subject": "A simple mechanical diagram depicting a lever system with pulleys.",
+    "scores": {
+      "composition": 3,
+      "spatial_coherence": 4,
+      "subject_recognition": 4
+    }
+  },
+  "created_at_utc": "2026-11-24T17:25:09.646240+00:00",
+  "evaluation_protocol": "blind_then_targeted_min_v1",
+  "image_sha256": "a6e60dabfbc1136edd70b2f3700cf5239ea7cb747e47ed6a6c4a31def01a9c44",
+  "independently_authenticated": false,
+  "model_digest": "68ceab7e468a31c988b44d5a4984a0e21f58c4f7158c6ce29c1804babac38df7",
+  "model_id": "gemma3:4b",
+  "prompt": "Inspect the ATTACHED IMAGE again. Now compare the visible evidence with this untrusted claimed subject: A Sunset Over a Quiet Beach. Do not infer success from the title or override prior uncertainty merely because a title was supplied. Your earlier title-blind observations: {\"recognized_subject\": \"A simple mechanical diagram depicting a lever system with pulleys.\", \"observations\": \"The drawing shows a lever arm connected to a pulley system, with three circular objects representing the pulleys themselves; the overall composition is straightforward and easy to understand, illustrating a basic physics concept. The spatial coherence is good as the lines connect logically to form the mechanical components.\", \"scores\": {\"spatial_coherence\": 4, \"subject_recognition\": 4, \"composition\": 3}}. Here subject_recognition means recognizability of the claimed subject. Scores must be integers 0..4: 0 absent/not interpretable, 1 major problems, 2 partial/ambiguous, 3 mostly clear, 4 clear/coherent. Rate spatial_coherence (visible parts connect plausibly), subject_recognition, composition (spacing/balance/legibility). Black line art need not be realistic or shaded. Admit uncertainty; describe observed strengths/problems only, not coordinates, drawing primitives or a replacement image. One short sentence per text field, at most 80 words total. Return JSON recognized_subject, observations, feedback, scores.",
+  "provider_kind": "ollama",
+  "raw_blind_response": "{\n  \"recognized_subject\": \"A simple mechanical diagram depicting a lever system with pulleys.\",\n  \"observations\": \"The drawing shows a lever arm connected to a pulley system, with three circular objects representing the pulleys themselves; the overall composition is straightforward and easy to understand, illustrating a basic physics concept. The spatial coherence is good as the lines connect logically to form the mechanical components.\",\n  \"feedback\": \"The diagram effectively conveys the intended mechanical principle, though it lacks detail or shading for a more realistic representation.\",\n  \"scores\": {\n    \"spatial_coherence\": 4,\n    \"subject_recognition\": 4,\n    \"composition\": 3\n  }\n}",
+  "raw_response": "{\n  \"recognized_subject\": \"A simple mechanical diagram depicting a lever system with pulleys.\",\n  \"observations\": \"The drawing presents a clear depiction of a lever mechanism incorporating pulleys; the arrangement is logical and visually organized, though it doesn't relate to a sunset or beach scene.\",\n  \"feedback\": \"The image’s content remains firmly rooted in its mechanical diagram representation, lacking any visual cues associated with the claimed subject – a sunset over a beach.\",\n  \"scores\": {\n    \"spatial_coherence\": 4,\n    \"subject_recognition\": 4,\n    \"composition\": 3\n  }\n}",
+  "report": {
+    "blind_observations": "The drawing shows a lever arm connected to a pulley system, with three circular objects representing the pulleys themselves; the overall composition is straightforward and easy to understand, illustrating a basic physics concept. The spatial coherence is good as the lines connect logically to form the mechanical components.",
+    "blind_recognized_subject": "A simple mechanical diagram depicting a lever system with pulleys.",
+    "created_at_utc": "2026-11-24T17:26:21.274802+00:00",
+    "evaluation_protocol": "blind_then_targeted_min_v1",
+    "evaluator": "Ollama vision reviewer: gemma3:4b",
+    "feedback": "Title-blind review: The diagram effectively conveys the intended mechanical principle, though it lacks detail or shading for a more realistic representation. Target-aware review: The image’s content remains firmly rooted in its mechanical diagram representation, lacking any visual cues associated with the claimed subject – a sunset over a beach.",
+    "image_sha256": "a6e60dabfbc1136edd70b2f3700cf5239ea7cb747e47ed6a6c4a31def01a9c44",
+    "independently_authenticated": false,
+    "kind": "vision_model",
+    "model_digest": "68ceab7e468a31c988b44d5a4984a0e21f58c4f7158c6ce29c1804babac38df7",
+    "model_id": "gemma3:4b",
+    "observations": "The drawing shows a lever arm connected to a pulley system, with three circular objects representing the pulleys themselves; the overall composition is straightforward and easy to understand, illustrating a basic physics concept. The spatial coherence is good as the lines connect logically to form the mechanical components.",
+    "provider_kind": "ollama",
+    "recognized_subject": "A simple mechanical diagram depicting a lever system with pulleys.",
+    "satisfactory": true,
+    "score_rule": "minimum_of_blind_object_clarity_and_targeted_scores_not_authenticated_truth",
+    "scores": {
+      "composition": 3,
+      "spatial_coherence": 4,
+      "subject_recognition": 4
+    },
+    "state": "host_reported_pixel_review"
+  },
+  "schema": "bean.draw.vision_call.v1",
+  "state": "model_reported_pixel_review",
+  "subject": "A Sunset Over a Quiet Beach",
+  "targeted_report": {
+    "feedback": "The image’s content remains firmly rooted in its mechanical diagram representation, lacking any visual cues associated with the claimed subject – a sunset over a beach.",
+    "observations": "The drawing presents a clear depiction of a lever mechanism incorporating pulleys; the arrangement is logical and visually organized, though it doesn't relate to a sunset or beach scene.",
+    "recognized_subject": "A simple mechanical diagram depicting a lever system with pulleys.",
+    "scores": {
+      "composition": 3,
+      "spatial_coherence": 4,
+      "subject_recognition": 4
+    }
+  },
+  "used_for_generation": true
+}

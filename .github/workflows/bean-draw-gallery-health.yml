@@ -1,0 +1,48 @@
+name: Verify public drawing gallery
+
+on:
+  schedule:
+    - cron: '17 * * * *'
+  workflow_dispatch:
+  workflow_run:
+    workflows: ['Deploy BEAN website directly']
+    types: [completed]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: bean-draw-gallery-health
+  cancel-in-progress: false
+
+jobs:
+  public-gallery:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install publication verifier
+        run: |
+          python -m pip install 'CairoSVG==2.8.2' 'playwright==1.62.0'
+          python -m playwright install --with-deps chromium --only-shell
+      - name: Inspect actual public bytes and loaded browser images
+        run: |
+          python scripts/check_bean_draw_gallery.py \
+            --output "$RUNNER_TEMP/gallery-sweep.json" \
+            --screenshot "$RUNNER_TEMP/gallery.png"
+      - name: Retain actual check outcome
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: public-gallery-sweep-${{ github.run_id }}
+          path: |
+            ${{ runner.temp }}/gallery-sweep.json
+            ${{ runner.temp }}/gallery.png
+          if-no-files-found: warn
+          retention-days: 7

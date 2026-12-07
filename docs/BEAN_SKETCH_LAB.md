@@ -373,3 +373,54 @@ still asked for at most 300. This accepts bounded metadata verbosity without
 manually changing geometry. The original 337-character failed response stays
 failed under its historical 300-character rule; no preview is retroactively
 substituted into that control cell.
+
+## Recurring isolated practice
+
+`scripts/run_bean_draw_practice.py` reuses the configured real provider and
+Core SQLite/SHA journal. Each invocation retains both attempts, raw replies,
+critiques, PNG reviews and selection. It rotates the owner-selected dragon,
+sunflower and mountain subjects from persisted completion events; these are
+human-selected subjects, while the model chooses all geometry. A missing
+provider fails without a scripted fallback. Gemma review is either an actual
+PNG review or explicitly unavailable.
+
+```sh
+BEAN_REASONING_PROVIDER=ollama BEAN_OLLAMA_MODEL=qwen2.5:3b \
+  python scripts/run_bean_draw_practice.py \
+  --db /tmp/drawing-practice/art.sqlite3 --out-root /tmp/drawing-practice/originals \
+  --site /tmp/drawing-practice/site --vision-model gemma3:4b --backend stdlib
+```
+
+Use a dedicated ART-only journal. Before loading a provider or exporting,
+the wrapper rejects primary/mixed databases, altered SHA history and unknown
+events. Only its own practice events and the two explicitly grandfathered
+sunset art tasks are accepted. No database is exported. `--subject dragon`,
+`sunflower` or `mountains` overrides the next rotation. Adaptive practice
+opts into `subject_memory_only=True`, retrieving only the same normalized
+subject. Ordinary adaptive runs, autonomous choice, frozen snapshots and
+empty-memory benchmarks keep their existing behavior. Receipts identify
+the effective `memory_scope`.
+
+The wrapper performs an exact-byte **automated generic-scope review**, not
+human review: isolated generic inputs, no online research, public text/path
+checks, SVG security and the curator's existing PNG/provenance checks. This
+is not a general confidentiality classifier, artistic-quality assessment,
+human evaluation or learning guarantee. It curates into a complete sibling
+temporary site and replaces the requested staging site only after checks
+pass; failures or zero valid art retain the last good gallery. Original
+exports remain immutable. Publishing that staging site and scheduling the
+command are separate owner-authorized operations.
+
+Every original SketchLab output, including failed attempt sidecars, raw model
+calls, progress and available/unavailable vision receipts, is screened and
+hash-bound in the public review. Those exact bytes and the review are copied
+to immutable `runs/practice/<task_ref>/` beneath the staged site. Unexpected
+files, directories, database files and conflicting archive bytes fail closed;
+the local operational `practice.json` is excluded. No journal is copied.
+
+Use one scheduled writer and one dedicated journal/site pair. The process
+lock is keyed to that journal; separate journals must not share a gallery
+destination concurrently. A completed practice advances rotation even when
+its export fails. Retry that retained source with the idempotent
+`publish_run(source, site, asset_ref="main", asset_base=None)` helper before
+publishing; the next normal invocation starts a new practice run.

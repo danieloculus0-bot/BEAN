@@ -57,6 +57,10 @@ def validate_feedback(report, png):
             raise ValueError("Unknown review metric")
         if type(score) not in (int, float) or not 0 <= score <= 4:
             raise ValueError("Review scores must be 0..4")
+    if ("matches_subject" in report
+            or report.get("evaluation_protocol") == "blind_then_targeted_min_v2"):
+        if type(report.get("matches_subject")) is not bool:
+            raise ValueError("Target match must be a boolean")
     # A host callback/file is evidence, not authenticated independent truth.
     extra = {}
     for key in ("provider_kind", "model_id", "model_digest", "recognized_subject",
@@ -66,10 +70,16 @@ def validate_feedback(report, png):
             if not isinstance(report[key], str) or len(report[key]) > 3000:
                 raise ValueError("Unbounded visual review provenance")
             extra[key] = report[key]
-    return {key: report[key] for key in ("image_sha256", "kind", "evaluator",
+    if "matches_subject" in report:
+        extra["matches_subject"] = report["matches_subject"]
+    normalized = {key: report[key] for key in ("image_sha256", "kind", "evaluator",
                                         "satisfactory", "feedback", "scores") if key in report} | extra | {
             "state": "host_reported_pixel_review", "created_at_utc": utc_now(),
             "independently_authenticated": False}
+    if report.get("matches_subject") is False:
+        normalized["scores"] = {**report.get("scores", {}), "subject_recognition": 0}
+        normalized["satisfactory"] = False
+    return normalized
 
 
 class FileVisionReviewer:
@@ -168,14 +178,19 @@ class OllamaVisionReviewer:
                 "Identify the most plausible concrete object or scene; say unclear if none is "
                 "recognizable. For subject_recognition rate confidence in a recognizable concrete "
                 "object or scene, not confidence that these are abstract lines/circles. " + common)
-            evidence.update(evaluation_protocol="blind_then_targeted_min_v1", blind_prompt=blind_prompt)
+            evidence.update(evaluation_protocol="blind_then_targeted_min_v2", blind_prompt=blind_prompt)
             payload_image = base64.b64encode(raw_image).decode("ascii")
-            def ask_image(prompt):
+            def ask_image(prompt, *, targeted=False):
+                response_schema = schema
+                if targeted:
+                    response_schema = {**schema,
+                        "properties": {**schema["properties"], "matches_subject": {"type": "boolean"}},
+                        "required": [*schema["required"], "matches_subject"]}
                 return self.client.chat_json(self.model_name, [{"role": "user", "content": prompt,
-                    "images": [payload_image]}], schema=schema,
+                    "images": [payload_image]}], schema=response_schema,
                     options={"temperature": 0, "num_predict": 512, "num_ctx": 4096,
                              "repeat_penalty": 1.08})
-            def read_report(raw):
+            def read_report(raw, *, targeted=False):
                 value = json.loads(raw)
                 for key in ("recognized_subject", "observations", "feedback"):
                     if not isinstance(value.get(key), str) or not 1 <= len(value[key]) <= 3000:
@@ -185,6 +200,8 @@ class OllamaVisionReviewer:
                     raise ValueError("Incomplete visual scores")
                 if any(type(v) is not int or not 0 <= v <= 4 for v in scores.values()):
                     raise ValueError("Visual scores must be integers 0..4")
+                if targeted and type(value.get("matches_subject")) is not bool:
+                    raise ValueError("Targeted visual report requires boolean matches_subject")
                 return value
             evidence["raw_blind_response"] = ask_image(blind_prompt)
             blind = read_report(evidence["raw_blind_response"])
@@ -195,10 +212,13 @@ class OllamaVisionReviewer:
                 "Do not infer success from the title or override prior uncertainty merely "
                 "because a title was supplied. Your earlier title-blind observations: " +
                 json.dumps({k: blind[k] for k in ("recognized_subject", "observations", "scores")})[:1800] +
-                ". Here subject_recognition means recognizability of the claimed subject. " + common)
+                ". Here subject_recognition means recognizability of the claimed subject. "
+                "Also return matches_subject as a boolean: true only if the visible subject "
+                "matches the claim; false if it depicts something else or is unclear. "
+                "A recognizable different object does not match the claimed subject. " + common)
             evidence["prompt"] = prompt
-            evidence["raw_response"] = ask_image(prompt)
-            targeted = read_report(evidence["raw_response"])
+            evidence["raw_response"] = ask_image(prompt, targeted=True)
+            targeted = read_report(evidence["raw_response"], targeted=True)
             evidence["targeted_report"] = targeted
             scores = {key: min(blind["scores"][key], targeted["scores"][key]) for key in metrics}
             report = {"recognized_subject": blind["recognized_subject"],
@@ -207,8 +227,9 @@ class OllamaVisionReviewer:
                       "blind_observations": blind["observations"],
                       "feedback": ("Title-blind review: " + blind["feedback"][:1000] +
                                    " Target-aware review: " + targeted["feedback"][:1000]),
-                      "scores": scores, "evaluation_protocol": "blind_then_targeted_min_v1",
-                      "score_rule": "minimum_of_blind_object_clarity_and_targeted_scores_not_authenticated_truth",
+                      "scores": scores, "matches_subject": targeted["matches_subject"],
+                      "evaluation_protocol": "blind_then_targeted_min_v2",
+                      "score_rule": "minimum_of_blind_object_clarity_and_targeted_scores_with_target_match_not_authenticated_truth",
                       "image_sha256": digest, "kind": "vision_model",
                       "evaluator": "Ollama vision reviewer: " + self.model_name,
                       "provider_kind": "ollama", "model_id": self.model_name,

@@ -1,0 +1,147 @@
+{
+  "all_seven_receipt_payloads_exact": true,
+  "canonical_payload_bytes_verified": true,
+  "completion_count": 2,
+  "compressed_sha256": "0087749fccc5258c99942fcefd35deeb3d9a8dcb9888b1caf2db37d8fd67df9c",
+  "database_schema": [
+    {
+      "name": "attempts",
+      "sql": "CREATE TABLE attempts (\n            id INTEGER PRIMARY KEY AUTOINCREMENT, objective TEXT NOT NULL,\n            iteration INTEGER NOT NULL, previous_digest TEXT NOT NULL,\n            payload TEXT NOT NULL, entry_digest TEXT NOT NULL,\n            UNIQUE(objective, iteration))",
+      "type": "table"
+    },
+    {
+      "name": "sqlite_autoindex_attempts_1",
+      "sql": null,
+      "type": "index"
+    },
+    {
+      "name": "sqlite_sequence",
+      "sql": "CREATE TABLE sqlite_sequence(name,seq)",
+      "type": "table"
+    }
+  ],
+  "draft_count": 5,
+  "event_count": 7,
+  "events": [
+    {
+      "attempt": 1,
+      "exact_payload_match": true,
+      "experiment": "bean_sketch_v1",
+      "journal_id": 1,
+      "journal_tip": "e2989d1c2979ec59172e10018830bedf8d5fbaf90847a17300004d67942b8cbc",
+      "kind": "trial",
+      "receipt": "original/artifacts/attempt_01.json",
+      "receipt_sha256": "b4b100efb02d91bf06e23c2cdab654f1a46e1503672a4077925762234a9b95a8",
+      "run_id": "797a888c-4a33-4384-abcf-02ff43b11e4b",
+      "source_git_sha": "54b0a4d2c17face7ffbf3d016ef348c5a055164a",
+      "task_ref": "contabo-pilot-20261124"
+    },
+    {
+      "attempt": 2,
+      "exact_payload_match": true,
+      "experiment": "bean_sketch_v1",
+      "journal_id": 2,
+      "journal_tip": "fd60c3c944402a18bbe26375ac39fcbdc4dda7c666dea10a11d9b1b5eb7104f3",
+      "kind": "trial",
+      "receipt": "original/artifacts/attempt_02.json",
+      "receipt_sha256": "cc33e2848dc7d20c048bdef4c3b0bf2cea6c2223763ac71dcdb5d2144b777e47",
+      "run_id": "797a888c-4a33-4384-abcf-02ff43b11e4b",
+      "source_git_sha": "54b0a4d2c17face7ffbf3d016ef348c5a055164a",
+      "task_ref": "contabo-pilot-20261124"
+    },
+    {
+      "attempt": null,
+      "exact_payload_match": true,
+      "experiment": "bean_sketch_run_v1",
+      "journal_id": 3,
+      "journal_tip": "fb115497000a6ef03814b9f4ab614acac071c1de055b8fc9a3df71d14827c6b2",
+      "kind": "trial",
+      "receipt": "original/artifacts/run.json",
+      "receipt_sha256": "474dffca7552e9921be6bea177852ca908d3118b1d18f6bcbdcc4e5ce01195f0",
+      "run_id": "797a888c-4a33-4384-abcf-02ff43b11e4b",
+      "source_git_sha": "54b0a4d2c17face7ffbf3d016ef348c5a055164a",
+      "task_ref": "contabo-pilot-20261124"
+    },
+    {
+      "attempt": 1,
+      "exact_payload_match": true,
+      "experiment": "bean_sketch_v1",
+      "journal_id": 4,
+      "journal_tip": "b94d4cedf377bd1bf33fa26a8a70231b8697c1d4c77b94f77d3b279663dfa873",
+      "kind": "trial",
+      "receipt": "artifacts/attempt_01.json",
+      "receipt_sha256": "e30b8c96294934dac77951df889492c73e909fa08fcc503549bada64934bbb4c",
+      "run_id": "3a81dc17-074c-4dc1-b89a-c557f56ec362",
+      "source_git_sha": "e2249f55d951ac1eea352c40621618ada33ad370",
+      "task_ref": "contabo-recognition-repair-20261124"
+    },
+    {
+      "attempt": 2,
+      "exact_payload_match": true,
+      "experiment": "bean_sketch_v1",
+      "journal_id": 5,
+      "journal_tip": "de373b8864815585677183242f1468025360c87447a605d966cb169c3043ace3",
+      "kind": "trial",
+      "receipt": "artifacts/attempt_02.json",
+      "receipt_sha256": "ad6140fc5ed3671594debdd2e6838d9b54cb354cfd7fc61eb8c0c28619fadb21",
+      "run_id": "3a81dc17-074c-4dc1-b89a-c557f56ec362",
+      "source_git_sha": "e2249f55d951ac1eea352c40621618ada33ad370",
+      "task_ref": "contabo-recognition-repair-20261124"
+    },
+    {
+      "attempt": 3,
+      "exact_payload_match": true,
+      "experiment": "bean_sketch_v1",
+      "journal_id": 6,
+      "journal_tip": "d733bc9c92e0249f54f1b929f98c991ab8ee3a51c6af2ec56fad768e3152b6bb",
+      "kind": "trial",
+      "receipt": "artifacts/attempt_03.json",
+      "receipt_sha256": "dad25ca7417555d8c281f55f26a5e376b1105072cf693c0834b35da0e9ffaaa2",
+      "run_id": "3a81dc17-074c-4dc1-b89a-c557f56ec362",
+      "source_git_sha": "e2249f55d951ac1eea352c40621618ada33ad370",
+      "task_ref": "contabo-recognition-repair-20261124"
+    },
+    {
+      "attempt": null,
+      "exact_payload_match": true,
+      "experiment": "bean_sketch_run_v1",
+      "journal_id": 7,
+      "journal_tip": "fe2563d6f5b0a20ca8fe76a706d5170d40ca9cadfe15edd88abb72a0b0d8d4e2",
+      "kind": "trial",
+      "receipt": "artifacts/run.json",
+      "receipt_sha256": "bb2e74af1c79f1ddec5fdb42829f7d1d5311a11f96c54ab72fadc0446985042f",
+      "run_id": "3a81dc17-074c-4dc1-b89a-c557f56ec362",
+      "source_git_sha": "e2249f55d951ac1eea352c40621618ada33ad370",
+      "task_ref": "contabo-recognition-repair-20261124"
+    }
+  ],
+  "independently_authenticated": false,
+  "journal_tip": "fe2563d6f5b0a20ca8fe76a706d5170d40ca9cadfe15edd88abb72a0b0d8d4e2",
+  "learning_improvement_verified": false,
+  "new_provider_call_made": false,
+  "observed_at_utc": "2026-12-07T18:48:35.867364+00:00",
+  "pilot_first_three_rows_identical_to_existing_public_journal": true,
+  "primary_private_database_used": false,
+  "recognition_repair": {
+    "completion_events": 1,
+    "draft_events": 3,
+    "retained_context_rebuilt_exactly_from_prior_pilot_trials": true,
+    "retained_context_records": 2,
+    "retained_context_sha256": "ef63621cf8c6380343139d9ac325d018d1fff0c97f7146534b6ac951d46daca6",
+    "run_id": "3a81dc17-074c-4dc1-b89a-c557f56ec362"
+  },
+  "schema": "bean.draw.recognition_repair.journal_local_audit.v1",
+  "scope": "Only the recovered bounded drawing journal and preserved drawing receipts; no host or primary Core database access",
+  "sha_chain_verified": true,
+  "source_git_sha": "e2249f55d951ac1eea352c40621618ada33ad370",
+  "sqlite_integrity_check": "ok",
+  "sqlite_open_mode": "ro&immutable=1",
+  "uncompressed_bytes": 57344,
+  "uncompressed_sha256": "526fbe3e1407acca7c0254d2340e0e4b9064fe9db5cc888e18ee80dc3bf5e0f5",
+  "verification_source_files": {
+    "bean/creativity/sketch_lab.py": "dbe4a5817fcc6587597e6ebd8d8927a57c5c939e1664c727670dabc9f7d5c003",
+    "bean/learning/experimental.py": "0a0839344609cd871dcbbd5568d85fad357cb1038379260d8c2ea3e19f88e9a9",
+    "bean/optimization/autodev.py": "22544b7e3ceb0426c055fbd9f4de1bdbbe4c2ec9628ddf1a25ef77f0197458e4"
+  },
+  "weights_updated": false
+}

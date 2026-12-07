@@ -1,0 +1,28 @@
+{
+  "attempts": [
+    {
+      "attempt": 1,
+      "image_sha256": "a6e60dabfbc1136edd70b2f3700cf5239ea7cb747e47ed6a6c4a31def01a9c44",
+      "observations": "A large upper-right outlined circle, three smaller detached circles across the center, a small circle and vertical segment near the upper-right corner, a steep diagonal, a horizontal line near the bottom and a lower-right rectangle crossed by lines.",
+      "requested_subject_reliably_recognizable": false
+    },
+    {
+      "attempt": 2,
+      "image_sha256": "dc1e78358442f284135fe8bbc609d32de60d7e649665789b63dddc144355c5ce",
+      "observations": "A large outlined circle near the top, three detached central circles, a small circle and vertical segment near the upper-right corner, intersecting diagonals, a lower horizontal line and a lower-right rectangle.",
+      "requested_subject_reliably_recognizable": false
+    }
+  ],
+  "both_original_pngs_displayed_before_notes": true,
+  "feedback_delivered_to_original_artist": false,
+  "independent_human_evaluation_available": false,
+  "learning_improvement_verified": false,
+  "new_image_generation_performed": false,
+  "observed_at_utc": "2026-12-07T18:49:34.836061+00:00",
+  "observer": "Host model during December 7 recovery; not human aesthetic approval",
+  "original_subject_known_before_viewing": true,
+  "requested_subject": "A Sunset Over a Quiet Beach",
+  "review_is_title_blind": false,
+  "schema": "bean.draw.host_visual_review.v1",
+  "third_attempt_has_no_image": true
+}

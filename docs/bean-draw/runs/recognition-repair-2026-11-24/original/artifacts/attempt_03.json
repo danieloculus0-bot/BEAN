@@ -1,0 +1,52 @@
+{
+  "attempt": 3,
+  "created_at_utc": "2026-11-24T17:31:30.872219+00:00",
+  "description": "A simple line drawing representing a sunset over a quiet beach, focusing on the horizon, clouds, sun, and sand elements.",
+  "domain": "sketch",
+  "drawing_instructions": {
+    "components": [
+      "horizon_line",
+      "sunset_clouds",
+      "sun",
+      "beach_sand",
+      "wave_lines",
+      "boat"
+    ],
+    "composition": "The composition will focus on a serene sunset scene with the sun setting over a quiet beach. The horizon line will be placed near the center of the canvas, dividing the image into sky and sand. Sunlight will illuminate the clouds and waves, creating a warm, golden glow. A small boat will be positioned near the shore to add detail and context.",
+    "intent": "To create an original line drawing representing a sunset over a quiet beach, focusing on the spatial relationships between the sun, sky, horizon, and beach elements.",
+    "revision_reason": "The previous composition was based on a projectile motion diagram, which is unrelated to the intended sunset over beach scene."
+  },
+  "error": "ValueError: Drawing primitive 2 circle extends outside 0..256 canvas; bounds (left,top,right,bottom)=(212, 244, 236, 268)",
+  "execution_mode": "live_model",
+  "experiment": "bean_sketch_v1",
+  "external_feedback": {
+    "reason": "No pixel evaluator configured",
+    "state": "unavailable"
+  },
+  "independent_visual_verification": false,
+  "journal_tip": "d733bc9c92e0249f54f1b929f98c991ab8ee3a51c6af2ec56fad768e3152b6bb",
+  "memory_mode": "adaptive",
+  "model_digest": "845dbda0ea48ed749caafd9e6037047aa19acfcfd82e704d7ca97d631a0b697e",
+  "model_id": "qwen2.5:7b",
+  "png_file": null,
+  "provider_kind": "ollama",
+  "raw_file": "attempt_03.raw.json",
+  "raw_sha256": "2d2b6cb18b03c027cb3a37b20003aab7465bc6102797294171185c346f573d88",
+  "reference_urls": [],
+  "research_status": "not_requested",
+  "run_id": "3a81dc17-074c-4dc1-b89a-c557f56ec362",
+  "schema": "bean.draw.attempt.v1",
+  "seed": 202611241,
+  "self_review": {},
+  "source_git_sha": "e2249f55d951ac1eea352c40621618ada33ad370",
+  "status": "attempt_failed_ValueError",
+  "subject": "A Sunset Over a Quiet Beach",
+  "subject_source": "human",
+  "svg_file": null,
+  "svg_sha256": null,
+  "task_ref": "contabo-recognition-repair-20261124",
+  "verification_state": "incomplete",
+  "visual_evidence_independently_verified": false,
+  "visual_feedback": null,
+  "weights_updated": false
+}
