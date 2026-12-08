@@ -1,4 +1,4 @@
-name: BEAN and AXIOM experiential learning loop
+name: BEAN and AXIOM experiential learning loop (universal walkthrough)
 
 on:
   pull_request:
@@ -14,6 +14,9 @@ on:
       - "bean/tests/test_experiential_judgment.py"
       - "bean/tests/test_intervention_evaluation.py"
       - "bean/tests/qcdsm_synthetic.py"
+      - "bean/learning/cross_domain.py"
+      - "bean/tests/test_cross_domain_and_calibration.py"
+      - "bean/tests/test_axiom_universal_walkthrough_cross_repo.py"
       - ".github/workflows/bean-axiom-experiential-learning.yml"
   push:
     branches: [main]
@@ -35,8 +38,6 @@ jobs:
         os: [ubuntu-latest, windows-latest]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 20
-    env:
-      PYTHONPATH: ${{ github.workspace }}/axiom-src
     steps:
       - uses: actions/checkout@v4
         with:
@@ -45,18 +46,43 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: danieloculus0-bot/Axiom_Beta
-          # Axiom_Beta branch claude/qcdsm-experiential-learning; move to main's commit once merged.
-          ref: ea0879edcdc4164f739ce90a061bcacca4552c13
+          # Axiom_Beta branch claude/axiom-universal-learning; move to main's commit once merged.
+          ref: 5e5f3bee7d89cceff094c8af60bd3377527f6c81
           path: axiom-src
+          persist-credentials: false
+      - name: Checkout EZ-CAM process-plan contract
+        uses: actions/checkout@v4
+        with:
+          repository: danieloculus0-bot/EZ-CAM
+          # EZ-CAM PR #21 head; move to main's commit once merged.
+          ref: ea3666fbfd97dbe67b0a1eadc594b91af1436924
+          path: ezcam-src
+          persist-credentials: false
+      - name: Checkout EZstimate CAM pricing
+        uses: actions/checkout@v4
+        with:
+          repository: danieloculus0-bot/EZstimate
+          # EZstimate PR #15 head; move to main's commit once merged.
+          ref: c8f3bf3822c943bd5d829fa09746a6fd72d252e7
+          path: ezstimate-src
           persist-credentials: false
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+      - name: Put AXIOM, EZ-CAM and EZstimate on PYTHONPATH (OS-specific separator)
+        shell: bash
+        run: >-
+          python -c "import os, sys; w = sys.argv[1]; print('PYTHONPATH=' + os.pathsep.join(os.path.join(w, d) for d in ('axiom-src', 'ezcam-src', 'ezstimate-src')))"
+          "${{ github.workspace }}" >> "$GITHUB_ENV"
       - name: Install AXIOM dependencies
         run: python -m pip install -r axiom-src/requirements.txt
+      - name: Fail if any cross-repo source is missing (tests would otherwise skip)
+        run: python -c "import superforge, ezcam.contracts, ezstimate.cam_route; print('all cross-repo sources importable')"
       - name: Evaluator, experience ledger and closed loop against real AXIOM
         run: |
           python -m unittest bean.tests.test_intervention_evaluation -v
           python -m unittest bean.tests.test_experiential_judgment -v
           python -m unittest bean.tests.test_axiom_experiential_loop_cross_repo -v
+          python -m unittest bean.tests.test_cross_domain_and_calibration -v
+          python -m unittest bean.tests.test_axiom_universal_walkthrough_cross_repo -v
           python -m unittest bean.tests.test_contradiction_court bean.tests.test_challenge_gate bean.tests.test_speculative_logic -v

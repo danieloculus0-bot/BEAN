@@ -51,7 +51,7 @@ class AxiomExperienceLoop:
         start = evidence["windows"]["followup"][1]
         change = {"kind": "rate_delta", "department": evaluation["department"],
                   "metric": "/".join(CAPACITY_METRIC), "rate_delta": metric["effect"], "interval": metric["interval_95"],
-                  "valid_from": start,
+                  "valid_from": start, "effect_start": evidence["windows"]["followup"][0],
                   "valid_until": (date.fromisoformat(start) + timedelta(days=ADJUSTMENT_VALIDITY_DAYS)).isoformat(),
                   "trial_key": evaluation["trial_key"], "intervention_label": evaluation["intervention_label"],
                   "evaluation_sha256": digest}
@@ -135,3 +135,122 @@ class AxiomExperienceLoop:
                 validation_plan="Baseline and follow-up of at least 4 periods each, with comparison departments.",
                 rollback_plan="Stop the activity; no forecast changes until evaluated.", risk_level="low", actor=self.actor)
         return decision
+
+    # --- universal module contract (AXIOM learning_contract) ---------------
+    def evaluate_calibration_segment(self, module: str, decision_type: str, segment: dict, *, as_of: str,
+                                      min_observations: int = 3, valid_days: int = 182, unit_cost: float | None = None) -> dict:
+        """Evaluate one segment's predicted-vs-actual record; propose, reinforce or challenge a calibration."""
+        from bean.learning.intervention_evaluation import evaluate_calibration
+        from superforge.db import db
+        from superforge.modules import learning_contract as lc
+        evidence = lc.calibration_evidence(module, decision_type, segment)
+        current = lc.calibrations_for(module, decision_type, segment, as_of=as_of)["applied"]
+        approved = current[0] if current else None
+        since = approved.get("learned_through") if approved else None
+        ev = evaluate_calibration(evidence, min_observations=min_observations, since=since)
+        memory = self.ledger.record_calibration(ev, approved=approved)
+        out = {"evaluation": ev, "memory": memory, "approved": approved, "proposals": [], "challenges": [],
+               "action": "none"}
+        if memory["duplicate"]:
+            out["action"] = "already evaluated"
+            return out
+        if memory["conflict_id"] and approved:
+            review = self.ledger.challenge_adjustment(
+                adjustment_ref=f"axiom:learning_proposal:{approved['proposal_id']}", revision=approved.get("learned_through", ""),
+                conflict_id=memory["conflict_id"], summary=f"Keep applying calibration {approved['proposal_id']}")
+            out["challenges"].append({"proposal_id": approved["proposal_id"], **review})
+            out["proposals"].append(self.learning.propose(
+                title=f"Roll back calibration {approved['proposal_id']}",
+                problem_statement=f"Newer outcomes contradict it: {ev['reason']} (95% interval {ev.get('interval_95')}).",
+                proposed_change=json.dumps({"kind": "rollback_request", "proposal_id": approved["proposal_id"],
+                                            "conflict_id": memory["conflict_id"],
+                                            "plain": {"learned": "Recent jobs no longer show the bias this calibration corrects.",
+                                                      "recommend": "Roll it back; quotes return to the standard.",
+                                                      "matters": "Keeping it would now push quotes the wrong way.",
+                                                      "benefit": "avoids over-quoting"}}, sort_keys=True),
+                target_module="calibration_review", evidence=[{"evaluation_sha256": ev["evaluation_sha256"],
+                                                               "conflict_id": memory["conflict_id"]}],
+                validation_plan="Estimator reviews the newer jobs.", rollback_plan="Re-approve if the newer jobs were unusual.",
+                risk_level="medium", actor=self.actor))
+            out["action"] = "challenged and proposed rollback"
+            return out
+        if approved or ev["verdict"] != "supported":
+            out["action"] = "approved calibration still holds" if approved else f"no calibration: {ev['reason']}"
+            return out
+        with db() as con:
+            prior = [json.loads(r[0]) for r in con.execute(
+                "SELECT proposed_change FROM learning_proposals WHERE target_module='calibration' AND status IN "
+                "('rejected','deferred') AND proposed_change LIKE ?", (f'%"evidence_sha256": "{ev["evaluation_sha256"]}"%',))]
+        if prior:
+            out["action"] = "not re-proposed: a person already declined this exact evidence"
+            return out
+        change = {"kind": ev["kind"], ("ratio" if ev["kind"] == "ratio" else "delta"): ev["estimate"],
+                  "interval": ev["interval_95"], "segment_key": ev["segment_key"], "learned_through": ev["learned_through"],
+                  "valid_from": as_of,
+                  "valid_until": (date.fromisoformat(as_of) + timedelta(days=valid_days)).isoformat(),
+                  "evidence_sha256": ev["evaluation_sha256"], "jobs": ev["jobs"], "plain": _plain_calibration(ev, unit_cost)}
+        out["proposals"].append(self.learning.propose(
+            title=f"Calibrate {module} {decision_type} for {ev['segment_key'].split(':', 2)[2]}",
+            problem_statement=change["plain"]["learned"], proposed_change=json.dumps(change, sort_keys=True),
+            target_module="calibration", evidence=[{"predictions": ev["observations"], "jobs": ev["jobs"],
+                                                    "evaluation_sha256": ev["evaluation_sha256"]}],
+            validation_plan="Next jobs' actuals are compared with the calibrated value; contradictions are challenged.",
+            rollback_plan="Roll back the proposal; predictions return to the standard.", risk_level="medium", actor=self.actor))
+        out["action"] = "proposed calibration"
+        return out
+
+
+    def investigate_department(self, department: str, *, start: str, end: str, deteriorated: str,
+                                job_variance: list[dict] | None = None, propose: bool = True) -> dict:
+        """Morale-first cross-domain investigation over AXIOM department metrics."""
+        from bean.learning.cross_domain import investigate
+        series = {}
+        for name, (num, den) in RATIO_SERIES.items():
+            rows = self.axiom._ratio_series(department, num, den, start, end)
+            if rows:
+                series[name] = [{"period_end": r["period_end"], "value": r["numerator"] / r["denominator"]}
+                                for r in rows if r["denominator"] > 0]
+        report = investigate(department, series, deteriorated=deteriorated, job_variance=job_variance)
+        morale = [c for c in report["chains"] if c["morale_rooted"]]
+        if propose and morale:
+            path = " -> ".join(morale[0]["path"])
+            report["proposal_id"] = self.learning.propose(
+                title=f"Morale first in {department}: test relief for {morale[0]['path'][0].replace('_', ' ')}",
+                problem_statement=f"{deteriorated} worsened; association found along {path}.",
+                proposed_change=json.dumps({"kind": "measured_pilot", "department": department, "chain": morale[0]["path"],
+                                            "plain": {"learned": f"In {department}, {path.replace('_', ' ')} move together across weeks.",
+                                                      "matters": f"Fixing {deteriorated} alone may miss what drives it.",
+                                                      "recommend": "Pilot a voluntary workload-relief measure (redistribution or "
+                                                                   "recovery days) with comparison departments, and measure all linked metrics.",
+                                                      "benefit": "estimated after the pilot from measured changes, not assumed"}},
+                                           sort_keys=True),
+                target_module="leadership", evidence=[{"investigation_sha256": report["investigation_sha256"],
+                                                       "links": morale[0]["links"]}],
+                validation_plan="12-week baseline and follow-up against comparison departments.",
+                rollback_plan="Stop the pilot.", risk_level="low", actor=self.actor)
+        return report
+
+
+RATIO_SERIES = {"overtime_per_head": ("overtime_hours", "scheduled_headcount"),
+                "absence_rate": ("absent_headcount", "scheduled_headcount"),
+                "defect_rate": ("defect_count", "pieces_inspected"),
+                "late_rate": ("late_operations", "operations_completed"),
+                "capacity_shortfall_rate": ("shortfall_hours", "required_hours")}
+
+
+def _plain_calibration(ev: dict, unit_cost: float | None) -> dict:
+    seg = ev["segment"]
+    where = ", ".join(f"{k} {v}" for k, v in seg.items())
+    if ev["kind"] == "ratio":
+        pct = (ev["estimate"] - 1) * 100
+        learned = (f"For {ev['module']} {ev['decision_type'].replace('_', ' ')} at {where}, actual results ran "
+                   f"{abs(pct):.0f}% {'over' if pct > 0 else 'under'} the standard on {len(ev['observations'])} recent "
+                   f"operations across {len(ev['jobs'])} job{'s' if len(ev['jobs']) != 1 else ''} ({', '.join(ev['jobs'])}).")
+        recommend = f"Multiply the standard by {ev['estimate']:.2f} for new quotes and plans in this segment."
+    else:
+        learned = f"For {ev['module']} {ev['decision_type']} at {where}, actuals differed by {ev['estimate']:+.2f} on average."
+        recommend = f"Add {ev['estimate']:+.2f} to the standard for new quotes and plans in this segment."
+    return {"learned": learned, "recommend": recommend,
+            "matters": "Quotes and schedules built on the standard would keep missing in the same direction.",
+            "benefit": ("unpriced; see the next quote" if unit_cost is None else f"about ${unit_cost:,.0f} per job less error"),
+            "confidence": f"95% range {ev['interval_95'][0]:.2f}–{ev['interval_95'][1]:.2f}"}

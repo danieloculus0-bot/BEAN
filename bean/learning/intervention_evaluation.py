@@ -251,3 +251,50 @@ def evaluate(evidence: dict, *, min_periods: int = 4) -> dict:
     }
     result["evaluation_sha256"] = _sha(result)
     return result
+
+
+CALIBRATION_SCHEMA = "bean.qcdsm.calibration_evaluation.v1"
+
+
+def evaluate_calibration(evidence: dict, *, min_observations: int = 3, since: str | None = None) -> dict:
+    """Is a module's baseline consistently off? Deterministic, from predicted-vs-actual pairs.
+
+    Uses actual/baseline on a log scale when every value is positive (a ratio
+    calibration), otherwise actual-baseline (a delta). Ratios are always relative
+    to the raw baseline, so an approved calibration replaces, never stacks on,
+    an earlier one. ``since`` restricts to observations made after a date, so a
+    previous evaluation's evidence is not counted again when testing whether an
+    approved calibration still holds.
+    """
+    if not isinstance(evidence, dict) or evidence.get("schema") != "axiom.calibration_evidence.v1":
+        raise ValueError("an axiom.calibration_evidence.v1 packet is required")
+    obs = [o for o in evidence["observations"] if since is None or o["predicted_at"] > since]
+    for o in obs:
+        for k in ("baseline_value", "actual_value"):
+            if type(o[k]) not in (int, float) or not math.isfinite(o[k]):
+                raise ValueError("observations need finite baseline and actual values")
+    ratio = bool(obs) and all(o["baseline_value"] > 0 and o["actual_value"] > 0 for o in obs)
+    values = [math.log(o["actual_value"] / o["baseline_value"]) if ratio else o["actual_value"] - o["baseline_value"]
+              for o in obs]
+    base = {"schema": CALIBRATION_SCHEMA, "module": evidence["module"], "decision_type": evidence["decision_type"],
+            "segment": evidence["segment"], "segment_key": evidence["segment_key"], "kind": "ratio" if ratio else "delta",
+            "observations": [o["prediction_key"] for o in obs], "since": since,
+            "learned_through": max((o["predicted_at"] for o in obs), default=None),
+            "jobs": sorted({o["job_number"] for o in obs if o.get("job_number")})}
+    if len(values) < min_observations:
+        result = {**base, "verdict": "insufficient_evidence",
+                  "reason": f"{len(values)} closed predictions; at least {min_observations} required"}
+    else:
+        m = mean(values)
+        se = math.sqrt(variance(values) / len(values))
+        t = t_critical(len(values) - 1)
+        lo, hi = m - t * se, m + t * se
+        biased = lo > 0 or hi < 0
+        estimate = math.exp(m) if ratio else m
+        interval = [math.exp(lo), math.exp(hi)] if ratio else [lo, hi]
+        result = {**base, "verdict": "supported" if biased else "no_detectable_effect",
+                  "estimate": round(estimate, 6), "interval_95": [round(x, 6) for x in interval],
+                  "log_mean": round(m, 6), "standard_error": round(se, 6), "t_critical": t,
+                  "reason": ("baseline is consistently off" if biased else "errors are within normal variation")}
+    result["evaluation_sha256"] = _sha(result)
+    return result

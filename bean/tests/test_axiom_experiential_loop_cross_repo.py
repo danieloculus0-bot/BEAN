@@ -112,10 +112,18 @@ class AxiomExperientialLoop(unittest.TestCase):
         before = self.q.effective_capacity("WELD-day", nominal_hours=1600, as_of=as_of)
         self.assertIsNone(before["adjusted_hours"])  # a finding changes nothing until a person approves it
         self.approve(w1["proposals"][0])
-        after = self.q.effective_capacity("WELD-day", nominal_hours=1600, as_of=as_of)
+        # A 24-week baseline is half pre-potluck: only that half is adjusted.
+        after = self.q.effective_capacity("WELD-day", nominal_hours=1600, as_of=as_of, lookback_periods=24)
         self.assertGreater(after["adjusted_hours"], after["baseline_hours"])
-        lead = self.q.forecast_lead_time("WELD-day", work_hours=6000, nominal_hours_per_day=320, as_of=as_of)
+        self.assertEqual(after["adjustments"][0]["baseline_share_adjusted"], 0.5)
+        lead = self.q.forecast_lead_time("WELD-day", work_hours=6000, nominal_hours_per_day=320, as_of=as_of,
+                                         lookback_periods=24)
         self.assertLess(lead["adjusted"]["days"], lead["baseline"]["days"])
+        # The default 8-week baseline is measured entirely after the potluck began: it already contains the
+        # improvement, so the finding is not applied again.
+        recent = self.q.effective_capacity("WELD-day", nominal_hours=1600, as_of=as_of)
+        self.assertIsNone(recent["adjusted_hours"])
+        self.assertIn("already reflects", recent["declined"][0]["reason"])
 
         after_w1 = self.loop.ledger.conclusion("voluntary potluck", "absence_rate", {"shift": "day"})
 
@@ -201,10 +209,12 @@ class AxiomExperientialLoop(unittest.TestCase):
         self.assertEqual(w3["challenges"][0]["decision"], "BLOCK")
         rollback = w3["proposals"][0]
         self.assertEqual(json.loads(self._proposal(rollback)["proposed_change"])["proposal_id"], w1["proposals"][0])
-        self.assertIsNotNone(self.q.effective_capacity("WELD-day", nominal_hours=1600, as_of=as_of)["adjusted_hours"])
+        self.assertIsNotNone(self.q.effective_capacity("WELD-day", nominal_hours=1600, as_of=as_of,
+                                                       lookback_periods=24)["adjusted_hours"])
         self.learning.review(w1["proposals"][0], decision="rollback", reviewer="synthetic-planner",
                              notes=f"Contradicted by W3 ({conflict})")
-        self.assertIsNone(self.q.effective_capacity("WELD-day", nominal_hours=1600, as_of=as_of)["adjusted_hours"])
+        self.assertIsNone(self.q.effective_capacity("WELD-day", nominal_hours=1600, as_of=as_of,
+                                                    lookback_periods=24)["adjusted_hours"])
         self.assertNotEqual(self.decide({"shift": "day"})["choice_decision"], "recommend")
         recalled = self.loop.ledger.recall("voluntary potluck", "absence_rate", {"shift": "day"})
         self.assertEqual({x["trial_key"] for x in recalled["supporting"]}, {"W1"})  # the success is kept
