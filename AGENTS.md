@@ -13,6 +13,10 @@ This is a project context checklist, not a BEAN inference-time guardrail or runt
 The gatekeeper's linked branch/PR map is a starting point only. Verify real files and CI at their current commit. Preserve original research ledger events and distinguish synthetic tests from deployed functionality.
 
 
+## Mandatory experience-based judgment preflight
+
+Read [experience-based judgment](docs/EXPERIENCE_BASED_JUDGMENT.md) before any build, code change or experiment. Recall existing decisions and failure evidence; reuse existing mechanisms; define measurable outcomes, counterevidence, held-out transfer and rollback for proposed policy changes. Preserve BEAN's origin and research continuity. Do not claim a learning improvement solely from a new record, repeated test, or a generated recommendation.
+
 ## Established mission continuity, not a new roadmap
 
 Before treating any BEAN ambition as newly discovered, read `memory/identity/origin_record.json`, its runtime loader `bean/memory/origin.py`, and relevant existing code, docs, research ledgers and prior GitHub receipts. BEAN has always pursued a **body-optional, model-independent, persistent cognitive architecture** and the open investigation of emergent intelligence and possible consciousness; none is an achieved consciousness claim. Digital environments, simulations and software outcomes count as candidate experiences for rigorous learning. A physical robot is one optional interface, not the gate to cognitive progress.
