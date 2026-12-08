@@ -1,0 +1,53 @@
+"""Where each part of BEAN's learning stands relative to the universal experience cycle.
+
+Kept in code so a test can hold every row to the repository: each path must
+exist, and a row marked ``integrated`` must actually be imported by the module
+it names. ``disconnected`` and ``research_only`` rows say what is missing; they
+are not hidden.
+"""
+from __future__ import annotations
+
+INTEGRATED, ADAPTER, PARTIAL, DISCONNECTED, RESEARCH = (
+    "integrated", "integrated (adapter)", "partial", "disconnected", "research_only")
+
+# (component, path, cycle step, status, wired through, note)
+MATRIX = (
+    ("SpongeTD Q-learner", "bean/optimization/sponge_td.py", "predict / select / learn", INTEGRATED,
+     "bean/learning/runtime.py", "the cycle's only policy; scored checkpoints are the restart path"),
+    ("LearningRuntime", "bean/learning/runtime.py", "select / feedback / checkpoint", INTEGRATED,
+     "bean/learning/experience_cycle.py", "lesson space, not domain, keys the policy so lessons can be shared"),
+    ("ExperienceBank journal", "bean/learning/experimental.py", "retain (episodes, transfers, exchanges)", INTEGRATED,
+     "bean/learning/experience_cycle.py", "SHA-chained; successes and failures both recorded"),
+    ("Transfer gate", "bean/learning/transfer_gate.py", "transfer: probe selection", INTEGRATED,
+     "bean/learning/experience_cycle.py", "lesson vs safe default on paired probes"),
+    ("Held-out transfer audit", "bean/learning/transfer_holdout.py", "measure on independent holdouts", INTEGRATED,
+     "bean/learning/experience_cycle.py", "frozen, no-memory, grammar-matched and strong controls"),
+    ("Contradiction Court", "bean/cognition/contradiction_court.py", "challenge / revise", INTEGRATED,
+     "bean/learning/experience_cycle.py", "failed transfers and AXIOM rollbacks become open conflicts"),
+    ("Experience ledger (hypotheses)", "bean/learning/experiential_judgment.py", "retain / recall (AXIOM QCDSM)", ADAPTER,
+     "bean/integration/axiom_experience.py", "used by the AXIOM loop; the cycle does not read it yet"),
+    ("Challenge gate", "bean/cognition/challenge_gate.py", "challenge dependents", PARTIAL,
+     "bean/learning/experiential_judgment.py", "blocks AXIOM adjustments on contested evidence; the cycle refuses "
+     "families through transfer receipts instead"),
+    ("Tool registry and portfolio", "bean/runtime/ecosystem_tools.py", "select tool / perform", INTEGRATED,
+     "bean/evaluation/universal_transfer_lab.py", "EZ-FEA live; programs without a usable manifest are listed "
+     "as disconnected with the reason"),
+    ("Estimation tools", "bean/runtime/estimation_tools.py", "perform + independent reference", INTEGRATED,
+     "bean/evaluation/universal_transfer_lab.py", "estimates and closed-form truths are separate functions"),
+    ("AXIOM lesson exchange", "bean/integration/axiom_experience.py", "two-way exchange with human review", INTEGRATED,
+     "bean/integration/axiom_experience.py", "proposals only; approvals and rollbacks flow back as receipts"),
+    ("Strategy selection", "bean/learning/strategy_selection.py", "select among measured arms", PARTIAL,
+     "bean/learning/experimental.py", "shares the ExperienceBank journal; not called by the cycle"),
+    ("Native reasoning skills", "bean/learning/native_skills.py", "reasoning", DISCONNECTED,
+     None, "no verified-outcome feedback into the cycle yet"),
+    ("Drawing benchmark", "bean/creativity/drawing_benchmark.py", "drawing practice", DISCONNECTED,
+     None, "has its own frozen protocol; not yet expressed as cycle tasks"),
+    ("Persistent research ledger", "research/learning_ledger.jsonl", "research history", RESEARCH,
+     None, "the anticipatory persistent_ledger lives on experiment branches; its scoreboard itself says "
+     "repeatability only, not independent learning progress"),
+)
+
+
+def matrix() -> list[dict]:
+    keys = ("component", "path", "cycle_step", "status", "wired_through", "note")
+    return [dict(zip(keys, row)) for row in MATRIX]
