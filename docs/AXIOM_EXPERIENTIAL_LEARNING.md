@@ -36,3 +36,39 @@ Synthetic world, seeded, against a real AXIOM database:
 - Context transfer matches on shared context keys (for example `shift`). It does not learn which keys matter.
 - Pooling uses a normal approximation (fixed-effect inverse-variance); between-trial heterogeneity is not modeled beyond the contradiction rule.
 - Decisions are proposals. No scheduler, quoting engine or payroll system consumes them automatically.
+
+## Universal module contract (all AXIOM modules)
+
+The same loop now covers every module that commits to a number. AXIOM records each committed number as a prediction and closes it with the actual outcome (`superforge/modules/learning_contract.py`). BEAN evaluates the predicted-vs-actual record per segment and retains the result in the same experience ledger. There is no second engine.
+
+| Addition | Module | Reuses |
+| --- | --- | --- |
+| Is a module's standard consistently off? | `intervention_evaluation.evaluate_calibration` (log-ratio or difference, t-interval, `since` window so old evidence is not counted twice) | stdlib |
+| Calibration memory and contradiction | `ExperienceLedger.record_calibration` / `calibration_history` | hypothesis store, evidence links, Contradiction Court |
+| Propose, reinforce, challenge, roll back; never re-propose evidence a person declined | `AxiomExperienceLoop.evaluate_calibration_segment` | AXIOM `learning_proposals`, Challenge Gate |
+| Morale-first cross-domain investigation | `cross_domain.investigate`, `AxiomExperienceLoop.investigate_department` | AXIOM department metrics |
+
+**Walkthrough** (`bean/tests/test_axiom_universal_walkthrough_cross_repo.py`, pinned AXIOM, EZ-CAM and EZstimate commits). One synthetic job, part and drawing checksum goes through these steps:
+
+1. Drawing and RFQ.
+2. EZ CAM plan.
+3. EZ Methods per-operation adoption.
+4. EZstimate estimate, consistent with AXIOM's baseline run cost.
+5. Morale- and capacity-aware quote, with recent absence pricing a capacity shortfall once, as overtime.
+6. Capacity-aware schedule.
+7. Production events.
+8. Final inspection and NCR.
+9. Actual profitability, with variance counted once per line.
+10. BEAN evaluation.
+
+**What BEAN does with it:**
+- It finds setups ran 1.5× the standard over four operations. A person approves after reading the plain explanation, and the repeat order's quote applies it: the profit miss falls from $188 to $27.
+- One observation per process is reported as insufficient, so it changes nothing.
+- Lateness is traced, Morale first, to overtime through absence, labeled as association. The job's loss is attributed once.
+- In year two, setups match the standard. BEAN blocks its own calibration and proposes a rollback; after a person rolls it back, the next quote returns to the standard.
+- A rejected finding is not re-proposed from the same evidence.
+
+**Honest limits, in addition to those above:**
+- The walkthrough calls module functions. It doesn't start from the AXIOM UI or import a PDF package.
+- Recut and rework from an NCR is not implemented.
+- BEAN Core runs in the same process as AXIOM in the tests. Packaging it with AXIOM (installer, health checks, restart recovery, unavailable-Core behavior) is not done. See AXIOM `docs/LEARNING_COVERAGE.md`.

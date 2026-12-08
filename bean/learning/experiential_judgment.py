@@ -240,6 +240,71 @@ class ExperienceLedger:
                 "choice": top["label"] if top else None, "choice_decision": top["decision"] if top else "no_recommendation",
                 "requires_human_approval": True}
 
+    # --- calibration of module baselines -------------------------------------
+    CALIBRATION_SOURCE = "axiom_calibration_evaluation"
+
+    def record_calibration(self, evaluation: dict, *, approved: dict | None = None) -> dict:
+        """Retain a calibration evaluation; detect when fresh evidence contradicts an approved calibration.
+
+        Calibration evaluations are cumulative or windowed views of the same
+        predictions, so they are never pooled with each other; the latest
+        qualified one is the conclusion. A contradiction is fresh evidence
+        (after the approved calibration's ``learned_through``) whose interval
+        excludes the approved value.
+        """
+        if evaluation.get("schema") != "bean.qcdsm.calibration_evaluation.v1":
+            raise ValueError("a bean.qcdsm.calibration_evaluation.v1 result is required")
+        hid = hypothesis_id("baseline calibration", evaluation["segment_key"])
+        if not get_hypothesis(self.conn, hid):
+            persist_hypothesis(self.conn, HypothesisRecord(
+                claim_text=f"Predictions for {evaluation['segment_key']} may be consistently off from actual outcomes"[:1000],
+                claim_type="hypothesis", session_uuid="axiom-qcdsm", hypothesis_id=hid, evidence_level="hypothetical",
+                confidence=0.3, source="axiom decision_predictions",
+                falsification_path="95% interval of actual/baseline includes 1 over enough closed predictions",
+                resolution_path="bean.learning.intervention_evaluation.evaluate_calibration",
+                action_permission="forbidden_for_action"))
+        existing = self.conn.execute("SELECT 1 FROM speculative_evidence_links WHERE hypothesis_id=? AND source_id=?",
+                                     (hid, evaluation["evaluation_sha256"])).fetchone()
+        if existing:
+            return {"hypothesis_id": hid, "duplicate": True, "conflict_id": None}
+        conflict_id = None
+        if approved and evaluation.get("since") and evaluation["verdict"] in ("supported", "no_detectable_effect"):
+            lo, hi = evaluation["interval_95"]
+            value = approved.get("ratio", approved.get("delta"))
+            if not lo <= value <= hi:
+                court = ContradictionCourt()
+                conflict = ClaimConflict(
+                    claim_a_key=f"{hid}:approved:{approved['proposal_id']}",
+                    claim_b_key=f"{hid}:fresh:{evaluation['evaluation_sha256'][:16]}",
+                    claim_a_id=hid, claim_b_id=approved["proposal_id"], conflict_type=ConflictType.OUTCOME_CONFLICT,
+                    severity=0.7, summary=(f"Approved calibration {value} for {evaluation['segment_key']} is outside the "
+                                           f"95% interval {evaluation['interval_95']} of {len(evaluation['observations'])} "
+                                           f"newer predictions"))
+                court.persist_conflict(conflict)
+                court.persist_verdict(court.judge(conflict))
+                conflict_id = conflict.conflict_id
+        polarity = ("contradicts" if conflict_id else
+                    {"supported": "supports", "no_detectable_effect": "contradicts"}.get(evaluation["verdict"], "inconclusive"))
+        note = {k: evaluation.get(k) for k in ("segment_key", "verdict", "kind", "estimate", "interval_95", "since",
+                                               "learned_through", "jobs", "observations", "evaluation_sha256")}
+        note["conflict_id"] = conflict_id
+        self.conn.execute("INSERT INTO speculative_evidence_links(link_id,hypothesis_id,source_type,source_id,polarity,note) "
+                          "VALUES(?,?,?,?,?,?)",
+                          ("lnk_" + evaluation["evaluation_sha256"][:16], hid, self.CALIBRATION_SOURCE,
+                           evaluation["evaluation_sha256"], polarity, json.dumps(note, sort_keys=True)))
+        self.conn.commit()
+        status = "contradicted" if conflict_id else {"supports": "strengthened", "contradicts": "weakened"}.get(polarity)
+        if status and get_hypothesis(self.conn, hid)["status"] != status:
+            record_review(self.conn, hid, reviewer="bean.experiential_judgment", review_type="calibration_update",
+                          new_status=status, notes=f"{evaluation['verdict']}; conflict {conflict_id}")
+        return {"hypothesis_id": hid, "duplicate": False, "conflict_id": conflict_id, "polarity": polarity}
+
+    def calibration_history(self, segment_key: str) -> list[dict]:
+        hid = hypothesis_id("baseline calibration", segment_key)
+        return [{"polarity": r["polarity"], **json.loads(r["note"])} for r in self.conn.execute(
+            "SELECT polarity, note FROM speculative_evidence_links WHERE hypothesis_id=? AND source_type=? ORDER BY id",
+            (hid, self.CALIBRATION_SOURCE))]
+
     # --- challenge ---------------------------------------------------------
     def challenge_adjustment(self, *, adjustment_ref: str, revision: str, conflict_id: str, summary: str) -> dict:
         """Block re-applying a forecast adjustment built on a contradicted conclusion."""
