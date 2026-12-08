@@ -1,0 +1,29 @@
+{
+  "history": [
+    {
+      "attempt": 1,
+      "description": "Whimsical flying dragon in whimsical black line art, centered with head at top-left, neck flowing to right of center, body curved down and left, wings horizontal on sides, tail long and pointed.",
+      "journal_tip": "de4ba1f26378c5ba05ba1eef34a8457116cb70566e41c12413ccf2aec9ec85d6",
+      "metadata": "bean-draw-practice-v1-fbc47dc11eea4e2d90bfb616b1d1bd14/attempt_01.json",
+      "metadata_sha256": "978f1aa6927b7e8833614184090b6b1ac137c65d4d25804a3090844d4b8386da",
+      "png": null,
+      "png_sha256": null,
+      "sha256": null,
+      "status": "attempt_failed_ValueError",
+      "svg": null
+    },
+    {
+      "attempt": 2,
+      "description": "A whimsical flying dragon centered with head at top-left, neck flowing to right of center, body curved down and left, wings horizontal on sides, tail long and pointed, with additional elements for balance and composition.",
+      "journal_tip": "af0027b46c40fa640fba2d9b9005c925336ec21f176cf0f275b99613988396a1",
+      "metadata": "bean-draw-practice-v1-fbc47dc11eea4e2d90bfb616b1d1bd14/attempt_02.json",
+      "metadata_sha256": "44d52cac4b85103a2347435f57f6e69f75d410e240ccd86482e92c773402ef3d",
+      "png": null,
+      "png_sha256": null,
+      "sha256": null,
+      "status": "attempt_failed_ValueError",
+      "svg": null
+    }
+  ],
+  "subject": "A whimsical flying dragon"
+}

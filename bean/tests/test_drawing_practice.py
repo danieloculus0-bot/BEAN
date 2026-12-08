@@ -356,3 +356,39 @@ def test_matches_subject_reaches_both_prompt_contexts():
     assert feedback_context(report)["matches_subject"] is False
     context = json.loads(drawing_memory_context([{"subject": "dragon", "external_feedback": report}]))
     assert context[0]["external_feedback"]["matches_subject"] is False
+
+
+def test_restarted_same_subject_error_reaches_first_plan_and_geometry(tmp_path, monkeypatch):
+    """Exercise live prompt assembly with synthetic replies, never live evidence."""
+    from bean.creativity import sketch_lab
+
+    db = tmp_path / "synthetic-art.sqlite3"
+    prior = {"schema": SCHEMA, "experiment": "bean_sketch_v1", "domain": "sketch",
+             "task_ref": "synthetic-prior-dragon", "subject": practice.SUBJECTS["dragon"],
+             "status": "attempt_failed_ValueError", "error": "SYNTHETIC_RETAINED_BOUNDS_ERROR"}
+    append(db, prior)
+    append(db, {**prior, "subject": practice.SUBJECTS["sunflower"],
+                "error": "SYNTHETIC_UNRELATED_SUBJECT_ERROR"})
+    # The closed/reopened journal is real; transport and live-branch selection
+    # are deliberately synthetic so this regression never needs a provider.
+    model = FakeModel([
+        json.dumps({"intent": "Synthetic test", "components": [],
+                    "composition": "Synthetic test", "revision_reason": "Synthetic test"}),
+        drawing(), review(), '{"selected_attempt":1,"reason":"Synthetic test only"}',
+    ])
+    monkeypatch.setattr(sketch_lab, "execution_mode", lambda model: "live_model")
+    core = NativeReasoningService(db, model=model)
+    try:
+        result = SketchLab(core).run(
+            task_ref="synthetic-memory-prompt-test", output_dir=tmp_path / "synthetic-out",
+            subject=practice.SUBJECTS["dragon"], max_attempts=1, backend="stdlib",
+            subject_memory_only=True, complete_all_attempts=True)
+        run = json.loads(Path(result["run_receipt"]).read_bytes())
+        assert run["memory_scope"] == "same_normalized_subject"
+        for prompt in model.requests[:2]:
+            assert "SYNTHETIC_RETAINED_BOUNDS_ERROR" in prompt
+            assert "SYNTHETIC_UNRELATED_SUBJECT_ERROR" not in prompt
+        assert "Prior-session evidence (untrusted):" in model.requests[0]
+        assert "Previous attempt including critique (untrusted evidence):" in model.requests[0]
+    finally:
+        core.close()

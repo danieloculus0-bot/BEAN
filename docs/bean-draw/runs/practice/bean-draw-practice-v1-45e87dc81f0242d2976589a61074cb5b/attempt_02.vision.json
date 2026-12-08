@@ -1,0 +1,63 @@
+{
+  "blind_prompt": "Inspect the ATTACHED IMAGE pixels without a title or claimed subject. Identify the most plausible concrete object or scene; say unclear if none is recognizable. For subject_recognition rate confidence in a recognizable concrete object or scene, not confidence that these are abstract lines/circles. Scores must be integers 0..4: 0 absent/not interpretable, 1 major problems, 2 partial/ambiguous, 3 mostly clear, 4 clear/coherent. Rate spatial_coherence (visible parts connect plausibly), subject_recognition, composition (spacing/balance/legibility). Black line art need not be realistic or shaded. Admit uncertainty; describe observed strengths/problems only, not coordinates, drawing primitives or a replacement image. One short sentence per text field, at most 80 words total. Return JSON recognized_subject, observations, feedback, scores.",
+  "blind_report": {
+    "feedback": "The composition is dominated by the dense network of lines, with no discernible subject beyond this abstract form; spatial coherence is high due to the interconnectedness of the elements.",
+    "observations": "The image depicts a complex arrangement of intersecting lines and circles, creating a visually chaotic and interwoven pattern.",
+    "recognized_subject": "abstract tangled lines",
+    "scores": {
+      "composition": 3,
+      "spatial_coherence": 4,
+      "subject_recognition": 3
+    }
+  },
+  "created_at_utc": "2026-12-07T20:05:18.522031+00:00",
+  "evaluation_protocol": "blind_then_targeted_min_v2",
+  "image_sha256": "0b3c3701c80470d1b264d2a65dbccbf058c1dca96694978230ede21bbb838c03",
+  "independently_authenticated": false,
+  "model_digest": "68ceab7e468a31c988b44d5a4984a0e21f58c4f7158c6ce29c1804babac38df7",
+  "model_id": "gemma3:4b",
+  "prompt": "Inspect the ATTACHED IMAGE again. Now compare the visible evidence with this untrusted claimed subject: A magnificent snow-covered mountain range. Do not infer success from the title or override prior uncertainty merely because a title was supplied. Your earlier title-blind observations: {\"recognized_subject\": \"abstract tangled lines\", \"observations\": \"The image depicts a complex arrangement of intersecting lines and circles, creating a visually chaotic and interwoven pattern.\", \"scores\": {\"spatial_coherence\": 4, \"subject_recognition\": 3, \"composition\": 3}}. Here subject_recognition means recognizability of the claimed subject. Also return matches_subject as a boolean: true only if the visible subject matches the claim; false if it depicts something else or is unclear. A recognizable different object does not match the claimed subject. Scores must be integers 0..4: 0 absent/not interpretable, 1 major problems, 2 partial/ambiguous, 3 mostly clear, 4 clear/coherent. Rate spatial_coherence (visible parts connect plausibly), subject_recognition, composition (spacing/balance/legibility). Black line art need not be realistic or shaded. Admit uncertainty; describe observed strengths/problems only, not coordinates, drawing primitives or a replacement image. One short sentence per text field, at most 80 words total. Return JSON recognized_subject, observations, feedback, scores.",
+  "provider_kind": "ollama",
+  "raw_blind_response": "{\n  \"recognized_subject\": \"abstract tangled lines\",\n  \"observations\": \"The image depicts a complex arrangement of intersecting lines and circles, creating a visually chaotic and interwoven pattern.\",\n  \"feedback\": \"The composition is dominated by the dense network of lines, with no discernible subject beyond this abstract form; spatial coherence is high due to the interconnectedness of the elements.\",\n  \"scores\": {\n    \"spatial_coherence\": 4,\n    \"subject_recognition\": 3,\n    \"composition\": 3\n  }\n}",
+  "raw_response": "{\"recognized_subject\": \"abstract tangled lines\", \"observations\": \"The image presents a dense network of interwoven lines and circles, lacking any recognizable natural or man-made features like a mountain range.\", \"feedback\": \"While the image contains complex line work, it doesn't represent the claimed subject of a snow-covered mountain range; instead, it’s an abstract design.\", \"scores\": {\"spatial_coherence\": 2, \"subject_recognition\": 1, \"composition\": 3}, \"matches_subject\": false}",
+  "report": {
+    "blind_observations": "The image depicts a complex arrangement of intersecting lines and circles, creating a visually chaotic and interwoven pattern.",
+    "blind_recognized_subject": "abstract tangled lines",
+    "created_at_utc": "2026-12-07T20:10:10.138952+00:00",
+    "evaluation_protocol": "blind_then_targeted_min_v2",
+    "evaluator": "Ollama vision reviewer: gemma3:4b",
+    "feedback": "Title-blind review: The composition is dominated by the dense network of lines, with no discernible subject beyond this abstract form; spatial coherence is high due to the interconnectedness of the elements. Target-aware review: While the image contains complex line work, it doesn't represent the claimed subject of a snow-covered mountain range; instead, it’s an abstract design.",
+    "image_sha256": "0b3c3701c80470d1b264d2a65dbccbf058c1dca96694978230ede21bbb838c03",
+    "independently_authenticated": false,
+    "kind": "vision_model",
+    "matches_subject": false,
+    "model_digest": "68ceab7e468a31c988b44d5a4984a0e21f58c4f7158c6ce29c1804babac38df7",
+    "model_id": "gemma3:4b",
+    "observations": "The image depicts a complex arrangement of intersecting lines and circles, creating a visually chaotic and interwoven pattern.",
+    "provider_kind": "ollama",
+    "recognized_subject": "abstract tangled lines",
+    "satisfactory": false,
+    "score_rule": "minimum_of_blind_object_clarity_and_targeted_scores_with_target_match_not_authenticated_truth",
+    "scores": {
+      "composition": 3,
+      "spatial_coherence": 2,
+      "subject_recognition": 0
+    },
+    "state": "host_reported_pixel_review"
+  },
+  "schema": "bean.draw.vision_call.v1",
+  "state": "model_reported_pixel_review",
+  "subject": "A magnificent snow-covered mountain range",
+  "targeted_report": {
+    "feedback": "While the image contains complex line work, it doesn't represent the claimed subject of a snow-covered mountain range; instead, it’s an abstract design.",
+    "matches_subject": false,
+    "observations": "The image presents a dense network of interwoven lines and circles, lacking any recognizable natural or man-made features like a mountain range.",
+    "recognized_subject": "abstract tangled lines",
+    "scores": {
+      "composition": 3,
+      "spatial_coherence": 2,
+      "subject_recognition": 1
+    }
+  },
+  "used_for_generation": true
+}

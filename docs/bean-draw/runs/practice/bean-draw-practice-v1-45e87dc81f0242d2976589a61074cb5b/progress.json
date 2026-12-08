@@ -1,0 +1,29 @@
+{
+  "history": [
+    {
+      "attempt": 1,
+      "description": "A majestic snow-covered mountain range with jagged edges extending towards the right, forming a sweeping arc from the upper left corner downwards.",
+      "journal_tip": "f7e4dc195be37016e1e0ed0340f2638730fe5503a232dec1a494cff0732a4412",
+      "metadata": "bean-draw-practice-v1-45e87dc81f0242d2976589a61074cb5b/attempt_01.json",
+      "metadata_sha256": "3dd871bad30108dfaa48f051962f08c7bb255797d50d2069beda01bba02c65a9",
+      "png": "bean-draw-practice-v1-45e87dc81f0242d2976589a61074cb5b/attempt_01.png",
+      "png_sha256": "2c6a5e732175614e388e88ba3b5d6143c15b7972b82c659a1cd54878cb66f09e",
+      "sha256": "37b53aa1c03c8a9b31f60c65ae4fe552edeb26dfda9167b386691474fa1ff33e",
+      "status": "host_reported_not_satisfactory",
+      "svg": "bean-draw-practice-v1-45e87dc81f0242d2976589a61074cb5b/attempt_01.svg"
+    },
+    {
+      "attempt": 2,
+      "description": "A magnificent snow-covered mountain range with detailed composition including large snow-capped mountains, smaller peaks covered in clouds, valleys between mountains, and clouds throughout the canvas.",
+      "journal_tip": "eca2076e382727a6a9acd6825f566ee6fe0ffe4c6b669017e774d5d882b60e87",
+      "metadata": "bean-draw-practice-v1-45e87dc81f0242d2976589a61074cb5b/attempt_02.json",
+      "metadata_sha256": "75b386c76564f3e730be9e1f206f78eba56d41e1aa5f0098e2978b20dba9e6c6",
+      "png": "bean-draw-practice-v1-45e87dc81f0242d2976589a61074cb5b/attempt_02.png",
+      "png_sha256": "0b3c3701c80470d1b264d2a65dbccbf058c1dca96694978230ede21bbb838c03",
+      "sha256": "58d69ebf90bbfc950d37b97ddf5c7def50e2c8fc12be24393ed83d95b54710b0",
+      "status": "host_reported_not_satisfactory",
+      "svg": "bean-draw-practice-v1-45e87dc81f0242d2976589a61074cb5b/attempt_02.svg"
+    }
+  ],
+  "subject": "A magnificent snow-covered mountain range"
+}

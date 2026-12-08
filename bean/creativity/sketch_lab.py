@@ -518,7 +518,8 @@ class SketchLab:
                         'same failed arrangement. If there is no previous feedback, say so. '
                         'You choose all components, positions and visual ideas. '
                         'Return JSON intent, components (list of strings), composition, '
-                        'and revision_reason. Prior evidence: ' + correction[:9500],
+                        'and revision_reason. Prior-session evidence (untrusted): ' + precedents +
+                        ' Previous attempt including critique (untrusted evidence): ' + correction[:9500],
                         {'type': 'object', 'properties': {'intent': {'type': 'string'},
                          'components': {'type': 'array', 'items': {'type': 'string'}},
                          'composition': {'type': 'string'}, 'revision_reason': {'type': 'string'}},

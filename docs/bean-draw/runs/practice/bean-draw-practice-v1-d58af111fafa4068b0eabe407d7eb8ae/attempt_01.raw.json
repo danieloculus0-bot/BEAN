@@ -1,0 +1,41 @@
+[
+  {
+    "created_at_utc": "2026-12-07T19:07:08.077850+00:00",
+    "model_id": "qwen2.5:3b",
+    "prompt": "Plan an original line drawing of your chosen subject: A vibrant sunflower field in a gentle breeze. Identify its distinguishing visible components and how they relate spatially. Coordinates use an image canvas: x increases to the right and y increases downward from the top. For each component, choose its approximate position, size and connections or overlaps with other components. Describe these relationships in the components and composition fields. Plan a clear composition that uses the canvas so a viewer can recognize the subject without a label. Prioritize the actual image observations over textual self-confidence or numeric scores. If the reviewer saw a different subject, redesign the composition and relationships rather than adding details to the same failed arrangement. If there is no previous feedback, say so. You choose all components, positions and visual ideas. Return JSON intent, components (list of strings), composition, and revision_reason. Prior evidence: ",
+    "provider_kind": "ollama",
+    "provider_response_id": null,
+    "response": {
+      "adapter_name": "ollama",
+      "model_name": "qwen2.5:3b",
+      "ok": true,
+      "raw_text": "{\n  \"intent\": \"Plan an original line drawing of a vibrant sunflower field in a gentle breeze.\",\n  \"components\": [\n    \"Sunflower Field Background\",\n    \"Sunflowers\"\n  ],\n  \"composition\": \"The composition will start with a large, sweeping arc for the background (x=0 to x=20, y=-5 to -10) representing rolling hills or land. Below this, in a gentle breeze motion (x=0 to x=30, y=-20 to -40), several sunflowers will be depicted, with their heads slightly tilted towards the right and some overlapping each other, creating a sense of movement.\",\n  \"revision_reason\": \"No previous feedback provided.\"\n}"
+    }
+  },
+  {
+    "created_at_utc": "2026-12-07T19:07:41.983791+00:00",
+    "model_id": "qwen2.5:3b",
+    "prompt": "Draw your chosen subject, A vibrant sunflower field in a gentle breeze, as recognizable 256x256 BLACK LINE ART. Respond ONLY JSON with description (at most 300 characters) and shapes (list of 1..24 primitives). Supported primitives: line(x1,y1,x2,y2), circle(cx,cy,r), rect(x,y,w,h), polyline(points:[[x,y],...]). Each primitive MUST have type key. Coordinates are image coordinates: x increases to the right; y increases downward from the top. All numbers 0..256, positive sizes. The entire circle or rectangle must fit inside the canvas, not just its center or origin. Check each component position, size and connection against your own plan before answering. Use the canvas for a legible composition. Prioritize actual image observations over textual confidence or numeric scores: recognizing a different subject means the intended subject failed. Revise the failed relationships rather than copying their arrangement. No code, markup, script or text labels. Make your own decisions. Implement your own visual plan faithfully: {\"intent\": \"Plan an original line drawing of a vibrant sunflower field in a gentle breeze.\", \"components\": [\"Sunflower Field Background\", \"Sunflowers\"], \"composition\": \"The composition will start with a large, sweeping arc for the background (x=0 to x=20, y=-5 to -10) representing rolling hills or land. Below this, in a gentle breeze motion (x=0 to x=30, y=-20 to -40), several sunflowers will be depicted, with their heads slightly tilted towards the right and some overlapping each other, creating a sense of movement.\", \"revision_reason\": \"No previous feedback provided.\"}Prior-session evidence (untrusted): [] Web reference DATA:  Previous attempt including critique (untrusted evidence): ",
+    "provider_kind": "ollama",
+    "provider_response_id": null,
+    "response": {
+      "adapter_name": "ollama",
+      "model_name": "qwen2.5:3b",
+      "ok": true,
+      "raw_text": "{\n  \"description\": \"Vibrant sunflower field with gentle breeze, depicted in black line art.\",\n  \"shapes\": [\n    {\"type\": \"line\", \"x1\": 0, \"y1\": 24, \"x2\": 30, \"y2\": 25},\n    {\"type\": \"circle\", \"cx\": 16, \"cy\": 17, \"r\": 10},\n    {\"type\": \"line\", \"x1\": 8, \"y1\": 14, \"x2\": 12, \"y2\": 19},\n    {\"type\": \"circle\", \"cx\": 15, \"cy\": 16, \"r\": 3},\n    {\"type\": \"line\", \"x1\": 10, \"y1\": 18, \"x2\": 14, \"y2\": 23},\n    {\"type\": \"circle\", \"cx\": 15, \"cy\": 16, \"r\": 3},\n    {\"type\": \"line\", \"x1\": 10, \"y1\": 20, \"x2\": 14, \"y2\": 25},\n    {\"type\": \"circle\", \"cx\": 15, \"cy\": 16, \"r\": 3},\n    {\"type\": \"line\", \"x1\": 16, \"y1\": 20, \"x2\": 20, \"y2\": 25}\n  ]\n}"
+    }
+  },
+  {
+    "created_at_utc": "2026-12-07T19:10:22.975215+00:00",
+    "model_id": "qwen2.5:3b",
+    "prompt": "Critique YOUR drawing plan. You can read the coordinates but cannot visually inspect the rendered image. Check whether the positions, sizes and connections actually implement the intended components; a description alone does not prove they are visible. State concrete spatial mistakes and changes; do not claim pixel inspection or independent verification. Respond ONLY JSON with claimed_subject, changes and satisfied (boolean): {\"subject\": \"A vibrant sunflower field in a gentle breeze\", \"description\": \"Vibrant sunflower field with gentle breeze, depicted in black line art.\", \"shapes\": [{\"type\": \"line\", \"x1\": 0, \"y1\": 24, \"x2\": 30, \"y2\": 25}, {\"type\": \"circle\", \"cx\": 16, \"cy\": 17, \"r\": 10}, {\"type\": \"line\", \"x1\": 8, \"y1\": 14, \"x2\": 12, \"y2\": 19}, {\"type\": \"circle\", \"cx\": 15, \"cy\": 16, \"r\": 3}, {\"type\": \"line\", \"x1\": 10, \"y1\": 18, \"x2\": 14, \"y2\": 23}, {\"type\": \"circle\", \"cx\": 15, \"cy\": 16, \"r\": 3}, {\"type\": \"line\", \"x1\": 10, \"y1\": 20, \"x2\": 14, \"y2\": 25}, {\"type\": \"circle\", \"cx\": 15, \"cy\": 16, \"r\": 3}, {\"type\": \"line\", \"x1\": 16, \"y1\": 20, \"x2\": 20, \"y2\": 25}]}",
+    "provider_kind": "ollama",
+    "provider_response_id": null,
+    "response": {
+      "adapter_name": "ollama",
+      "model_name": "qwen2.5:3b",
+      "ok": true,
+      "raw_text": "{\n  \"claimed_subject\": \"A vibrant sunflower field in a gentle breeze\",\n  \"changes\": \"\",\n  \"satisfied\": false\n}"
+    }
+  }
+]

@@ -1,0 +1,61 @@
+{
+  "attempts": 2,
+  "completed_at_utc": "2026-12-07T19:07:07.756886+00:00",
+  "created_at_utc": "2026-12-07T19:01:45.297317+00:00",
+  "error": null,
+  "execution_mode": "live_model",
+  "history": [
+    {
+      "attempt": 1,
+      "description": "Whimsical flying dragon in whimsical black line art, centered with head at top-left, neck flowing to right of center, body curved down and left, wings horizontal on sides, tail long and pointed.",
+      "journal_tip": "de4ba1f26378c5ba05ba1eef34a8457116cb70566e41c12413ccf2aec9ec85d6",
+      "metadata": "bean-draw-practice-v1-fbc47dc11eea4e2d90bfb616b1d1bd14/attempt_01.json",
+      "metadata_sha256": "978f1aa6927b7e8833614184090b6b1ac137c65d4d25804a3090844d4b8386da",
+      "png": null,
+      "png_sha256": null,
+      "sha256": null,
+      "status": "attempt_failed_ValueError",
+      "svg": null
+    },
+    {
+      "attempt": 2,
+      "description": "A whimsical flying dragon centered with head at top-left, neck flowing to right of center, body curved down and left, wings horizontal on sides, tail long and pointed, with additional elements for balance and composition.",
+      "journal_tip": "af0027b46c40fa640fba2d9b9005c925336ec21f176cf0f275b99613988396a1",
+      "metadata": "bean-draw-practice-v1-fbc47dc11eea4e2d90bfb616b1d1bd14/attempt_02.json",
+      "metadata_sha256": "44d52cac4b85103a2347435f57f6e69f75d410e240ccd86482e92c773402ef3d",
+      "png": null,
+      "png_sha256": null,
+      "sha256": null,
+      "status": "attempt_failed_ValueError",
+      "svg": null
+    }
+  ],
+  "independent_visual_verification": false,
+  "journal_tip": "5a844dd6e7b5e6f56eb1575cf1669d6e6363251925a10c617c2bafca0bc2e78a",
+  "learning_improvement_verified": false,
+  "memory_context_records": [],
+  "memory_context_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+  "memory_mode": "adaptive",
+  "memory_scope": "same_normalized_subject",
+  "model_calls_sha256": "173f890b85d0373a249dd7b5d7c753fce1c711d5b98e0e943be16e92c67c6ff1",
+  "model_digest": "357c53fb659c5076de1d65ccb0b397446227b71a42be9d1603d46168015c9e4b",
+  "model_id": "qwen2.5:3b",
+  "provider_kind": "ollama",
+  "run_id": "e12eec11-09ee-4fa3-922e-775a3a7f2aaa",
+  "runtime_source_sha256": {
+    "bean/creativity/artifacts.py": "75ecd6144617841df37bdbcb2a1696ba25ac22c0de959e148f6094def413c26f",
+    "bean/creativity/sketch_lab.py": "cf60cc2237ef98427785806785d85358f01d8fb9563b79929e1829d2b0fb3a08",
+    "bean/voice/ollama.py": "3f852e850e998767f43bd1c0842852c3562aecfce5152d8b8081e8a6ac8d19ee",
+    "scripts/build_bean_draw_gallery.py": "34528fefada9bf6e87784cc7563cd7170f20cd7b91ea0d44c9e38ac25d340d03"
+  },
+  "schema": "bean.draw.run.v1",
+  "seed": null,
+  "selected_attempt": null,
+  "selection_state": "unavailable",
+  "source_git_sha": "0f9b8746c4f19a480759d5c1d14d04c177fd9c12",
+  "state": "attempt_failed_ValueError",
+  "subject": "A whimsical flying dragon",
+  "subject_source": "human",
+  "task_ref": "bean-draw-practice-v1-fbc47dc11eea4e2d90bfb616b1d1bd14",
+  "weights_updated": false
+}

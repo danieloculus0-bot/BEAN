@@ -1,0 +1,64 @@
+{
+  "attempts_preserved": 2,
+  "execution_host": "Authorized Cloud workspace",
+  "execution_mode": "live_model",
+  "files": {
+    "attempt_01.json": "a125968497d0b0a5b38b76c74c496996b47560f61c5ecc9b6e4304313a8cb5c2",
+    "attempt_01.raw.json": "d43d4e91e059685f236192654100280b402d75b87d52a9591144e58fdc2d71ee",
+    "attempt_02.json": "08d600631e8f476512c7bef6c07198551b5ef767afbaa89c75a9541b61c89c83",
+    "attempt_02.raw.json": "c273fdfada5f03a08804809155751485df0269e124e96814f8019d52c400a6a0",
+    "model_calls.json": "04efdf90b5195cc1bd6e159df979f542f57c87d63b05b959f6ee8160c3ede72a",
+    "progress.json": "f66d3e57efb85efac0187352b41ec77f2ada51ed9e458b818523e656bea2b46b",
+    "run.json": "c00bc22f727b6ca355fd153662fd0513a98e31d101b1d525b288ec48788d78f8"
+  },
+  "gallery_artwork_entry_created": false,
+  "human_review": false,
+  "limitations": "Both model geometry attempts failed before rendering. The prior-session failures were supplied to generation, but the first planning call lacked that memory. The within-run revision received the exact computed legal interval and nevertheless repeated the same invalid primitive. Original model descriptions and revision intentions are self-reports; no image, recognition, retained-learning benefit or matched-control evidence is established. The original unavailable-evaluator wording remains unchanged. This host-model scope review is not human review or independent visual ground truth.",
+  "model_digest_as_recorded": "357c53fb659c5076de1d65ccb0b397446227b71a42be9d1603d46168015c9e4b",
+  "model_id_as_recorded": "qwen2.5:3b",
+  "observed_feedback_path": {
+    "computed_legal_intervals_in_actual_feedback": true,
+    "failed_primitive_repeated_unchanged_in_second_generation": true,
+    "first_attempt_error_in_second_generation_prompt": true,
+    "first_attempt_error_in_second_planning_prompt": true,
+    "first_planning_response": "No previous feedback provided.",
+    "improvement_demonstrated": false,
+    "other_geometry_changed": true,
+    "planning_memory_fix_exercised": false,
+    "prior_session_memory_hash": "verified",
+    "prior_session_memory_in_first_generation_prompt": true,
+    "prior_session_memory_in_first_planning_prompt": false,
+    "prior_session_records": 2,
+    "prior_task_ref": "bean-draw-practice-v1-fbc47dc11eea4e2d90bfb616b1d1bd14"
+  },
+  "originals_changed": false,
+  "public_safe_scope_review": true,
+  "rendered_png_count": 0,
+  "rendered_svg_count": 0,
+  "reviewed_at_utc": "2026-12-08T01:34:39.347346+00:00",
+  "reviewer": "Codex host-model archival review (not human)",
+  "schema": "bean.draw.failure-archive-review.v1",
+  "scope_review_method": "Authenticated current private policy and private visibility verified; every original generic drawing JSON, raw reply, prompt, receipt and filename inspected. No external or private research input; no primary journal or operational practice file exported.",
+  "source_git_sha": "852cb801282b5cda6118607a25115fce5debbdab",
+  "subject": "A whimsical flying dragon",
+  "subject_source": "human",
+  "task_ref": "bean-draw-practice-v1-fc7fede16163495ea70915bb024054c1",
+  "verification": {
+    "frozen_source_file_hashes": "verified",
+    "image_inspection": "unavailable_no_image_was_rendered",
+    "independent_visual_verification": false,
+    "learning_improvement_verified": false,
+    "original_bounds_errors": [
+      {
+        "attempt": 1,
+        "error_reproduced": "ValueError: Drawing primitive 5 circle extends outside 0..256 canvas; bounds (left,top,right,bottom)=(110, 200, 170, 260); legal intervals for your chosen r=30: 30 <= cx <= 226 and 30 <= cy <= 226"
+      },
+      {
+        "attempt": 2,
+        "error_reproduced": "ValueError: Drawing primitive 5 circle extends outside 0..256 canvas; bounds (left,top,right,bottom)=(110, 200, 170, 260); legal intervals for your chosen r=30: 30 <= cx <= 226 and 30 <= cy <= 226"
+      }
+    ],
+    "original_hash_bindings": "verified",
+    "subject_recognition_verified": false
+  }
+}

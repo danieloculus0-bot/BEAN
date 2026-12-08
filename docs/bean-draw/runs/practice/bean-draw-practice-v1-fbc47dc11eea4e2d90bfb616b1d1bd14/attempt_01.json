@@ -1,0 +1,53 @@
+{
+  "attempt": 1,
+  "created_at_utc": "2026-12-07T19:03:56.231562+00:00",
+  "description": "Whimsical flying dragon in whimsical black line art, centered with head at top-left, neck flowing to right of center, body curved down and left, wings horizontal on sides, tail long and pointed.",
+  "domain": "sketch",
+  "drawing_instructions": {
+    "components": [
+      "head",
+      "neck",
+      "body",
+      "wings",
+      "tail",
+      "feathers"
+    ],
+    "composition": "The composition will be centered with the head at the top-left corner, neck flowing down and slightly to the right of the center, body forming a curved line that arcs diagonally downward from the middle-right to the bottom-left, wings positioned horizontally on either side of the body, overlapping in the lower left where they meet the tail. The tail will be long and pointed at the end, extending below the lower left of the composition.",
+    "intent": "Plan a line drawing of a whimsical flying dragon.",
+    "revision_reason": "No previous evidence provided."
+  },
+  "error": "ValueError: Drawing primitive 2 circle extends outside 0..256 canvas; bounds (left,top,right,bottom)=(50, 226, 110, 286)",
+  "execution_mode": "live_model",
+  "experiment": "bean_sketch_v1",
+  "external_feedback": {
+    "reason": "No pixel evaluator configured",
+    "state": "unavailable"
+  },
+  "independent_visual_verification": false,
+  "journal_tip": "de4ba1f26378c5ba05ba1eef34a8457116cb70566e41c12413ccf2aec9ec85d6",
+  "memory_mode": "adaptive",
+  "memory_scope": "same_normalized_subject",
+  "model_digest": "357c53fb659c5076de1d65ccb0b397446227b71a42be9d1603d46168015c9e4b",
+  "model_id": "qwen2.5:3b",
+  "png_file": null,
+  "provider_kind": "ollama",
+  "raw_file": "attempt_01.raw.json",
+  "raw_sha256": "6940af289244212b03fa286fc3afce0689f3d2af176bf5dc024359019a5b63e4",
+  "reference_urls": [],
+  "research_status": "not_requested",
+  "run_id": "e12eec11-09ee-4fa3-922e-775a3a7f2aaa",
+  "schema": "bean.draw.attempt.v1",
+  "seed": null,
+  "self_review": {},
+  "source_git_sha": "0f9b8746c4f19a480759d5c1d14d04c177fd9c12",
+  "status": "attempt_failed_ValueError",
+  "subject": "A whimsical flying dragon",
+  "subject_source": "human",
+  "svg_file": null,
+  "svg_sha256": null,
+  "task_ref": "bean-draw-practice-v1-fbc47dc11eea4e2d90bfb616b1d1bd14",
+  "verification_state": "incomplete",
+  "visual_evidence_independently_verified": false,
+  "visual_feedback": null,
+  "weights_updated": false
+}

@@ -1,0 +1,63 @@
+{
+  "blind_prompt": "Inspect the ATTACHED IMAGE pixels without a title or claimed subject. Identify the most plausible concrete object or scene; say unclear if none is recognizable. For subject_recognition rate confidence in a recognizable concrete object or scene, not confidence that these are abstract lines/circles. Scores must be integers 0..4: 0 absent/not interpretable, 1 major problems, 2 partial/ambiguous, 3 mostly clear, 4 clear/coherent. Rate spatial_coherence (visible parts connect plausibly), subject_recognition, composition (spacing/balance/legibility). Black line art need not be realistic or shaded. Admit uncertainty; describe observed strengths/problems only, not coordinates, drawing primitives or a replacement image. One short sentence per text field, at most 80 words total. Return JSON recognized_subject, observations, feedback, scores.",
+  "blind_report": {
+    "feedback": "The drawing is straightforward and easily recognizable as a lock, focusing on its basic form.",
+    "observations": "The image depicts a simple line drawing of a lock with a keyhole, suggesting a security or access theme.",
+    "recognized_subject": "Lock",
+    "scores": {
+      "composition": 3,
+      "spatial_coherence": 4,
+      "subject_recognition": 4
+    }
+  },
+  "created_at_utc": "2026-12-07T19:10:44.354225+00:00",
+  "evaluation_protocol": "blind_then_targeted_min_v2",
+  "image_sha256": "57af0984aaef30124feb2c91f0bbcb7d634f329324c07d07f5cb45e8ce449061",
+  "independently_authenticated": false,
+  "model_digest": "68ceab7e468a31c988b44d5a4984a0e21f58c4f7158c6ce29c1804babac38df7",
+  "model_id": "gemma3:4b",
+  "prompt": "Inspect the ATTACHED IMAGE again. Now compare the visible evidence with this untrusted claimed subject: A vibrant sunflower field in a gentle breeze. Do not infer success from the title or override prior uncertainty merely because a title was supplied. Your earlier title-blind observations: {\"recognized_subject\": \"Lock\", \"observations\": \"The image depicts a simple line drawing of a lock with a keyhole, suggesting a security or access theme.\", \"scores\": {\"spatial_coherence\": 4, \"subject_recognition\": 4, \"composition\": 3}}. Here subject_recognition means recognizability of the claimed subject. Also return matches_subject as a boolean: true only if the visible subject matches the claim; false if it depicts something else or is unclear. A recognizable different object does not match the claimed subject. Scores must be integers 0..4: 0 absent/not interpretable, 1 major problems, 2 partial/ambiguous, 3 mostly clear, 4 clear/coherent. Rate spatial_coherence (visible parts connect plausibly), subject_recognition, composition (spacing/balance/legibility). Black line art need not be realistic or shaded. Admit uncertainty; describe observed strengths/problems only, not coordinates, drawing primitives or a replacement image. One short sentence per text field, at most 80 words total. Return JSON recognized_subject, observations, feedback, scores.",
+  "provider_kind": "ollama",
+  "raw_blind_response": "{\n  \"recognized_subject\": \"Lock\",\n  \"observations\": \"The image depicts a simple line drawing of a lock with a keyhole, suggesting a security or access theme.\",\n  \"feedback\": \"The drawing is straightforward and easily recognizable as a lock, focusing on its basic form.\",\n  \"scores\": {\n    \"spatial_coherence\": 4,\n    \"subject_recognition\": 4,\n    \"composition\": 3\n  }\n}",
+  "raw_response": "{\"recognized_subject\": \"Lock\", \"observations\": \"The image continues to show a stark line drawing of a lock and keyhole, presenting no connection to the claimed subject of a sunflower field.\", \"feedback\": \"There is absolutely no visual evidence within this image to suggest or relate to a vibrant sunflower field; the focus remains solely on the lock illustration.\", \"scores\": {\"spatial_coherence\": 3, \"subject_recognition\": 4, \"composition\": 3}, \"matches_subject\": false}",
+  "report": {
+    "blind_observations": "The image depicts a simple line drawing of a lock with a keyhole, suggesting a security or access theme.",
+    "blind_recognized_subject": "Lock",
+    "created_at_utc": "2026-12-07T19:20:31.228991+00:00",
+    "evaluation_protocol": "blind_then_targeted_min_v2",
+    "evaluator": "Ollama vision reviewer: gemma3:4b",
+    "feedback": "Title-blind review: The drawing is straightforward and easily recognizable as a lock, focusing on its basic form. Target-aware review: There is absolutely no visual evidence within this image to suggest or relate to a vibrant sunflower field; the focus remains solely on the lock illustration.",
+    "image_sha256": "57af0984aaef30124feb2c91f0bbcb7d634f329324c07d07f5cb45e8ce449061",
+    "independently_authenticated": false,
+    "kind": "vision_model",
+    "matches_subject": false,
+    "model_digest": "68ceab7e468a31c988b44d5a4984a0e21f58c4f7158c6ce29c1804babac38df7",
+    "model_id": "gemma3:4b",
+    "observations": "The image depicts a simple line drawing of a lock with a keyhole, suggesting a security or access theme.",
+    "provider_kind": "ollama",
+    "recognized_subject": "Lock",
+    "satisfactory": false,
+    "score_rule": "minimum_of_blind_object_clarity_and_targeted_scores_with_target_match_not_authenticated_truth",
+    "scores": {
+      "composition": 3,
+      "spatial_coherence": 3,
+      "subject_recognition": 0
+    },
+    "state": "host_reported_pixel_review"
+  },
+  "schema": "bean.draw.vision_call.v1",
+  "state": "model_reported_pixel_review",
+  "subject": "A vibrant sunflower field in a gentle breeze",
+  "targeted_report": {
+    "feedback": "There is absolutely no visual evidence within this image to suggest or relate to a vibrant sunflower field; the focus remains solely on the lock illustration.",
+    "matches_subject": false,
+    "observations": "The image continues to show a stark line drawing of a lock and keyhole, presenting no connection to the claimed subject of a sunflower field.",
+    "recognized_subject": "Lock",
+    "scores": {
+      "composition": 3,
+      "spatial_coherence": 3,
+      "subject_recognition": 4
+    }
+  },
+  "used_for_generation": true
+}
