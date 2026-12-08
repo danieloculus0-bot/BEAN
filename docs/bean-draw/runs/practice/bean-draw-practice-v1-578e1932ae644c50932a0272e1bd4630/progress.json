@@ -1,0 +1,29 @@
+{
+  "history": [
+    {
+      "attempt": 1,
+      "description": "A magnificent snow-covered mountain range depicted with minimal elements, focusing on the main peaks and valleys.",
+      "journal_tip": "3d68e4be33415af24c69bccaae60046149c711dd9e24e0e3d9ba67593fdb5771",
+      "metadata": "bean-draw-practice-v1-578e1932ae644c50932a0272e1bd4630/attempt_01.json",
+      "metadata_sha256": "d86db0a4ade528a1f04c2f5c74a4c7331be97b46ca638390663bee4cb239a99f",
+      "png": "bean-draw-practice-v1-578e1932ae644c50932a0272e1bd4630/attempt_01.png",
+      "png_sha256": "cd4751cb8f61e76b4fb55d8cc81522bb9372a685b3624cb5378a8b30f8d98396",
+      "sha256": "90eaaa16853ee7c6327d39b7ff899d37f49fde200d541ae21acfec9e8942c327",
+      "status": "host_reported_satisfactory",
+      "svg": "bean-draw-practice-v1-578e1932ae644c50932a0272e1bd4630/attempt_01.svg"
+    },
+    {
+      "attempt": 2,
+      "description": "A magnificent snow-covered mountain range is depicted as a complex line art composition. The main spine of the mountain range is formed by a large vertical line spanning from the middle-left to the middle-right corner, reaching up to about two-thirds of the height of the canvas.",
+      "journal_tip": "14be7619a4011f465ea88b12a132a30d1c62805193c920a605fd280ec42639d1",
+      "metadata": "bean-draw-practice-v1-578e1932ae644c50932a0272e1bd4630/attempt_02.json",
+      "metadata_sha256": "c58b373117b159212beea3f0c316f80cb611dcde1a097ab74d0414dcb534aa18",
+      "png": "bean-draw-practice-v1-578e1932ae644c50932a0272e1bd4630/attempt_02.png",
+      "png_sha256": "ea58a0f0ed1761edcd86e9be5a0fc278e7b2a888494a077968734fe3ac6df00c",
+      "sha256": "72fac16a486f501866f5c4c86b285455112f6ddd94717c7d0adb94ea34d9c38c",
+      "status": "host_reported_not_satisfactory",
+      "svg": "bean-draw-practice-v1-578e1932ae644c50932a0272e1bd4630/attempt_02.svg"
+    }
+  ],
+  "subject": "A magnificent snow-covered mountain range"
+}

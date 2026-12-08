@@ -1,0 +1,119 @@
+{
+  "attempts": 2,
+  "completed_at_utc": "2026-12-08T19:41:17.023095+00:00",
+  "created_at_utc": "2026-12-08T19:10:33.198424+00:00",
+  "error": null,
+  "execution_mode": "live_model",
+  "history": [
+    {
+      "attempt": 1,
+      "description": "A magnificent snow-covered mountain range depicted with minimal elements, focusing on the main peaks and valleys.",
+      "journal_tip": "3d68e4be33415af24c69bccaae60046149c711dd9e24e0e3d9ba67593fdb5771",
+      "metadata": "bean-draw-practice-v1-578e1932ae644c50932a0272e1bd4630/attempt_01.json",
+      "metadata_sha256": "d86db0a4ade528a1f04c2f5c74a4c7331be97b46ca638390663bee4cb239a99f",
+      "png": "bean-draw-practice-v1-578e1932ae644c50932a0272e1bd4630/attempt_01.png",
+      "png_sha256": "cd4751cb8f61e76b4fb55d8cc81522bb9372a685b3624cb5378a8b30f8d98396",
+      "sha256": "90eaaa16853ee7c6327d39b7ff899d37f49fde200d541ae21acfec9e8942c327",
+      "status": "host_reported_satisfactory",
+      "svg": "bean-draw-practice-v1-578e1932ae644c50932a0272e1bd4630/attempt_01.svg"
+    },
+    {
+      "attempt": 2,
+      "description": "A magnificent snow-covered mountain range is depicted as a complex line art composition. The main spine of the mountain range is formed by a large vertical line spanning from the middle-left to the middle-right corner, reaching up to about two-thirds of the height of the canvas.",
+      "journal_tip": "14be7619a4011f465ea88b12a132a30d1c62805193c920a605fd280ec42639d1",
+      "metadata": "bean-draw-practice-v1-578e1932ae644c50932a0272e1bd4630/attempt_02.json",
+      "metadata_sha256": "c58b373117b159212beea3f0c316f80cb611dcde1a097ab74d0414dcb534aa18",
+      "png": "bean-draw-practice-v1-578e1932ae644c50932a0272e1bd4630/attempt_02.png",
+      "png_sha256": "ea58a0f0ed1761edcd86e9be5a0fc278e7b2a888494a077968734fe3ac6df00c",
+      "sha256": "72fac16a486f501866f5c4c86b285455112f6ddd94717c7d0adb94ea34d9c38c",
+      "status": "host_reported_not_satisfactory",
+      "svg": "bean-draw-practice-v1-578e1932ae644c50932a0272e1bd4630/attempt_02.svg"
+    }
+  ],
+  "independent_visual_verification": false,
+  "journal_tip": "a3ec9f00481ca7e924b42a2c5ad57231b6e3dc7e41e1a2aec9b81de5dd2dfaea",
+  "learning_improvement_verified": false,
+  "memory_context_records": [
+    {
+      "attempt": 2,
+      "error": null,
+      "external_feedback": {
+        "evaluation_protocol": "blind_then_targeted_min_v2",
+        "evaluator": "Ollama vision reviewer: gemma3:4b",
+        "feedback": "Title-blind review: The composition is dominated by the dense network of lines, with no discernible subject beyond this abstract form; spatial coherence is high due to the interconnectedness of the elements. Target-aware review: While the image contains complex line work, it doesn't represent the claimed subject of a snow-covered mountain range; instead, it’s an abstract design.",
+        "image_sha256": "0b3c3701c80470d1b264d2a65dbccbf058c1dca96694978230ede21bbb838c03",
+        "matches_subject": false,
+        "model_digest": "68ceab7e468a31c988b44d5a4984a0e21f58c4f7158c6ce29c1804babac38df7",
+        "model_id": "gemma3:4b",
+        "observations": "The image depicts a complex arrangement of intersecting lines and circles, creating a visually chaotic and interwoven pattern.",
+        "recognized_subject": "abstract tangled lines",
+        "scores": {
+          "composition": 3,
+          "spatial_coherence": 2,
+          "subject_recognition": 0
+        }
+      },
+      "self_review": {
+        "changes": "",
+        "satisfied": false
+      },
+      "status": "host_reported_not_satisfactory",
+      "subject": "A magnificent snow-covered mountain range",
+      "summarized": true,
+      "task_ref": "bean-draw-practice-v1-45e87dc81f0242d2976589a61074cb5b"
+    },
+    {
+      "attempt": 1,
+      "error": null,
+      "external_feedback": {
+        "evaluation_protocol": "blind_then_targeted_min_v2",
+        "evaluator": "Ollama vision reviewer: gemma3:4b",
+        "feedback": "Title-blind review: The subject is easily recognizable as a line with markings, though the overall composition is simple and lacks context. Target-aware review: While the image contains a line with do",
+        "image_sha256": "2c6a5e732175614e388e88ba3b5d6143c15b7972b82c659a1cd54878cb66f09e",
+        "matches_subject": false,
+        "model_digest": "68ceab7e468a31c988b44d5a4984a0e21f58c4f7158c6ce29c1804babac38df7",
+        "model_id": "gemma3:4b",
+        "observations": "The image depicts a single, thick black line that angles downwards and to the ri",
+        "recognized_subject": "A diagonal line with dots",
+        "scores": {
+          "composition": 3,
+          "spatial_coherence": 3,
+          "subject_recognition": 0
+        }
+      },
+      "self_review": {
+        "changes": "",
+        "satisfied": false
+      },
+      "status": "host_reported_not_satisfactory",
+      "subject": "A magnificent snow-covered mountain range",
+      "summarized": true,
+      "task_ref": "bean-draw-practice-v1-45e87dc81f0242d2976589a61074cb5b"
+    }
+  ],
+  "memory_context_sha256": "d2d86e81a953de07dd0300b71e4e37ec65c74125c613280bf64fbd42f46259e8",
+  "memory_mode": "adaptive",
+  "memory_scope": "same_normalized_subject",
+  "model_calls_sha256": "ddb3c3e4339b78b99a3b7a2a12700bba01fdfd7cd2c9d6b4c536ebf78df873ad",
+  "model_digest": "357c53fb659c5076de1d65ccb0b397446227b71a42be9d1603d46168015c9e4b",
+  "model_id": "qwen2.5:3b",
+  "provider_kind": "ollama",
+  "run_id": "55956536-c061-4992-bfe2-a6e6ea2a1bc5",
+  "runtime_source_sha256": {
+    "bean/creativity/artifacts.py": "75ecd6144617841df37bdbcb2a1696ba25ac22c0de959e148f6094def413c26f",
+    "bean/creativity/sketch_lab.py": "626913b27c1d51e307f73291f9fd29e18cf5babab4cde7ac05a127bf3cfb7bf7",
+    "bean/voice/ollama.py": "3f852e850e998767f43bd1c0842852c3562aecfce5152d8b8081e8a6ac8d19ee",
+    "scripts/build_bean_draw_gallery.py": "34528fefada9bf6e87784cc7563cd7170f20cd7b91ea0d44c9e38ac25d340d03"
+  },
+  "schema": "bean.draw.run.v1",
+  "seed": null,
+  "selected_attempt": 1,
+  "selection_reason": "The retained drawing attempt (attempt 1) accurately depicts the described subject of a magnificent snow-covered mountain range with minimal elements. The composition is focused on highlighting the main features such as mountains, valleys, and their interrelations, aligning closely with the provided description. In contrast, attempt 2 inaccurately represents a brick wall instead of a snow-covered mountain range, indicating it is less suitable for representing the requested subject.",
+  "selection_state": "model_selected_from_recorded_evidence",
+  "source_git_sha": "cd2e67e83c0c63e635077b37987d60ba18a1b833",
+  "state": "host_reported_not_satisfactory",
+  "subject": "A magnificent snow-covered mountain range",
+  "subject_source": "human",
+  "task_ref": "bean-draw-practice-v1-578e1932ae644c50932a0272e1bd4630",
+  "weights_updated": false
+}

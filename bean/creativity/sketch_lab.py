@@ -507,7 +507,14 @@ class SketchLab:
                 if mode == 'live_model':
                     instructions_raw, model_id, model_kind, _ = self.ask(
                         'Plan an original line drawing of your chosen subject: ' + subject +
-                        '. Identify its distinguishing visible components and how they relate '
+                        '. The renderer uses 256x256 black outlines on a white canvas. '
+                        'No fills, colors or shading are available. Plan using only '
+                        '1..24 primitives: line(x1,y1,x2,y2), circle(cx,cy,r), '
+                        'rect(x,y,w,h), polyline(points:[[x,y],...]). '
+                        'All numbers 0..256, positive sizes. The entire circle or rectangle '
+                        'must fit inside the canvas: r <= cx <= 256-r and '
+                        'r <= cy <= 256-r; x+w <= 256 and y+h <= 256. '
+                        'Identify its distinguishing visible components and how they relate '
                         'spatially. Coordinates use an image canvas: x increases to the right '
                         'and y increases downward from the top. For each component, choose '
                         'its approximate position, size and connections or overlaps with other '

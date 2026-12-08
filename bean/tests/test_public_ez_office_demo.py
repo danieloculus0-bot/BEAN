@@ -23,6 +23,17 @@ class Assets(HTMLParser):
             self.refs.append(props["src"])
 
 
+class ProjectCards(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.count = 0
+
+    def handle_starttag(self, tag, attrs):
+        props = dict(attrs)
+        if tag == "article" and "project" in props.get("class", "").split():
+            self.count += 1
+
+
 def test_office_demo_is_locally_complete_and_in_menu():
     page = (OFFICE / "index.html").read_text(encoding="utf-8")
     assert "<title>EZ-Office" in page
@@ -53,11 +64,14 @@ def test_office_demo_is_locally_complete_and_in_menu():
 def test_workshop_and_bean_home_link_working_suite():
     workshop = (PAGES / "portfolio" / "index.html").read_text(encoding="utf-8")
     homepage = (PAGES / "index.html").read_text(encoding="utf-8")
+    projects = ProjectCards()
+    projects.feed(workshop)
+    assert projects.count > 0
     assert workshop.count('href="ez-office/"') >= 3
     assert "EZ-Office" in workshop
-    assert '<strong id="catalog-total">22</strong><span>Catalogued projects</span>' in workshop
+    assert f'<strong id="catalog-total">{projects.count}</strong><span>Catalogued projects</span>' in workshop
     assert "n===cards.length?" in workshop
-    assert 'Showing all 22 projects' in workshop
+    assert f'Showing all {projects.count} projects' in workshop
     assert "data-category=\"platform\" data-search=\"ez office" in workshop
     assert 'href="./portfolio/"' in homepage  # Suite linked from Workshop
     readme = (ROOT / "README.md").read_text(encoding="utf-8")
