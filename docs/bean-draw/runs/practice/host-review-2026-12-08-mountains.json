@@ -1,0 +1,35 @@
+{
+  "comparison_with_inspected_prior_originals": {
+    "observations": "The prior first draft used sparse strokes in the upper-left; the prior second draft clustered circles and vertical lines around a horizontal line. The new images change those layouts, but no intended-subject recognition advantage is established by this host-model inspection.",
+    "prior_image_sha256s": [
+      "2c6a5e732175614e388e88ba3b5d6143c15b7972b82c659a1cd54878cb66f09e",
+      "0b3c3701c80470d1b264d2a65dbccbf058c1dca96694978230ede21bbb838c03"
+    ]
+  },
+  "feedback_delivery_observation": "The exact prior-session context reaches both plans and geometry prompts. The full first-attempt correction, including positive but contradictory Gemma feedback, reaches both revision prompts unchanged. The second plan text acknowledges simple shapes versus a mountain range. Delivery and textual acknowledgment are verified; their causal effect on the resulting image is unknown.",
+  "human_review": false,
+  "image_evaluator_observation": "For attempt 1, Gemma identifies Two triangles in both passes but returns matches_subject=true and normalized coherence/recognition/composition 4/4/3 with satisfaction, despite the correct targeted prompt naming the mountain range. Its targeted prose calls the requested subject geometric shapes. This positive report does not establish the claimed subject. Attempt 2 is called a brick wall in both passes; targeted matches_subject=false correctly forces normalized recognition zero, giving 3/0/3 despite raw targeted recognition 4. All raw and normalized reports remain unchanged.",
+  "images": [
+    {
+      "attempt": 1,
+      "claimed_subject_established_in_host_review": false,
+      "image_sha256": "cd4751cb8f61e76b4fb55d8cc81522bb9372a685b3624cb5378a8b30f8d98396",
+      "observations": "Two long descending diagonal lines and a horizontal center line divide the canvas into broad wedge-like regions. Distinct mountain peaks, connected ridgelines or snow boundaries are not established in this host-model inspection."
+    },
+    {
+      "attempt": 2,
+      "claimed_subject_established_in_host_review": false,
+      "image_sha256": "ea58a0f0ed1761edcd86e9be5a0fc278e7b2a888494a077968734fe3ac6df00c",
+      "observations": "Three horizontal bars cross the canvas, with short vertical dividers and four outlined circles concentrated on the left and upper-left. A recognizable snow-covered mountain range is not established in this host-model inspection."
+    }
+  ],
+  "independently_authenticated": false,
+  "limitations": "Host-model observations are separate from artist textual criticism and actual Gemma image reports. No human evaluation, authenticated visual ground truth, matched controls, causal memory benefit or retained-learning improvement is established.",
+  "observed_at_utc": "2026-12-08T19:44:15.043835+00:00",
+  "planning_observation": "The second plan and description call a spine vertical while spanning the canvas from middle-left to middle-right; its first actual primitive is horizontal. The original plan, geometry and inconsistency remain intact. Later prompt changes were not exercised by these frozen-source images.",
+  "reviewer": "Codex host image review",
+  "schema": "bean.draw.host_visual_observations.v1",
+  "selection_observation": "The artist selects attempt 1 and claims it accurately depicts mountain features. Those features are not established by the actual three-line image in host-model review. The selector did not inspect pixels. Selection is preserved as its recorded textual choice; final run status remains the last attempt status, host_reported_not_satisfactory.",
+  "textual_self_review_observation": "Both original artist self-critiques report satisfied=false and empty changes. These critics read coordinates and descriptions; they did not inspect pixels.",
+  "within_run_comparison": "The second draft replaces the first three-line wedge arrangement with more horizontal and vertical divisions and circles. The layouts differ, but neither image establishes the intended subject in host-model review. More primitives and changed geometry do not establish artistic improvement or retained learning."
+}
