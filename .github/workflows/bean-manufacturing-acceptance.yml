@@ -20,6 +20,8 @@ on:
       - "bean/integration/maintenance_constraints.py"
       - "bean/integration/manufacturing_package.py"
       - "bean/evaluation/multi_tool_workflow_lab.py"
+      - "bean/evaluation/state_discovery_lab.py"
+      - "bean/learning/state_refinement.py"
       - "bean/learning/experience_cycle.py"
       - "bean/runtime/ecosystem_tools.py"
       - "bean/tests/manufacturing_fixtures.py"
@@ -45,7 +47,7 @@ jobs:
       matrix:
         os: [ubuntu-latest, windows-latest]
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 50
+    timeout-minutes: 80
     env:
       BEAN_REQUIRE_ECOSYSTEM: "1"
     steps:
@@ -120,7 +122,14 @@ jobs:
         run: python -m bean.evaluation.multi_tool_workflow_lab --seed 7 --out multi-tool-workflow-seed7.json
       - name: The regenerated receipt must equal the committed one (toolbox versions and random conflict IDs aside)
         run: python scripts/compare_lab_receipts.py multi-tool-workflow-seed7.json docs/experiments/multi_tool_workflow_2026-12-08/seed7.json
+      - name: State discovery lab (seed 31, a confirmation seed) must reproduce its committed receipt
+        run: |
+          python -m unittest bean.tests.test_state_refinement -v
+          python -m bean.evaluation.state_discovery_lab --seed 31 --out state-discovery-seed31.json
+          python scripts/compare_lab_receipts.py state-discovery-seed31.json docs/experiments/state_discovery_2026-12-08/seed31.json
       - uses: actions/upload-artifact@v4
         with:
           name: multi-tool-workflow-receipt-${{ matrix.os }}
-          path: multi-tool-workflow-seed7.json
+          path: |
+            multi-tool-workflow-seed7.json
+            state-discovery-seed31.json

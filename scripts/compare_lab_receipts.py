@@ -1,11 +1,12 @@
-"""Compare two multi-tool workflow lab receipts, ignoring program versions and random conflict IDs.
+"""Compare two lab receipts (multi-tool workflow, state discovery), ignoring what legitimately varies:
+program versions, random conflict IDs, and EZ-FAIR call counts (zero when an extraction cache was reused).
 
 Exit 0 when every measured value and decision is identical; otherwise print each difference and exit 1.
 """
 import json
 import sys
 
-IGNORED = {"toolbox", "conflict_id"}
+IGNORED = {"toolbox", "toolbox_programs", "conflict_id", "ez_fair_extractions"}
 
 
 def diff(a, b, path=""):

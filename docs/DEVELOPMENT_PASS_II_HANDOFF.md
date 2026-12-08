@@ -145,3 +145,19 @@ describe does leak, but the final limits are recomputed per drawing, so no outpu
 still catches EZ-FAIR's thread, tap and range errors downstream. Proposed for owner decision, not implemented:
 wire the existing `engineering_characteristics._thread_features` into the headless path, add incomplete-tap
 detection, and merge range notes.
+
+## 9. State discovery (BEAN-LESSON-0011)
+
+`bean/learning/state_refinement.py` and `bean/evaluation/state_discovery_lab.py`: when a lesson can't separate
+cases, BEAN proposes state features from its own tool receipts, selects one by experience and certifies it on
+fresh tasks. It uses a paired lower bound against the best constant action and checks for forgetting on the
+source family. On 6 of 6 seeds it found the exact distinction a person added in BEAN-LESSON-0010; a
+shuffled-outcome null certified 0 of 6. Two failed iterations are kept. See [STATE_DISCOVERY_LAB.md](STATE_DISCOVERY_LAB.md).
+
+**Open issue found by this lab:** `ExperienceCycle.transfer` accepted policies fitted to coin-flip outcomes on
+2 of 6 null runs. In spaces where no-memory and the safe default are the same action, it never compares against
+the other constant action. The fix (a best-constant control) changes several `information-sufficiency` acceptances
+from the multi-tool lab. It also needs a decision about rejection semantics: today a rejection falls back to the
+safe default even when that is worse than both the lesson and the best constant. Not changed in this pass.
+
+Full suite: 1,797 passed, 128 skipped.

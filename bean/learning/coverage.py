@@ -45,6 +45,9 @@ MATRIX = (
     ("Manufacturing package workflow", "bean/integration/manufacturing_package.py", "multi-tool workflow", PARTIAL,
      "bean/tests/test_mounting_plate_acceptance_cross_repo.py", "mounting plate A/B acceptance; CAM toolpaths, "
      "FAIR form, PPAP, shipping and PDM are manual or unavailable"),
+    ("State refinement", "bean/learning/state_refinement.py", "contradiction recognition / strategy refinement",
+     RESEARCH, None, "candidate state features from BEAN's own receipts, selected by experience, certified on fresh "
+     "tasks with a paired bound against the best constant action; see docs/STATE_DISCOVERY_LAB.md"),
     ("Multi-tool workflow lab", "bean/evaluation/multi_tool_workflow_lab.py", "transfer into unfamiliar workflows",
      RESEARCH, None, "synthetic drawings through real EZ-FAIR and EZ-CAD; see docs/MULTI_TOOL_WORKFLOW_LAB.md"),
     ("Estimation tools", "bean/runtime/estimation_tools.py", "perform + independent reference", INTEGRATED,
