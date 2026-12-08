@@ -40,6 +40,8 @@ retained learning and generalization remain unproven without matched controls.
 - Artist: `qwen2.5:3b`, digest `357c53fb659c5076de1d65ccb0b397446227b71a42be9d1603d46168015c9e4b`.
 - Actual PNG evaluator: `gemma3:4b`, digest `68ceab7e468a31c988b44d5a4984a0e21f58c4f7158c6ce29c1804babac38df7`.
 - Ollama: `0.40.21`; preview renderer: CairoSVG `2.8.2`.
+- Verified native raster stack: Debian 13, `libcairo2=1.18.4-1+b1`,
+  `libpixman-1-0=0.44.0-3`, cairocffi `1.7.1`, Pillow `13.0.0`.
 - Original execution source: `0f9b8746c4f19a480759d5c1d14d04c177fd9c12`.
 - Dedicated public-art SQLite/SHA journal; no primary Core history is exported.
 - Subject source: `human`; execution: `live_model`; no synthetic inference fallback.
@@ -68,3 +70,9 @@ The wrapper's local `published` state means a checked local gallery staging
 swap. Actual public publication requires a merged change, successful Pages
 deployment and a separate HTTP/artifact/browser sweep. It is not inferred from
 the local state or an open PR.
+
+Strict pixel replay depends on the native renderer build as well as the Python
+package version. An Ubuntu 26.04 CI run rejected historical previews despite
+reporting the same Cairo numeric version. Drawing and health workflows now pin
+the canonical Debian renderer stack and print/assert its versions; original
+SVG/PNG bytes and strict RGB comparisons remain unchanged.
