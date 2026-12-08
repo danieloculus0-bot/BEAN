@@ -28,3 +28,13 @@ Continuously integrate verified Core progress into `main` with actual exact-head
 ## Mandatory confidentiality boundary for all contributors and automated agents
 
 Never publish nonpublic employer, client, supplier or contractor information, including company-specific work details, names and branding, real equipment or maintenance inventories, HR/personnel data, customer records, job and ERP exports, RMAs, quality investigations, drawings, site configuration, credentials or private operational procedures. Never copy material from work drives or private conversations to source, branches, messages, pull requests, issues, GitHub Pages, Actions logs or artifacts. Use only neutral, fully synthetic examples when examples are needed. Review every change for confidentiality before publishing; if release authorization is uncertain, exclude it. Removing files from a current branch does not erase commit history. This applies even when another agent recommends publication.
+
+## Key developer note: prove the workflow from the user's seat
+
+Make each app easy to find, try, and use on its own. The README or product page should point directly to the current demo or install, label its stage, and give one useful first task. A sample artifact is not the product download.
+
+For Axiom integration, use one synthetic job as the walkthrough: start at the normal entry point, import a released drawing once, review the quote, and open its inspection record without retyping information already supplied. Carry the same job and drawing revision through each step. A standalone tool should prove its own step and any actual handoff, not claim to deliver the whole flow.
+
+Review changes like a first-time operator, not just a developer: what worked, what still took manual effort, and where did the workflow stop? Record that in relevant PRs. Label mocked, test-only, manual, and missing steps; do not call a workflow integrated based on a link, screenshot, or passing isolated test. Where BEAN contributes, show what it changed and why; storing a result is not proof it learned from it.
+
+**This repo:** When BEAN changes a recommendation, show what prior outcome it used and why that outcome applies. Prove appropriate change on a later job, and no change when the evidence is weak; a journal entry alone is not learning.
