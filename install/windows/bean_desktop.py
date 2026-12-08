@@ -286,4 +286,17 @@ if __name__ == "__main__":
                 raise SystemExit(2)
             report = sys.argv[index + 1]
         raise SystemExit(self_test(report))
-    Desktop().mainloop()
+    if "--setup-codex" in sys.argv:
+        from bean.runtime.codex_setup import main as setup_codex
+        setup_codex()
+    elif "--mcp" in sys.argv:
+        from bean.runtime.browser_agent_mcp import main as mcp_main
+        mcp_main()
+    elif "--publish" in sys.argv:
+        from bean.runtime.github_contributor import main as publish_main
+        publish_main([a for a in sys.argv[1:] if a != "--publish"])
+    elif "--legacy-desktop" in sys.argv:
+        Desktop().mainloop()
+    else:
+        from bean.runtime.browser_agent import main as browser_main
+        browser_main(sys.argv[1:])
