@@ -1,5 +1,12 @@
 # Genuine drawing practice: 7–8 December 2026
 
+Database files are excluded from the current Pages export.
+[Historical journal retention](../withheld-journals.json) records the hashes
+of 16 older drawing journals preserved unchanged in authorized private storage.
+Original artwork and receipts remain unchanged. Their prior Git history is
+unchanged too; excluding them from Pages does not erase that history. These
+historical journals must not be restored into the dedicated practice journal.
+
 These are original outputs from BEAN's Python Core and SketchLab, running on a
 Cloud workspace with real local Ollama inference. These runs were not executed
 on Contabo. The owner supplied the subjects; the model supplied all geometry.
@@ -138,6 +145,13 @@ That change was made in the publication checkout and was **not exercised by
 these frozen-source images**. Longer recent summaries can reduce space for
 older records. No scores, original replies, geometry or weights were changed.
 No matched held-out learning/generalization result is available for this pass.
+
+A final export check also found older compressed SQLite journals in the
+preexisting gallery. Their exact bytes were retained privately before removal
+from the current export. The wrapper now rejects SQLite filenames and raw or
+gzip SQLite signatures before provider access and before publication, including
+old destination files. This guard was added after the frozen run; it does not
+change its original receipts or artwork.
 
 The dedicated journal reached 37 verified ART events and was privately backed
 up with exact remote-byte, compressed/decompressed SHA-256 and restored SQLite

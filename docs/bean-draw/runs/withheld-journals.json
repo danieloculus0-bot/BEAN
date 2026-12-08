@@ -1,0 +1,110 @@
+{
+  "databases_in_current_public_export": false,
+  "event_count": 112,
+  "journal_count": 16,
+  "journals": [
+    {
+      "compressed_sha256": "b8bfe94c6d22b7c70311af30fd7c9c493c3ca21f12ad5d3f28554fa02a5a3302",
+      "decompressed_sha256": "38f57d8da1412f53ff3ab662fb6a03e9cb47bebee860e496754d5675416fbdfc",
+      "event_count": 9,
+      "source_path": "docs/bean-draw/runs/auto-vision-benchmark-2026-11-24/journals/adaptive.sqlite3.gz"
+    },
+    {
+      "compressed_sha256": "468c386d4f0bec20de33ffe052af8d639fe34864d3805a93dffe96fcde75e44e",
+      "decompressed_sha256": "66a8a8498fd517e67cbcb4c673f34de9d27f7af1a9c30d80c14e7e4e6e228702",
+      "event_count": 9,
+      "source_path": "docs/bean-draw/runs/auto-vision-benchmark-2026-11-24/journals/frozen.sqlite3.gz"
+    },
+    {
+      "compressed_sha256": "c4fea7fbba1b7b3b6f74256f2ada83bb92500b8357032de7c6aa2f047cdaf5a5",
+      "decompressed_sha256": "2191163cad82d0afe89eeb0e5f2cedf55bc021e831e954cd985e23a1106eeeae",
+      "event_count": 6,
+      "source_path": "docs/bean-draw/runs/auto-vision-benchmark-2026-11-24/journals/none.sqlite3.gz"
+    },
+    {
+      "compressed_sha256": "4161d20ad81c3d5207552cd2bd0f29dcbafe9db744abb813c3d447eb2eafb2a6",
+      "decompressed_sha256": "bbecdf81b32d5b6aa070f261a94fd65285574f87423665236efb23079a1e23b5",
+      "event_count": 3,
+      "source_path": "docs/bean-draw/runs/auto-vision-benchmark-2026-11-24/journals/training.sqlite3.gz"
+    },
+    {
+      "compressed_sha256": "715b1f9da59b3ef802bf36f3bdf858d63867ec40039c5e310297d882051bc804",
+      "decompressed_sha256": "c3b0b8c1c2d6ae3e9a0c13cb28ab9dc5a4a6908892368195408d65a2b61c3e3a",
+      "event_count": 6,
+      "source_path": "docs/bean-draw/runs/benchmark-2026-11-20/journals/adaptive.sqlite3.gz"
+    },
+    {
+      "compressed_sha256": "a74eea29c2962d56ddfe3a25a6026a98d5d511907b399cfaccf0de85ce32eab9",
+      "decompressed_sha256": "272dae99fe7653c65ca9f6021c62f1b2a633dfb86cbe41b0d3805b70893eab34",
+      "event_count": 6,
+      "source_path": "docs/bean-draw/runs/benchmark-2026-11-20/journals/frozen.sqlite3.gz"
+    },
+    {
+      "compressed_sha256": "8c6a702e978ec005bcf87f1834d7394e0ccdb88321b80d2331ddb01e340111de",
+      "decompressed_sha256": "91f98afddbbcd8eb4f24fb7fab1b1265dda4cd3c02120ed65d8bd822d920d72b",
+      "event_count": 3,
+      "source_path": "docs/bean-draw/runs/benchmark-2026-11-20/journals/none.sqlite3.gz"
+    },
+    {
+      "compressed_sha256": "ab587093a1741205bdde1b796f3377fda4b7cbefcb3845a79b0a97c0af78d379",
+      "decompressed_sha256": "f2f4eedc102a855be2bb3fb623d391b156799cab959a8cb38871dc09254728d7",
+      "event_count": 3,
+      "source_path": "docs/bean-draw/runs/benchmark-2026-11-20/journals/training.sqlite3.gz"
+    },
+    {
+      "compressed_sha256": "afbe8ffeecaf0b7cc1f41a56473925bccfba9ac851f0954ead3442c96a280564",
+      "decompressed_sha256": "1747902dbc59329e0b5f830f479f80743d3358cb0a9a709052b1cde8790e6617",
+      "event_count": 17,
+      "source_path": "docs/bean-draw/runs/pilot-vision-2026-11-24/core.sqlite3.gz"
+    },
+    {
+      "compressed_sha256": "0ac00218aca95ad1dda531984210b69e9854a244c49e435379df48913967ff9a",
+      "decompressed_sha256": "aaae0fc59019c31b816971c557cd75aceab694cdcf571e1d0e6748b2bfb382e7",
+      "event_count": 9,
+      "source_path": "docs/bean-draw/runs/recent-memory-benchmark-2026-11-24/journals/adaptive.sqlite3.gz"
+    },
+    {
+      "compressed_sha256": "1045cbb510d6a1dccb8e146c9716b196e587a1447fe3635f1cc6fb8596fb90f3",
+      "decompressed_sha256": "76181f34d44b24907a8ffe762fc2344d6fc2e97a1ef66c784a6a66b75f5aced8",
+      "event_count": 9,
+      "source_path": "docs/bean-draw/runs/recent-memory-benchmark-2026-11-24/journals/frozen.sqlite3.gz"
+    },
+    {
+      "compressed_sha256": "d9c9c59fdd474801b1f99179e6696a22aacb59afee3dfcec27ae0c6230adaf55",
+      "decompressed_sha256": "74a98e5b0f066bbfe57007bea9aae47bb19935044ab2e5d9b9dd1d85af6bfd75",
+      "event_count": 6,
+      "source_path": "docs/bean-draw/runs/recent-memory-benchmark-2026-11-24/journals/none.sqlite3.gz"
+    },
+    {
+      "compressed_sha256": "853df61df24e96fb8b92460e9fbba9ef68a10b2a668a987de8def678445bac2a",
+      "decompressed_sha256": "f97dce82f12b59d9a342d91507c1d5e5a23899511dfed2e24389bd9674221147",
+      "event_count": 3,
+      "source_path": "docs/bean-draw/runs/recent-memory-benchmark-2026-11-24/journals/training.sqlite3.gz"
+    },
+    {
+      "compressed_sha256": "0087749fccc5258c99942fcefd35deeb3d9a8dcb9888b1caf2db37d8fd67df9c",
+      "decompressed_sha256": "526fbe3e1407acca7c0254d2340e0e4b9064fe9db5cc888e18ee80dc3bf5e0f5",
+      "event_count": 7,
+      "source_path": "docs/bean-draw/runs/recognition-repair-2026-11-24/original/drawing-journal.sqlite3.gz"
+    },
+    {
+      "compressed_sha256": "01cba8a964d2961df6dac47afe206337e86f1baf8cf1fe6c69a47f02bbeb3dc0",
+      "decompressed_sha256": "629fbb3b5ef645f67b7d656d46889f203154b35d21f1f9fcebde42602f2e1d8f",
+      "event_count": 13,
+      "source_path": "docs/bean-draw/runs/runtime/drawing-core.sqlite3.gz"
+    },
+    {
+      "compressed_sha256": "b2f6d78562448aada049d06024c1d5baa90126c570acb792f6ea3597c3512aca",
+      "decompressed_sha256": "6dda6f6225369bacb21777a1a4150f88683b0e75affda386aaea81e012e42b98",
+      "event_count": 3,
+      "source_path": "docs/bean-draw/runs/vps-pilot-2026-11-24/journal-followup/drawing-journal.sqlite3.gz"
+    }
+  ],
+  "note": "Previously public generic drawing journals are retained byte-for-byte in owner-authorized private storage and omitted from current Pages exports. Existing Git history is unchanged; this is not history erasure. These historical journals must not be restored into the dedicated practice journal.",
+  "original_receipts_unchanged": true,
+  "primary_core_history_included": false,
+  "restore_to_live_practice": false,
+  "schema": "bean.draw.withheld_journals.v1",
+  "scope": "historical_generic_art_retention_only",
+  "source_git_sha": "dea2a2a51a71a536f1f74bef71913d5b6a66d521"
+}

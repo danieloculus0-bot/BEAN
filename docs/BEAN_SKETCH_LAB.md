@@ -409,6 +409,13 @@ subject. Ordinary adaptive runs, autonomous choice, frozen snapshots and
 empty-memory benchmarks keep their existing behavior. Receipts identify
 the effective `memory_scope`.
 
+Public destinations are also checked before provider access and before staged
+publication. Database filenames and raw/gzip SQLite signatures are rejected,
+including files left in an older destination. Header inspection is bounded;
+this check does not replace contextual confidentiality review. Historical
+drawing journals are retained privately, separately from the one approved
+live practice journal, while artwork and original receipts stay unchanged.
+
 The wrapper performs an exact-byte **automated generic-scope review**, not
 human review: isolated generic inputs, no online research, public text/path
 checks, SVG security and the curator's existing PNG/provenance checks. This
