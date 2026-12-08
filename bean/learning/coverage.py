@@ -30,8 +30,23 @@ MATRIX = (
      "bean/learning/experiential_judgment.py", "blocks AXIOM adjustments on contested evidence; the cycle refuses "
      "families through transfer receipts instead"),
     ("Tool registry and portfolio", "bean/runtime/ecosystem_tools.py", "select tool / perform", INTEGRATED,
-     "bean/evaluation/universal_transfer_lab.py", "EZ-FEA live; programs without a usable manifest are listed "
-     "as disconnected with the reason"),
+     "bean/evaluation/multi_tool_workflow_lab.py", "EZ-CAD, EZ-CAM, EZ-FEA, EZstimate, EZ-FAIR (CLI transport) and "
+     "PM Tracker live through manifests when their checkouts are present; EZ-PPAP and EZ-Office have no callable "
+     "manifest and are listed as disconnected with the reason"),
+    ("Drawing review", "bean/integration/drawing_review.py", "observe: independent check of extracted requirements",
+     INTEGRATED, "bean/integration/manufacturing_package.py", "pypdf text pass vs EZ-FAIR candidates; note grammars "
+     "are human-written (ABSTRACTIONS)"),
+    ("Engineering RFI", "bean/integration/engineering_rfi.py", "act: request clarification", INTEGRATED,
+     "bean/integration/manufacturing_package.py", "traceable RFIs, controlled letterhead, LLM draft rejected if it "
+     "adds values; filed as AXIOM proposals"),
+    ("Maintenance constraints", "bean/integration/maintenance_constraints.py", "observe: equipment condition",
+     INTEGRATED, "bean/integration/manufacturing_package.py", "PM Tracker evidence classes gate routing; losses "
+     "counted once"),
+    ("Manufacturing package workflow", "bean/integration/manufacturing_package.py", "multi-tool workflow", PARTIAL,
+     "bean/tests/test_mounting_plate_acceptance_cross_repo.py", "mounting plate A/B acceptance; CAM toolpaths, "
+     "FAIR form, PPAP, shipping and PDM are manual or unavailable"),
+    ("Multi-tool workflow lab", "bean/evaluation/multi_tool_workflow_lab.py", "transfer into unfamiliar workflows",
+     RESEARCH, None, "synthetic drawings through real EZ-FAIR and EZ-CAD; see docs/MULTI_TOOL_WORKFLOW_LAB.md"),
     ("Estimation tools", "bean/runtime/estimation_tools.py", "perform + independent reference", INTEGRATED,
      "bean/evaluation/universal_transfer_lab.py", "estimates and closed-form truths are separate functions"),
     ("AXIOM lesson exchange", "bean/integration/axiom_experience.py", "two-way exchange with human review", INTEGRATED,

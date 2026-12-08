@@ -1,0 +1,125 @@
+name: BEAN manufacturing acceptance (mounting plate) and multi-tool workflow lab
+
+# Founding acceptance milestone, step 1, plus the multi-tool learning lab. Every program is a real,
+# pinned checkout reached through its axiom-capability/1 manifest. Missing programs FAIL the job
+# (BEAN_REQUIRE_ECOSYSTEM=1) instead of skipping it.
+#
+# Pins are consolidation commits prepared in the Development Pass II handoff:
+#   EZ-CAD    1fc0aa8  main + claude/capability-contract (manifest)
+#   EZstimate b85d991  claude/pdf-to-production-cam + co/axiom-capability-contract-20261205
+#   EZ-FAIR   1d3f37d  main + co/axiom-capability-contract-20261205
+#   PM-Tracker 185c5b7 claude/pm-capability-manifest (read-only equipment_status)
+# Until those branches are pushed, this workflow cannot fetch them; repin to each repo's main once merged.
+
+on:
+  pull_request:
+    paths:
+      - "bean/integration/drawing_review.py"
+      - "bean/integration/engineering_rfi.py"
+      - "bean/integration/maintenance_constraints.py"
+      - "bean/integration/manufacturing_package.py"
+      - "bean/evaluation/multi_tool_workflow_lab.py"
+      - "bean/learning/experience_cycle.py"
+      - "bean/runtime/ecosystem_tools.py"
+      - "bean/tests/manufacturing_fixtures.py"
+      - "bean/tests/test_mounting_plate_acceptance_cross_repo.py"
+      - "bean/tests/test_multi_tool_workflow_lab_cross_repo.py"
+      - "bean/tests/test_manufacturing_judgment.py"
+      - ".github/workflows/bean-manufacturing-acceptance.yml"
+  push:
+    branches: [main]
+    paths:
+      - "bean/integration/manufacturing_package.py"
+      - "bean/evaluation/multi_tool_workflow_lab.py"
+      - ".github/workflows/bean-manufacturing-acceptance.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  acceptance:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 50
+    env:
+      BEAN_REQUIRE_ECOSYSTEM: "1"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: danieloculus0-bot/Axiom_Beta
+          ref: 5e5f3bee7d89cceff094c8af60bd3377527f6c81
+          path: axiom-src
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: danieloculus0-bot/EZ-CAM
+          ref: ea3666fbfd97dbe67b0a1eadc594b91af1436924
+          path: ezcam-src
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: danieloculus0-bot/EZstimate
+          ref: b85d991883bf780a2a19fefe615900561ca5e781
+          path: ezstimate-src
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: danieloculus0-bot/EZ-FEA
+          ref: 544498b1d658bbded0e606a76f48d83cef6cf160
+          path: ezfea-src
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: danieloculus0-bot/EZ-CAD
+          ref: 1fc0aa847c480bb4afafb99d285aac7cc7dd91e9
+          path: ezcad-src
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: danieloculus0-bot/EZ-FAIR
+          ref: 1d3f37dcaabf8a58e8a23124c483b4bf55d9b69a
+          path: ezfair-src
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: danieloculus0-bot/PM-Tracker
+          ref: 185c5b7ece8a5e580e1432aebd88cd510c780ece
+          path: pmtracker-src
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Put every program on PYTHONPATH (PM Tracker last; its app.py is loaded by path, not by name)
+        shell: bash
+        run: >-
+          python -c "import os, sys; w = sys.argv[1]; print('PYTHONPATH=' + os.pathsep.join(os.path.join(w, d) for d in
+          ('axiom-src', 'ezcam-src', 'ezstimate-src', 'ezfea-src', 'ezcad-src', 'ezfair-src', 'pmtracker-src')))"
+          "${{ github.workspace }}" >> "$GITHUB_ENV"
+      - name: Install program dependencies
+        shell: bash
+        run: |
+          python -m pip install -r axiom-src/requirements.txt -r ezcad-src/requirements.txt \
+            -r ezfair-src/requirements.txt -r pmtracker-src/requirements.txt reportlab pypdf pdfplumber
+      - name: Fail if any program is missing (tests would otherwise skip)
+        run: python -c "import superforge, ezcad.capabilities, ezcam.agent, ezstimate.capabilities, ezstimate.cam_route, ezfea.agent, ezfair_capabilities, pm_capabilities; print('all programs importable')"
+      - name: Toolbox coverage, judgment unit tests and the mounting-plate acceptance tests
+        run: |
+          python -m unittest bean.tests.test_manufacturing_judgment bean.tests.test_experience_cycle -v
+          python -m unittest bean.tests.test_mounting_plate_acceptance_cross_repo -v
+      - name: Multi-tool workflow lab regression (reduced size)
+        run: python -m unittest bean.tests.test_multi_tool_workflow_lab_cross_repo -v
+      - name: Reproducible lab receipt (seed 7, full size)
+        run: python -m bean.evaluation.multi_tool_workflow_lab --seed 7 --out multi-tool-workflow-seed7.json
+      - name: The regenerated receipt must equal the committed one (toolbox versions and random conflict IDs aside)
+        run: python scripts/compare_lab_receipts.py multi-tool-workflow-seed7.json docs/experiments/multi_tool_workflow_2026-12-08/seed7.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: multi-tool-workflow-receipt-${{ matrix.os }}
+          path: multi-tool-workflow-seed7.json

@@ -95,18 +95,47 @@ class ExperienceCycle:
             (f"lesson:{self.space}",))]
 
     # --- one cycle -------------------------------------------------------------
-    def _policy_action(self, name: str, state, task_id: str, q_table=None) -> str:
+    @staticmethod
+    def _unavailable(task, registry) -> set:
+        """Actions whose tool cannot be reached right now (a task may report them; default none)."""
+        return set(task.unavailable(registry)) if hasattr(task, "unavailable") else set()
+
+    def _policy_action(self, name: str, state, task_id: str, q_table=None, unavailable=frozenset()) -> str | None:
+        """The action a named policy takes, or None (abstain) when it cannot act responsibly.
+
+        With every tool available this is the original behavior. When the action a learned
+        policy prefers is unavailable, it falls back to the best available action only if that
+        action's learned value is not negative; otherwise it abstains rather than answer with a
+        tool it has learned to distrust in this state. A never-visited state has all-zero values,
+        so the fallback acts there: abstention needs learned evidence, not just ignorance.
+        An abstention scores minus the observation cost (it earns nothing and loses nothing
+        else); that keeps "don't know" cheaper than a wrong answer, a deliberate design choice.
+        """
+        available = [a for a in self.actions if a not in unavailable]
+        if not available:
+            return None
         if name in ("experienced", "frozen"):
             table = self.runtime.policy.q if q_table is None else q_table
-            values = table.get(self._key(state), [0.0] * len(self.actions))
-            return self.actions[max(range(len(values)), key=lambda i: values[i])]
+            values = dict(zip(self.actions, table.get(self._key(state), [0.0] * len(self.actions))))
+            best = max(self.actions, key=lambda a: values[a])
+            if best in available:
+                return best
+            fallback = max(available, key=lambda a: values[a])
+            return fallback if values[fallback] >= 0 else None
         if name == "no_memory":
-            return self.actions[0]  # what an untrained greedy policy does: the cheapest tool
+            return available[0]  # what an untrained greedy policy does: the cheapest tool it can reach
         if name == "grammar_matched":
-            return random.Random(f"grammar:{task_id}").choice(self.actions)
+            return random.Random(f"grammar:{task_id}").choice(available)
         if name == "strong":
-            return self.safe_action
+            return self.safe_action if self.safe_action in available else None
         raise ValueError(f"unknown policy {name}")
+
+    def _abstain(self, task, state, observed, why) -> dict:
+        return {"schema": "bean.experience_cycle.episode.v1", "space": self.space, "domain": task.domain,
+                "family": task.family, "task_id": task.task_id, "state": state, "tool": "none (abstained)", "action": "abstain",
+                "why": why, "predicted_reward": None, "reward": -observed["cost"], "discrepancy": None,
+                "outcome": {"correct": None, "error": "abstained: required tool unavailable", "verified_by": None},
+                "learned": False}
 
     def run(self, task, *, learn: bool, record: bool = True, policy: str = "experienced", honor_transfer: bool = True,
             snapshot: str | None = None) -> dict:
@@ -115,22 +144,52 @@ class ExperienceCycle:
         memory = self.recall(state, task.family)
         decision = memory["transfer"]["decision"] if memory["transfer"] else None
         refused = bool(honor_transfer and decision in ("rejected", "inconclusive"))
+        unavailable = self._unavailable(task, self.registry)
         if refused:
             action, why = self.safe_action, f"lesson refused for {task.family}: {memory['transfer']['reason']}"
+            if action in unavailable:
+                receipt = self._abstain(task, state, observed, f"{why}; safe tool {action} unavailable")
+                if record:
+                    self.bank.record_episode(receipt)
+                return receipt
         elif learn:
             self._episode += 1
             # The greedy controller never revisits an action once another pays off, so a tool it has
             # not tried often enough in this state is the only legal choice until it has been.
+            # Unreachable tools are never legal.
             tried = memory["trials"]
-            least = min(self.actions, key=lambda a: tried[a])
-            legal = [least] if tried[least] < self.min_trials else list(self.actions)
+            reachable = [a for a in self.actions if a not in unavailable]
+            if not reachable:
+                receipt = self._abstain(task, state, observed, "no tool reachable")
+                if record:
+                    self.bank.record_episode(receipt)
+                return receipt
+            least = min(reachable, key=lambda a: tried[a])
+            legal = [least] if tried[least] < self.min_trials else reachable
+            q_now = memory["q_values"] or {}
+            if (unavailable and tried[least] >= self.min_trials and q_now
+                    and max(q_now[a] for a in reachable) < 0 <= max(q_now[a] for a in unavailable)):
+                # every reachable tool has been tried enough here and learned to fail, while the
+                # unreachable one is the tool that works: do not practice a known failure
+                self._episode -= 1
+                receipt = self._abstain(task, state, observed, "learned tool unreachable; reachable tools "
+                                                               "have learned negative value in this state")
+                if record:
+                    self.bank.record_episode(receipt)
+                return receipt
             choice = self.runtime.choose(episode_id=f"{self.space}:{self._episode}", domain=self.space, state=state,
                                          location_ref=state, legal_actions=legal)
             action = choice["action"]
             why = f"exploring {least} ({tried[least]}/{self.min_trials} trials)" if len(legal) == 1 else "policy (learning)"
         else:
             table = self._snapshots[snapshot] if snapshot else None
-            action, why = self._policy_action(policy, state, task.task_id, table), f"policy {policy} (frozen)"
+            action, why = self._policy_action(policy, state, task.task_id, table, unavailable), f"policy {policy} (frozen)"
+            if action is None:
+                receipt = self._abstain(task, state, observed, f"policy {policy}: preferred tool unavailable and "
+                                                               "the reachable alternatives are expected to fail")
+                if record:
+                    self.bank.record_episode(receipt)
+                return receipt
         q = memory["q_values"] or {}
         predicted = q.get(action)
         result = task.act(self.registry, action)
@@ -160,7 +219,9 @@ class ExperienceCycle:
             task = tasks[task_id]
             observed = task.observe(self.registry)
             table = self._snapshots.get(frozen, {}) if policy == "frozen" else None
-            action = self._policy_action(policy, observed["state"], task_id, table)
+            action = self._policy_action(policy, observed["state"], task_id, table, self._unavailable(task, self.registry))
+            if action is None:
+                return -observed["cost"]
             result = task.act(self.registry, action)
             verdict = task.verify(result["answer"])
             return self.rewards.score(verdict["correct"], observed["cost"] + result["cost"])
