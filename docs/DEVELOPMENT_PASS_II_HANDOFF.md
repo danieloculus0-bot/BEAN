@@ -129,3 +129,19 @@ different event IDs for one cause are not reconciled.
 - Exact-head CI therefore not run for this branch.
 
 **Status: BLOCKED (publication) / READY FOR REVIEW (content), pending confidentiality verification.**
+
+## 8. Follow-up (same day): items worked after the handoff
+
+| Repo | Branch / commit | What | Tests |
+| --- | --- | --- | --- |
+| EZ-CAM | `claude/drill-tap-planning` `2d499ca` (on `ea3666f`) | `plan_holes`: drilling (G81, or G83 peck past 3 x D) and rigid tapping (G84, feed = RPM x pitch) as review-required process-plan operations; breakout, edge-distance, overlap and thread-engagement checks; review-only listing without spindle start; never assumes a thread or cutting data | 77 passed (`test_desktop_stock_export.py` needs tkinter, excluded as before) |
+| PM-Tracker | `claude/pm-failed-and-baseline-status` `00403d6` (on `claude/pm-capability-manifest`) | additive, idempotent migration adds `result`/`source` to completions; imports keep Pass/Fail; a failed PM no longer resets the schedule and reads LAST PM FAILED / PM FAILED (never CLEAR) with a dashboard count; seeded dates labeled "baseline, not a logged completion" | 18 passed, either order |
+| BEAN | this branch | toolbox now 37 operations; package workflow calls `ez-cam.plan_holes` (new `cam_holes` step; blocked when site cutting data is missing); thread major diameter and pitch derived from the drawing designation only | acceptance 14 passed |
+
+**EZ-FAIR deliberately not changed.** Its `docs/PYTHON_BASELINE.md` (owner-confirmed, 2026-12-02) says the 15
+baseline modules change only with isolated validation and owner approval, and lists the rolled-back behaviors
+whose tests are left failing on purpose. Tested on two synthetic drawings: the shared tolerance state those tests
+describe does leak, but the final limits are recomputed per drawing, so no output changed. BEAN's drawing review
+still catches EZ-FAIR's thread, tap and range errors downstream. Proposed for owner decision, not implemented:
+wire the existing `engineering_characteristics._thread_features` into the headless path, add incomplete-tap
+detection, and merge range notes.

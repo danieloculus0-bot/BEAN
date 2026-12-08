@@ -52,6 +52,28 @@ TAP_DRILL_IN = {("1/4", "20", "UNC"): 0.201, ("#10", "24", "UNC"): 0.1495, ("#10
                 ("5/16", "18", "UNC"): 0.257, ("3/8", "16", "UNC"): 0.3125, ("#8", "32", "UNC"): 0.136}
 
 
+def thread_geometry(size: str, tpi: str | None = None) -> dict | None:
+    """Major diameter and pitch (mm) from a Unified designation as written on the drawing.
+
+    Fractions ("1/4"), numbered sizes ("#10": 0.060 + 0.013 x N inch) and decimal inch sizes are
+    converted; anything else returns None (the caller must not guess).
+    """
+    if not tpi:
+        return None
+    size = size.strip()
+    try:
+        if size.startswith("#"):
+            major_in = 0.060 + 0.013 * int(size[1:])
+        elif "/" in size:
+            num, den = size.split("/")
+            major_in = int(num) / int(den)
+        else:
+            major_in = float(size)
+        return {"major_diameter_mm": round(major_in * 25.4, 6), "pitch_mm": round(25.4 / int(tpi), 6)}
+    except (ValueError, ZeroDivisionError):
+        return None
+
+
 def _sha(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
@@ -252,7 +274,8 @@ def plate_geometry(reviewed: dict) -> dict:
             blocked.append(f"{t['req_id']}: no tap-drill entry for {d['size']}-{d['tpi']} {d['series']}")
             continue
         holes = {"count": d["count"], "tap_drill_in": drill, "drill_in": drill,
-                 "thread": f"{d['size']}-{d['tpi']} {d['series']}-{d['thread_class']}", "req_id": t["req_id"]}
+                 "thread": f"{d['size']}-{d['tpi']} {d['series']}-{d['thread_class']}", "req_id": t["req_id"],
+                 "thread_geometry": thread_geometry(d["size"], d["tpi"])}
     for r in drilled:
         d = r["details"]
         holes = {"count": d["count"], "tap_drill_in": None, "drill_in": d["diameter_in"], "thread": None,

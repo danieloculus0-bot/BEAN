@@ -19,6 +19,11 @@ RATES = {"material_each": "6.40", "margin_percent": 25, "laser_per_mm": "0.004",
          "drill_min_per_hole": "0.6", "tap_min_per_hole": "0.8", "machining_per_min": "1.35", "machining_setup": 60,
          "inspect_min_each": "2", "inspection_per_min": "1.10"}
 
+# Invented starting values for the synthetic site; a real site supplies its own.
+CUTTING_DATA = {"drill": {"point_angle_deg": 118, "surface_m_min": 80, "feed_mm_rev": 0.12, "breakthrough_mm": 1.0,
+                          "clearance_mm": 5.0},
+                "tap": {"surface_m_min": 12, "lead_mm": 3.81}}
+
 WORK_CENTERS = {"laser": ["LZR-1"], "drill": ["DRL-1", "DRL-2"], "tap": ["TAP-1", "TAP-2"]}
 
 

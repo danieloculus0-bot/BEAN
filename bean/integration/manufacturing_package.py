@@ -111,12 +111,12 @@ class PackageRun:
                        {"op": 50, "process": "inspect"}]
         if self.has("ez-cam.capability_status"):
             cam = self.registry.call("ez-cam.capability_status", {})
-            note = cam["capabilities"]["toolpath_generation"]["note"]
             self.step("cam_method", MANUAL, tool="ez-cam.capability_status", receipt=cam,
-                      reason=f"EZ CAM toolpaths: {note} Laser nesting, drilling and tapping programs are written by "
-                             "a person.")
+                      reason="EZ CAM estimates laser time from manual assumptions only; the laser nesting program is "
+                             "written by a person.")
         else:
             self.step("cam_method", UNAVAILABLE, reason="EZ-CAM not reachable")
+        self.cam_holes(geometry)
 
         eligibility = self.maintenance()
         if eligibility:
@@ -149,6 +149,40 @@ class PackageRun:
         return self.finish(intake, reviewed)
 
     # ---------------------------------------------------------------------------------
+    def cam_holes(self, geometry: dict):
+        """Drill and tap operations from EZ CAM, using the site's own cutting data (never assumed)."""
+        holes = geometry["holes"]
+        if not holes:
+            return
+        cutting = self.site.get("cutting_data")
+        if not self.has("ez-cam.plan_holes"):
+            self.step("cam_holes", MANUAL, reason="this EZ CAM build has no plan_holes; a person programs the holes")
+            return
+        if not cutting or "drill" not in cutting or (holes["thread"] and "tap" not in cutting):
+            self.step("cam_holes", BLOCKED, blocked_by=["site cutting data not configured"],
+                      reason="EZ CAM needs the site's drill/tap surface speed and feed; none is assumed")
+            return
+        model = geometry["model"]
+        positions = [{"x_mm": f["x"], "y_mm": f["y"]} for f in model["features"] if f["type"] == "hole"]
+        w, h, t = geometry["independent_reference"]["bounds_mm"]
+        request = {"part": {"part_number": self.package["purchase_order"]["part_number"],
+                            "revision": self.package["purchase_order"]["revision"]},
+                   "stock": {"width_mm": w, "height_mm": h, "thickness_mm": t}, "holes": positions,
+                   "drill": {**cutting["drill"], "diameter_mm": round(holes["drill_in"] * 25.4, 6)}}
+        if holes["thread"]:
+            if not holes.get("thread_geometry"):
+                self.step("cam_holes", BLOCKED, blocked_by=[holes["req_id"]],
+                          reason=f"cannot derive major diameter and pitch from {holes['thread']}")
+                return
+            request["tap"] = {**cutting["tap"], **holes["thread_geometry"], "designation": holes["thread"]}
+        out = self.registry.call("ez-cam.plan_holes", request)
+        ops = out["plan"]["operations"]
+        passed = all(op["verification"]["passed"] for op in ops)
+        self.step("cam_holes", DONE if passed else BLOCKED, tool="ez-cam.plan_holes",
+                  receipt={"plan": out["plan"], "listings": out["listings"]},
+                  blocked_by=[] if passed else [f for op in ops for f in op["verification"]["findings"]],
+                  reason="review-required plan and review-only listings; not a released NC program")
+
     def maintenance(self, provisional: bool = False):
         if not self.has("pm-tracker.equipment_status"):
             self.step("maintenance_constraints", UNAVAILABLE, reason="PM Tracker not reachable")

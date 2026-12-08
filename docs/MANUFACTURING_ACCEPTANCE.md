@@ -20,7 +20,8 @@ Code: `bean/integration/manufacturing_package.py`, `drawing_review.py`, `enginee
 | Drawing extraction | **EZ-FAIR** `extract_candidates` (real PDF parse) | 7 candidate characteristics | done |
 | Drawing review | BEAN (`pypdf` text pass, independent of EZ-FAIR's parser) | 7 traceable requirements; **2 extractor errors caught** (below) | done |
 | Geometry | **EZ-CAD** `verify` | Plate built from reviewed requirements; volume and bounds match BEAN's closed-form reference | done |
-| CAM method | **EZ-CAM** `capability_status` | EZ-CAM reports facing-only toolpaths; laser, drill and tap programs are a person's job | **manual** |
+| Drill and tap | **EZ-CAM** `plan_holes` | Review-required drill (G81) and rigid-tap (G84, feed = RPM x pitch) operations for the reviewed pattern: #7 tap drill, `1/4-20 UNC-2B`, 75.4% thread engagement, breakout/edge/overlap checks, review-only listing. Cutting data comes from the site; with none configured the step is blocked | done |
+| Laser | **EZ-CAM** `capability_status` | Laser time is a manual-assumption estimate; the nesting program is a person's job | **manual** |
 | Maintenance | **PM Tracker** `equipment_status` | Evidence class read for every machine | done |
 | Routing | BEAN + **AXIOM** EZ Methods `create_method_plan` | Drill to DRL-2, not DRL-1 (baseline-only PM); tap to TAP-2, not TAP-1 (last PM failed) | done |
 | Estimate | **EZstimate** `quantity_breaks` | Draft at explicit synthetic rates; `sell_each` equals an independent hand calculation to the cent | done |

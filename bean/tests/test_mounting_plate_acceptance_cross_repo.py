@@ -82,9 +82,10 @@ class Base(unittest.TestCase):
         os.environ.pop("AXIOM_DATA_DIR", None)
         self.temp.cleanup()
 
-    def site(self, **kw):
+    def site(self, cutting=True, **kw):
         return {"pm_data_dir": str(fx.pm_site(self.root / "pm", **kw)), "as_of": "2026-12-08",
-                "work_centers": fx.WORK_CENTERS, "rates": fx.RATES, "quantities": [25, 100]}
+                "work_centers": fx.WORK_CENTERS, "rates": fx.RATES, "quantities": [25, 100],
+                **({"cutting_data": fx.CUTTING_DATA} if cutting else {})}
 
     def run_plate(self, variant, *, site=None, note=None, revision="A", extra_notes=(), po=None, **kw):
         from bean.integration.manufacturing_package import PackageRun
@@ -135,6 +136,16 @@ class PlateA(Base):
         thread = next(c for c in art["inspection_plan"]["characteristics"] if c["req_id"] == "REQ-01")
         self.assertEqual(thread["method"], "GO/NO-GO thread gauge")
         self.assertEqual(thread["correction"], "inspection_method")
+        # drill and tap come from EZ CAM: a valid review-required plan whose geometry matches the drawing
+        self.assertEqual(steps["cam_holes"]["status"], "done", steps["cam_holes"])
+        cam = art["cam_holes"]["plan"]
+        self.assertEqual(cam["status"], "review_required")
+        drill, tap = cam["operations"]
+        self.assertEqual((drill["process"], tap["process"]), ("drill", "tap"))
+        self.assertAlmostEqual(drill["tool"]["diameter_mm"], 0.201 * 25.4)          # #7 tap drill
+        self.assertEqual(tap["metrics"]["designation"], "1/4-20 UNC-2B")
+        self.assertAlmostEqual(tap["cutting"]["feed_mm_min"] / tap["cutting"]["spindle_rpm"], 1.27, places=3)
+        self.assertIn("NEVER RUN THIS FILE ON A CNC MACHINE", art["cam_holes"]["listings"]["OP20"])
         # honest labels for what no program does here
         self.assertEqual(steps["cam_method"]["status"], "manual")
         self.assertEqual(steps["ppap"]["status"], "unavailable")
@@ -197,6 +208,15 @@ class ReviewerFindings(Base):
         processes = [o["process"] for o in art["routing"]["operations"]]
         self.assertIn("drill", processes)
         self.assertNotIn("tap", processes)
+
+    def test_without_site_cutting_data_holes_are_not_programmed(self):
+        receipt, art, steps = self.run_plate("A", site=self.site(cutting=False))
+        self.assertEqual(steps["cam_holes"]["status"], "blocked")
+        self.assertEqual(steps["cam_holes"]["blocked_by"], ["site cutting data not configured"])
+
+    def test_drilled_only_plate_gets_a_drill_plan_and_no_tap(self):
+        receipt, art, steps = self.run_plate("A", note="4X Ø.250 THRU")
+        self.assertEqual([op["process"] for op in art["cam_holes"]["plan"]["operations"]], ["drill"])
 
     def test_without_pm_tracker_nothing_is_routed_on_trust(self):
         self.registry.tools.pop("pm-tracker.equipment_status")

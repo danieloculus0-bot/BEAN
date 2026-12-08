@@ -8,7 +8,8 @@ name: BEAN manufacturing acceptance (mounting plate) and multi-tool workflow lab
 #   EZ-CAD    1fc0aa8  main + claude/capability-contract (manifest)
 #   EZstimate b85d991  claude/pdf-to-production-cam + co/axiom-capability-contract-20261205
 #   EZ-FAIR   1d3f37d  main + co/axiom-capability-contract-20261205
-#   PM-Tracker 185c5b7 claude/pm-capability-manifest (read-only equipment_status)
+#   EZ-CAM    2d499ca  claude/drill-tap-planning (plan_holes), stacked on ea3666f
+#   PM-Tracker 00403d6 claude/pm-failed-and-baseline-status (stacked on claude/pm-capability-manifest)
 # Until those branches are pushed, this workflow cannot fetch them; repin to each repo's main once merged.
 
 on:
@@ -60,7 +61,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: danieloculus0-bot/EZ-CAM
-          ref: ea3666fbfd97dbe67b0a1eadc594b91af1436924
+          ref: 2d499cabe0f454d55c1fcad784f92328cf37af0e
           path: ezcam-src
           persist-credentials: false
       - uses: actions/checkout@v4
@@ -90,7 +91,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: danieloculus0-bot/PM-Tracker
-          ref: 185c5b7ece8a5e580e1432aebd88cd510c780ece
+          ref: 00403d60d133e63969b717c9bcf0d3f9a011c57f
           path: pmtracker-src
           persist-credentials: false
       - uses: actions/setup-python@v5
