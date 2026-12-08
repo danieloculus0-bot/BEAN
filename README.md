@@ -1,5 +1,11 @@
 # BEAN — Behavior Enabled Avatar Node
 
+## Founding learning principle
+
+**Maturity means accumulated judgment, not accumulated data.** BEAN must preserve relevant experience, learn from measured outcomes, challenge its earlier conclusions, and transfer qualified lessons to new contexts. Retain mistakes, uncertainty, corrections and counterexamples. Experience must improve future decisions, not merely inflate memory counts. AXIOM is one operational environment in which this principle can be tested; its humans-first QCDSM philosophy requires adaptation to people rather than forcing conformity for software convenience. This is an engineering objective, not a claim of consciousness or demonstrated general wisdom.
+
+See [experience-based judgment](docs/EXPERIENCE_BASED_JUDGMENT.md).
+
 ## Current build snapshot | November 24, 2026
 
 **The research is moving, and the evidence is public.** BEAN is a persistent, model-independent cognitive architecture with a working local Python Core, bounded reasoning and learning mechanisms, source-linked outcomes, and real local-model execution. It is not an AGI, a conscious system, or a fully autonomous general-purpose agent.
@@ -12,6 +18,17 @@
 | **Physical local inference** | Jetson Orin Nano Super executed local Qwen inference, logged cognition and recovered SQLite journal state. [On-device evidence](docs/JETSON_DEPLOYMENT_MILESTONE_2026-11-01.md). | The integrated vision, speech, face and motion system is not yet demonstrated end to end. |
 | **Reasoning quality controls** | Current main includes stricter fact-checking on real-model CPU smoke tests and a local [challenge preflight](docs/BEAN_CHALLENGE_PREFLIGHT.md) with persistent objections/overrides. | A test harness is not an independent reality checker; the challenge CLI is not universal host-enforced gating. |
 | **Persistent learning experiments** | Source contains tabular Q-learning, measured signed feedback, skill incubation, evidence-backed reasoning and frozen holdouts. [Learning guide](docs/BEAN_LEARNING_CORE_INTEGRATION_2026-10-22.md). | Bounded task performance is not demonstrated continual open-world learning or model-weight retraining. |
+
+## Development Pass II (December 8, 2026): one toolbox, one acceptance part, lessons carried into new workflows
+
+**Status: local runs green, not yet published or CI-verified at this head.** [Handoff and PR dependencies](docs/DEVELOPMENT_PASS_II_HANDOFF.md).
+
+| What | Verified record | What remains open |
+| --- | --- | --- |
+| **Portfolio as a toolbox** | 36 read-only operations from EZ-CAD, EZ-CAM, EZ-FEA, EZstimate, EZ-FAIR and PM Tracker, reached through their `axiom-capability/1` manifests; a registry defect that hid EZstimate's and EZ-FAIR's manifests is fixed. | EZ-PPAP (roadmap only) and EZ-Office (no headless manifest) are not callable. Companion manifest branches must merge. |
+| **Mounting-plate acceptance** | Executable tests: plate A becomes a reviewed package (EZ-FAIR → BEAN review → EZ-CAD → PM-aware routing → AXIOM method plan → EZstimate → inspection plan); plate B, a PO/drawing revision mismatch and an unrecognized note each stop at a traceable RFI on controlled letterhead, filed for human approval. [Details](docs/MANUFACTURING_ACCEPTANCE.md). | CAM programs, FAIR form, PPAP, shipping and PDM are manual or unavailable; real PDFs untested. |
+| **BEAN finds its own state distinctions** | When a lesson can't separate cases, BEAN proposes features from its own tool receipts, picks one by experience and certifies it on fresh tasks. On 6 of 6 seeds it found the exact distinction a person had added by hand (held-out 8.1–8.3 vs ≤ −4.75 for the best constant action); a shuffled-outcome null certified 0 of 6. [Lab](docs/STATE_DISCOVERY_LAB.md). | One lesson space and one constructed family; synthetic outcomes; where BEAN looks is still chosen by people. The existing transfer gate accepted noise on 2 of 6 null runs; a best-constant control is the next fix. |
+| **Lessons in unfamiliar workflows** | On 3 seeds, a lesson learned on curve length is certified on drilled-plate volume workflows (using EZ-CAD 3.6–5.7× less than an always-CAD rule) and refused on undeclared geometry; with EZ-CAD removed, BEAN declined 9–11 of 40 tasks and the cheap estimate would have failed on every one; one refusal was overturned after 20 in-family episodes. [Lab](docs/MULTI_TOOL_WORKFLOW_LAB.md). | Synthetic drawings; state abstractions written by people; several controls coincide by construction; an independent review's fixes are in, but CI has not run at this head. |
 
 **BEAN 3D Studio (experimental):** [Browser generator](docs/bean-3d/index.html) makes real parametric mesh STL/OBJ exports without paid services or GPUs. An optional [local TripoSR adapter](docs/bean-3d/README.md) provides image-to-3D on compatible hardware; GPU inference is not verified by CI and is not hosted on GitHub Pages.
 

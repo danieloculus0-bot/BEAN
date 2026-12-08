@@ -96,7 +96,8 @@ class ExperienceBank:
     def lessons(self, strategy=None, domain=None):
         found = []
         for record in self.journal.events():
-            if record.get("schema") != SCHEMA or record.get("kind") not in ("lesson", "trial", "selection", "inference", "feedback", "judgment", "judgment_feedback", "research", "local_rule", "composed_rule", "composition_comparison"):
+            if record.get("schema") != SCHEMA or record.get("kind") not in ("lesson", "trial", "selection", "inference", "feedback", "judgment", "judgment_feedback", "research", "local_rule", "composed_rule", "composition_comparison",
+                                                                                  "episode", "transfer", "exchange"):
                 raise ValueError("Invalid adaptive journal event type")
             if record["kind"] == "lesson":
                 raw = dict(record["data"])
@@ -329,6 +330,38 @@ class ExperienceBank:
         if selection.get("source_trial_hash") not in receipts:
             raise ValueError("Strategy cannot be selected without a recorded trial")
         return self._append("selection", selection)
+
+    # --- universal experience cycle (bean.learning.experience_cycle) ------------
+    def record_episode(self, receipt):
+        """One recall -> predict -> act -> outcome -> evaluate cycle, with its independent verdict."""
+        if (not isinstance(receipt, dict) or receipt.get("schema") != "bean.experience_cycle.episode.v1"
+                or not isinstance(receipt.get("domain"), str) or not isinstance(receipt.get("tool"), str)
+                or not isinstance(receipt.get("outcome"), dict) or "verified_by" not in receipt["outcome"]
+                or len(canonical(receipt)) > 12000):
+            raise ValueError("Invalid experience episode receipt")
+        return self._append("episode", receipt)
+
+    def record_transfer(self, receipt):
+        """A measured decision to apply (or refuse) a lesson in another domain."""
+        if (not isinstance(receipt, dict) or receipt.get("schema") != "bean.experience_cycle.transfer.v1"
+                or receipt.get("decision") not in ("accepted", "rejected", "inconclusive")
+                or not isinstance(receipt.get("target_family"), str)
+                or not isinstance(receipt.get("selection_sha256"), str)
+                or len(canonical(receipt)) > 18000):
+            raise ValueError("Invalid transfer receipt")
+        return self._append("transfer", receipt)
+
+    def record_exchange(self, receipt):
+        """Knowledge crossing the AXIOM boundary in either direction, with provenance."""
+        if (not isinstance(receipt, dict) or receipt.get("schema") != "bean.experience_cycle.exchange.v1"
+                or receipt.get("direction") not in ("axiom_to_bean", "bean_to_axiom")
+                or not receipt.get("source_ref") or receipt.get("status") not in ("available", "retracted", "proposed")):
+            raise ValueError("Invalid knowledge exchange receipt")
+        return self._append("exchange", receipt)
+
+    def events_of(self, kind):
+        return [row["data"] for row in self.journal.events()
+                if row.get("schema") == SCHEMA and row.get("kind") == kind]
 
     def selected_arm(self, domain):
         for row in reversed(self.journal.events()):
