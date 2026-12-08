@@ -22,6 +22,7 @@ See the [AXIOM design philosophy](https://github.com/danieloculus0-bot/Axiom_Bet
 - The origin loader persists the versioned covenant; it does not enforce runtime behavior by itself.
 - The existing [learning integration](BEAN_LEARNING_CORE_INTEGRATION_2026-10-22.md) supports bounded outcome feedback, scored checkpointing and separate evaluation evidence. It is not a verified AXIOM learning integration.
 - The [challenge preflight](BEAN_CHALLENGE_PREFLIGHT.md) records evidence-backed objections and overrides when called. It is not universal enforcement.
+- [AXIOM experiential learning](AXIOM_EXPERIENTIAL_LEARNING.md) applies this to a concrete decision path, tested against a real AXIOM checkout with synthetic data: outcome evaluation, recall before recommendation, retained failures, context-limited transfer, contradiction, challenge, rollback and a held-out comparison with a frozen baseline.
 - Test a concrete decision path for missing evidence, duplicate observations, negative outcomes, contradictory evidence, unsupported transfer and rollback. Measure held-out improvement with a frozen baseline and retain the original evidence. No end-to-end deployment or generalized judgment claim follows from these documents.
 
 ## BEAN CONTEXT ACK v1

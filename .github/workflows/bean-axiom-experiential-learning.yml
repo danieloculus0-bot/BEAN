@@ -1,0 +1,62 @@
+name: BEAN and AXIOM experiential learning loop
+
+on:
+  pull_request:
+    paths:
+      - "bean/learning/intervention_evaluation.py"
+      - "bean/learning/experiential_judgment.py"
+      - "bean/learning/hypothesis_discovery.py"
+      - "bean/integration/axiom_experience.py"
+      - "bean/cognition/contradiction_court.py"
+      - "bean/cognition/challenge_gate.py"
+      - "bean/speculation/**"
+      - "bean/tests/test_axiom_experiential_loop_cross_repo.py"
+      - "bean/tests/test_experiential_judgment.py"
+      - "bean/tests/test_intervention_evaluation.py"
+      - "bean/tests/qcdsm_synthetic.py"
+      - ".github/workflows/bean-axiom-experiential-learning.yml"
+  push:
+    branches: [main]
+    paths:
+      - "bean/learning/intervention_evaluation.py"
+      - "bean/learning/experiential_judgment.py"
+      - "bean/integration/axiom_experience.py"
+      - ".github/workflows/bean-axiom-experiential-learning.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  closed-loop:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    env:
+      PYTHONPATH: ${{ github.workspace }}/axiom-src
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Checkout AXIOM's QCDSM learning implementation
+        uses: actions/checkout@v4
+        with:
+          repository: danieloculus0-bot/Axiom_Beta
+          # Axiom_Beta branch claude/qcdsm-experiential-learning; move to main's commit once merged.
+          ref: ea0879edcdc4164f739ce90a061bcacca4552c13
+          path: axiom-src
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install AXIOM dependencies
+        run: python -m pip install -r axiom-src/requirements.txt
+      - name: Evaluator, experience ledger and closed loop against real AXIOM
+        run: |
+          python -m unittest bean.tests.test_intervention_evaluation -v
+          python -m unittest bean.tests.test_experiential_judgment -v
+          python -m unittest bean.tests.test_axiom_experiential_loop_cross_repo -v
+          python -m unittest bean.tests.test_contradiction_court bean.tests.test_challenge_gate bean.tests.test_speculative_logic -v
