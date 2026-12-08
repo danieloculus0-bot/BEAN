@@ -1,4 +1,4 @@
-# Genuine drawing practice: 7 December 2026
+# Genuine drawing practice: 7–8 December 2026
 
 These are original outputs from BEAN's Python Core and SketchLab, running on a
 Cloud workspace with real local Ollama inference. These runs were not executed
@@ -76,3 +76,25 @@ package version. An Ubuntu 26.04 CI run rejected historical previews despite
 reporting the same Cairo numeric version. Drawing and health workflows now pin
 the canonical Debian renderer stack and print/assert its versions; original
 SVG/PNG bytes and strict RGB comparisons remain unchanged.
+
+## 8 December: next dragon practice
+
+[Run receipt](bean-draw-practice-v1-fc7fede16163495ea70915bb024054c1/run.json)
+and [failure review](bean-draw-practice-v1-fc7fede16163495ea70915bb024054c1/failure-review.json).
+This serial pass used source `852cb801282b5cda6118607a25115fce5debbdab`, the same
+real artist/evaluator configuration and the retained dedicated journal. Both
+preserved attempts failed the same circle bounds check: `r=30`, `cy=230` gives
+bottom `260`; the legal maximum `cy=226` was reported explicitly. No SVG or PNG
+exists, no image review occurred and no gallery artwork was added for this run.
+
+The actual geometry prompt included both older dragon errors. The first planning
+prompt omitted that prior-session evidence, while the second planning prompt
+received the new within-run error. The planning-input repair in this publication
+was made in a separate checkout and was not exercised by this frozen run.
+This result does not demonstrate improvement from recall or the bounds guidance.
+Both raw replies and the failure are retained. Rotation next selects sunflower.
+
+The exact invocation was the reproduction command above with the executable
+source path changed to
+`/workspace/BEAN-coached-source/scripts/run_bean_draw_practice.py`; all arguments
+and model/provider environment values were unchanged.

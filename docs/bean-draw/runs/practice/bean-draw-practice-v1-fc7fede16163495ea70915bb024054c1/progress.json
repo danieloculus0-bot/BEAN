@@ -1,0 +1,29 @@
+{
+  "history": [
+    {
+      "attempt": 1,
+      "description": "A whimsical flying dragon with a head facing right, a tail extending downward, and flowing feathers and wings that curve upwards towards the top of the canvas.",
+      "journal_tip": "0f2a1afc234966af49a84c8b2dbbcd87d3c45535863d36afa69914faee51ccda",
+      "metadata": "bean-draw-practice-v1-fc7fede16163495ea70915bb024054c1/attempt_01.json",
+      "metadata_sha256": "a125968497d0b0a5b38b76c74c496996b47560f61c5ecc9b6e4304313a8cb5c2",
+      "png": null,
+      "png_sha256": null,
+      "sha256": null,
+      "status": "attempt_failed_ValueError",
+      "svg": null
+    },
+    {
+      "attempt": 2,
+      "description": "A whimsical flying dragon with a head facing right, a tail extending downward, and flowing feathers and wings that curve upwards towards the top of the canvas.",
+      "journal_tip": "67f2f4dfc8c3784a5a1ac79e7db1b1df59c201330677fd5234c5beb826f6f857",
+      "metadata": "bean-draw-practice-v1-fc7fede16163495ea70915bb024054c1/attempt_02.json",
+      "metadata_sha256": "08d600631e8f476512c7bef6c07198551b5ef767afbaa89c75a9541b61c89c83",
+      "png": null,
+      "png_sha256": null,
+      "sha256": null,
+      "status": "attempt_failed_ValueError",
+      "svg": null
+    }
+  ],
+  "subject": "A whimsical flying dragon"
+}

@@ -1,0 +1,86 @@
+{
+  "attempts": 2,
+  "completed_at_utc": "2026-12-08T01:32:50.757680+00:00",
+  "created_at_utc": "2026-12-08T01:14:14.021882+00:00",
+  "error": null,
+  "execution_mode": "live_model",
+  "history": [
+    {
+      "attempt": 1,
+      "description": "A whimsical flying dragon with a head facing right, a tail extending downward, and flowing feathers and wings that curve upwards towards the top of the canvas.",
+      "journal_tip": "0f2a1afc234966af49a84c8b2dbbcd87d3c45535863d36afa69914faee51ccda",
+      "metadata": "bean-draw-practice-v1-fc7fede16163495ea70915bb024054c1/attempt_01.json",
+      "metadata_sha256": "a125968497d0b0a5b38b76c74c496996b47560f61c5ecc9b6e4304313a8cb5c2",
+      "png": null,
+      "png_sha256": null,
+      "sha256": null,
+      "status": "attempt_failed_ValueError",
+      "svg": null
+    },
+    {
+      "attempt": 2,
+      "description": "A whimsical flying dragon with a head facing right, a tail extending downward, and flowing feathers and wings that curve upwards towards the top of the canvas.",
+      "journal_tip": "67f2f4dfc8c3784a5a1ac79e7db1b1df59c201330677fd5234c5beb826f6f857",
+      "metadata": "bean-draw-practice-v1-fc7fede16163495ea70915bb024054c1/attempt_02.json",
+      "metadata_sha256": "08d600631e8f476512c7bef6c07198551b5ef767afbaa89c75a9541b61c89c83",
+      "png": null,
+      "png_sha256": null,
+      "sha256": null,
+      "status": "attempt_failed_ValueError",
+      "svg": null
+    }
+  ],
+  "independent_visual_verification": false,
+  "journal_tip": "933c60b39cf864aa9237e43a84feddfe6de8f9b344bcf17813ba241f7522710a",
+  "learning_improvement_verified": false,
+  "memory_context_records": [
+    {
+      "attempt": 2,
+      "error": "ValueError: Drawing primitive 2 circle extends outside 0..256 canvas; bounds (left,top,right,bottom)=(42, 226, 102, 286)",
+      "external_feedback": {},
+      "self_review": {
+        "changes": null
+      },
+      "status": "attempt_failed_ValueError",
+      "subject": "A whimsical flying dragon",
+      "summarized": true,
+      "task_ref": "bean-draw-practice-v1-fbc47dc11eea4e2d90bfb616b1d1bd14"
+    },
+    {
+      "attempt": 1,
+      "error": "ValueError: Drawing primitive 2 circle extends outside 0..256 canvas; bounds (left,top,right,bottom)=(50, 226, 110, 286)",
+      "external_feedback": {},
+      "self_review": {
+        "changes": null
+      },
+      "status": "attempt_failed_ValueError",
+      "subject": "A whimsical flying dragon",
+      "summarized": true,
+      "task_ref": "bean-draw-practice-v1-fbc47dc11eea4e2d90bfb616b1d1bd14"
+    }
+  ],
+  "memory_context_sha256": "d54e6218a635d4150f07beedefeca7928a84ccacf1a9fbd6fc3455248e4f1748",
+  "memory_mode": "adaptive",
+  "memory_scope": "same_normalized_subject",
+  "model_calls_sha256": "04efdf90b5195cc1bd6e159df979f542f57c87d63b05b959f6ee8160c3ede72a",
+  "model_digest": "357c53fb659c5076de1d65ccb0b397446227b71a42be9d1603d46168015c9e4b",
+  "model_id": "qwen2.5:3b",
+  "provider_kind": "ollama",
+  "run_id": "a0578b4b-e739-4ed8-a9a8-c0fd3e6f7ecc",
+  "runtime_source_sha256": {
+    "bean/creativity/artifacts.py": "75ecd6144617841df37bdbcb2a1696ba25ac22c0de959e148f6094def413c26f",
+    "bean/creativity/sketch_lab.py": "b133bb1b8461a83cefc65420d6cfefb19cf1a3ad24f50847fe587cb01e0b8d51",
+    "bean/voice/ollama.py": "3f852e850e998767f43bd1c0842852c3562aecfce5152d8b8081e8a6ac8d19ee",
+    "scripts/build_bean_draw_gallery.py": "34528fefada9bf6e87784cc7563cd7170f20cd7b91ea0d44c9e38ac25d340d03"
+  },
+  "schema": "bean.draw.run.v1",
+  "seed": null,
+  "selected_attempt": null,
+  "selection_state": "unavailable",
+  "source_git_sha": "852cb801282b5cda6118607a25115fce5debbdab",
+  "state": "attempt_failed_ValueError",
+  "subject": "A whimsical flying dragon",
+  "subject_source": "human",
+  "task_ref": "bean-draw-practice-v1-fc7fede16163495ea70915bb024054c1",
+  "weights_updated": false
+}
