@@ -12,6 +12,7 @@ recommendation, rollback) -> human disposition in AXIOM -> next decision recalls
 """
 from __future__ import annotations
 
+import hashlib
 import json
 from datetime import date, timedelta
 
@@ -254,3 +255,103 @@ def _plain_calibration(ev: dict, unit_cost: float | None) -> dict:
             "matters": "Quotes and schedules built on the standard would keep missing in the same direction.",
             "benefit": ("unpriced; see the next quote" if unit_cost is None else f"about ${unit_cost:,.0f} per job less error"),
             "confidence": f"95% range {ev['interval_95'][0]:.2f}–{ev['interval_95'][1]:.2f}"}
+
+
+# --- BEAN <-> AXIOM lesson exchange ----------------------------------------------
+LESSON_MODULE = "bean_lessons"
+_ACTIVE = "approved_for_human_execution"
+
+
+class LessonExchange:
+    """Two-way traffic between BEAN's experience cycle and AXIOM's human review queue.
+
+    BEAN -> AXIOM: a lesson that passed BEAN's held-out transfer audit is *proposed*
+    (never applied) as an AXIOM learning proposal carrying its audit hashes.
+    AXIOM -> BEAN: ``sync`` reads human dispositions. Approved AXIOM findings become
+    available to BEAN as exchange receipts; a rollback retracts them. A person rolling
+    back a BEAN lesson makes BEAN stop applying that lesson to that task family and
+    files the rollback with the Contradiction Court.
+    Every step is a receipt in BEAN's hash-chained experience journal.
+    """
+
+    def __init__(self, cycle, *, actor: str = "bean"):
+        from superforge.modules import learning  # AXIOM checkout required
+        self.cycle, self.learning, self.actor = cycle, learning, actor
+
+    def _exchanges(self) -> dict:
+        latest = {}
+        for row in self.cycle.bank.events_of("exchange"):
+            latest[(row["direction"], row["source_ref"])] = row
+        return latest
+
+    def export(self, family: str) -> str | None:
+        """Propose the lesson for ``family`` to AXIOM if, and only if, BEAN's own audit accepted it."""
+        decision = self.cycle.transfer_decision(family)
+        if not decision or decision["decision"] != "accepted":
+            return None
+        for row in self._exchanges().values():
+            if row["direction"] == "bean_to_axiom" and row.get("selection_sha256") == decision["selection_sha256"]:
+                return row["source_ref"]  # already proposed
+        change = {"kind": "bean_lesson", "space": self.cycle.space, "family": family,
+                  "effect": "advisory: which estimate resolution can be trusted for this task family",
+                  "selection_sha256": decision["selection_sha256"], "audit_sha256": decision["audit_sha256"],
+                  "holdout_means": decision["holdout_means"]}
+        best_control = max(v for k, v in decision["holdout_means"].items() if k != "experienced")
+        proposal_id = self.learning.propose(
+            title=f"BEAN lesson '{self.cycle.space}' for {family} tasks",
+            problem_statement=(f"BEAN learned '{self.cycle.space}' elsewhere and it beat every control on held-out "
+                               f"{family} tasks (mean reward {decision['holdout_means']['experienced']:.2f} vs best control "
+                               f"{best_control:.2f})."),
+            proposed_change=json.dumps(change, sort_keys=True), target_module=LESSON_MODULE,
+            evidence=[{"selection_sha256": decision["selection_sha256"], "audit_sha256": decision["audit_sha256"]}],
+            validation_plan="BEAN keeps checking every use against an independent reference; a failed re-audit retracts it.",
+            rollback_plan="Roll back this proposal; BEAN stops applying the lesson to this family and uses the safe default.",
+            risk_level="low", actor=self.actor)
+        self.cycle.bank.record_exchange({"schema": "bean.experience_cycle.exchange.v1", "direction": "bean_to_axiom",
+                                         "source_ref": proposal_id, "status": "proposed", "space": self.cycle.space,
+                                         "family": family, "selection_sha256": decision["selection_sha256"]})
+        return proposal_id
+
+    def sync(self) -> dict:
+        """Fold human decisions made in AXIOM back into BEAN."""
+        from superforge.db import db
+        with db() as con:
+            rows = [dict(r) for r in con.execute(
+                "SELECT proposal_id, target_module, status, proposed_change, reviewed_by, review_notes "
+                "FROM learning_proposals WHERE status IN (?, 'rolled_back', 'rejected')", (_ACTIVE,))]
+        seen = self._exchanges()
+        imported, retracted, refused = [], [], []
+        for r in rows:
+            pid = r["proposal_id"]
+            ours = seen.get(("bean_to_axiom", pid))
+            if ours:  # a BEAN lesson a person has now decided on
+                if r["status"] in ("rolled_back", "rejected") and ours["status"] != "retracted":
+                    reason = f"{r['status'].replace('_', ' ')} in AXIOM by {r['reviewed_by']}: {r['review_notes']}"
+                    self.cycle.bank.record_transfer({
+                        "schema": "bean.experience_cycle.transfer.v1", "space": self.cycle.space,
+                        "target_family": ours["family"], "decision": "rejected", "reason": reason,
+                        "selection_sha256": ours["selection_sha256"], "audit_sha256": None, "holdout_means": None,
+                        "probe_advantage": None,
+                        "conflict_id": self.cycle._contradiction(ours["family"], reason)})
+                    self.cycle.bank.record_exchange({**ours, "status": "retracted", "axiom_status": r["status"]})
+                    refused.append(ours["family"])
+                elif r["status"] == _ACTIVE and ours["status"] == "proposed":
+                    self.cycle.bank.record_exchange({**ours, "status": "available", "axiom_status": r["status"]})
+                continue
+            if r["target_module"] == LESSON_MODULE:
+                continue
+            prior = seen.get(("axiom_to_bean", pid))
+            if r["status"] == _ACTIVE and not prior:
+                self.cycle.bank.record_exchange({
+                    "schema": "bean.experience_cycle.exchange.v1", "direction": "axiom_to_bean", "source_ref": pid,
+                    "status": "available", "target_module": r["target_module"], "approved_by": r["reviewed_by"],
+                    "finding_sha256": hashlib.sha256(r["proposed_change"].encode()).hexdigest()})
+                imported.append(pid)
+            elif r["status"] == "rolled_back" and prior and prior["status"] == "available":
+                self.cycle.bank.record_exchange({**prior, "status": "retracted", "retracted_by": r["reviewed_by"]})
+                retracted.append(pid)
+        return {"imported": imported, "retracted": retracted, "lessons_refused": refused}
+
+    def available_findings(self) -> list[dict]:
+        """AXIOM findings a person approved and nobody has rolled back."""
+        return [r for (d, _), r in self._exchanges().items() if d == "axiom_to_bean" and r["status"] == "available"]
