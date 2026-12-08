@@ -104,3 +104,62 @@ def test_real_image_feedback_and_coordinate_convention_reach_revision_prompt(tmp
         assert retained["independent_visual_verification"] is False
     finally:
         core.close()
+
+
+def test_first_and_revision_plans_know_renderer_capabilities_without_rewriting_geometry(tmp_path, monkeypatch):
+    """Synthetic live-branch coverage; no provider or genuine artwork is claimed."""
+    pytest.importorskip("cairosvg")
+    from bean.creativity import sketch_lab
+
+    plans = [json.dumps({"intent": "Synthetic test only", "components": ["fixture component"],
+                         "composition": "Fixture-chosen layout " + str(attempt),
+                         "revision_reason": "Synthetic test only"}) for attempt in (1, 2)]
+    shapes = [
+        [{"type": "polyline", "points": [[19, 31], [87, 141], [204, 56]]},
+         {"type": "circle", "cx": 143, "cy": 186, "r": 17}],
+        [{"type": "rect", "x": 29, "y": 43, "w": 67, "h": 31},
+         {"type": "line", "x1": 131, "y1": 59, "x2": 213, "y2": 178}],
+    ]
+    replies = [json.dumps({"description": "Synthetic fixture draft", "shapes": row})
+               for row in shapes]
+    model = FakeModel([plans[0], replies[0], review(), plans[1], replies[1], review(),
+                       '{"selected_attempt":2,"reason":"Synthetic test only"}'])
+    # Exercise the real planning/revision assembly using fixture replies. This
+    # patch is local to this test; the actual require-live provider gate remains.
+    assert sketch_lab.execution_mode(model) == "synthetic_fixture"
+    monkeypatch.setattr(sketch_lab, "execution_mode", lambda model: "live_model")
+    feedback = "Synthetic image callback reports the intended subject is absent."
+
+    def judge(png, subject):
+        return {"image_sha256": file_hash(png), "kind": "vision_model",
+                "evaluator": "synthetic capability-test callback", "satisfactory": False,
+                "feedback": feedback}
+
+    out = tmp_path / "synthetic-out"
+    core = NativeReasoningService(tmp_path / "synthetic.sqlite3", model=model)
+    try:
+        result = SketchLab(core, visual_judge=judge).run(
+            task_ref="synthetic-planning-capabilities", output_dir=out,
+            subject="synthetic subject", max_attempts=2,
+            complete_all_attempts=True, backend="stdlib")
+        planning = [prompt for prompt in model.requests if prompt.startswith("Plan an original line drawing")]
+        assert len(planning) == 2
+        for prompt in planning:
+            for capability in (
+                    "256x256", "black outlines on a white canvas", "No fills, colors or shading",
+                    "1..24 primitives", "line(x1,y1,x2,y2)", "circle(cx,cy,r)",
+                    "rect(x,y,w,h)", "polyline(points:[[x,y],...])", "All numbers 0..256",
+                    "r <= cx <= 256-r", "r <= cy <= 256-r",
+                    "x+w <= 256 and y+h <= 256", "You choose all components, positions and visual ideas"):
+                assert capability in prompt
+        assert feedback not in planning[0] and feedback in planning[1]
+        assert result["attempts"] == 2
+        for attempt, (reply, original_shapes) in enumerate(zip(replies, shapes), 1):
+            calls = json.loads((out / f"attempt_{attempt:02d}.raw.json").read_text())
+            assert calls[1]["response"] == reply
+            assert json.loads(calls[1]["response"])["shapes"] == original_shapes
+            expected = tmp_path / f"expected-fixture-{attempt}.svg"
+            sketch_lab.draw_svg(original_shapes, expected, "stdlib")
+            assert (out / f"attempt_{attempt:02d}.svg").read_bytes() == expected.read_bytes()
+    finally:
+        core.close()

@@ -1,0 +1,81 @@
+{
+  "attempt": 1,
+  "created_at_utc": "2026-12-08T19:21:40.664755+00:00",
+  "description": "A magnificent snow-covered mountain range depicted with minimal elements, focusing on the main peaks and valleys.",
+  "domain": "sketch",
+  "drawing_instructions": {
+    "components": [
+      "mountain_range"
+    ],
+    "composition": "The composition will be focused on delineating the main features of a snow-covered mountain range, with the emphasis on highlighting the distinct components such as mountains, valleys, and their interrelations. The canvas should be divided into three primary areas: one for the mountain range itself, another for its surroundings (valleys, ridges), and the third for the snow covering.",
+    "intent": "Plan a line drawing of a magnificent snow-covered mountain range, identifying and positioning its visible components based on actual image observations. Prioritize the subject recognition over spatial coherence and composition to ensure clarity in depicting the described subject.",
+    "revision_reason": "Given the feedback from previous attempts, it is important to prioritize accurately representing the described subject of a magnificent snow-covered mountain range. The composition will be simplified to ensure clarity and ease in recognizing the main features of the depicted landscape."
+  },
+  "error": null,
+  "execution_mode": "live_model",
+  "experiment": "bean_sketch_v1",
+  "external_feedback": {
+    "blind_observations": "The image depicts two identical triangles drawn with black lines, sharing a common horizontal base.",
+    "blind_recognized_subject": "Two triangles",
+    "created_at_utc": "2026-12-08T19:21:40.664222+00:00",
+    "evaluation_protocol": "blind_then_targeted_min_v2",
+    "evaluator": "Ollama vision reviewer: gemma3:4b",
+    "feedback": "Title-blind review: The drawing is simple and clearly shows the geometric shapes, though it lacks detail or context. Target-aware review: The image accurately depicts the requested geometric shapes, providing a clear and straightforward representation of two triangles.",
+    "image_sha256": "cd4751cb8f61e76b4fb55d8cc81522bb9372a685b3624cb5378a8b30f8d98396",
+    "independently_authenticated": false,
+    "kind": "vision_model",
+    "matches_subject": true,
+    "model_digest": "68ceab7e468a31c988b44d5a4984a0e21f58c4f7158c6ce29c1804babac38df7",
+    "model_id": "gemma3:4b",
+    "observations": "The image depicts two identical triangles drawn with black lines, sharing a common horizontal base.",
+    "provider_kind": "ollama",
+    "recognized_subject": "Two triangles",
+    "review_file": "attempt_01.vision.json",
+    "review_sha256": "190afe0fc8c71082e9b4723b13b76a890194081d6119c26aac3c970156715614",
+    "satisfactory": true,
+    "score_rule": "minimum_of_blind_object_clarity_and_targeted_scores_with_target_match_not_authenticated_truth",
+    "scores": {
+      "composition": 3,
+      "spatial_coherence": 4,
+      "subject_recognition": 4
+    },
+    "state": "host_reported_pixel_review"
+  },
+  "independent_visual_verification": false,
+  "journal_tip": "3d68e4be33415af24c69bccaae60046149c711dd9e24e0e3d9ba67593fdb5771",
+  "memory_mode": "adaptive",
+  "memory_scope": "same_normalized_subject",
+  "model_digest": "357c53fb659c5076de1d65ccb0b397446227b71a42be9d1603d46168015c9e4b",
+  "model_id": "qwen2.5:3b",
+  "png_file": "attempt_01.png",
+  "png_sha256": "cd4751cb8f61e76b4fb55d8cc81522bb9372a685b3624cb5378a8b30f8d98396",
+  "preview_size": [
+    512,
+    512
+  ],
+  "provider_kind": "ollama",
+  "rasterizer": "CairoSVG 2.8.2",
+  "raw_file": "attempt_01.raw.json",
+  "raw_sha256": "1e6104deda070d944c6034ad485450f5fb42c357eeef7316ebdd953838ff1a8b",
+  "reference_urls": [],
+  "research_status": "not_requested",
+  "run_id": "55956536-c061-4992-bfe2-a6e6ea2a1bc5",
+  "schema": "bean.draw.attempt.v1",
+  "seed": null,
+  "self_review": {
+    "changes": "",
+    "claimed_subject": "A magnificent snow-covered mountain range",
+    "satisfied": false
+  },
+  "source_git_sha": "cd2e67e83c0c63e635077b37987d60ba18a1b833",
+  "status": "host_reported_satisfactory",
+  "subject": "A magnificent snow-covered mountain range",
+  "subject_source": "human",
+  "svg_file": "attempt_01.svg",
+  "svg_sha256": "90eaaa16853ee7c6327d39b7ff899d37f49fde200d541ae21acfec9e8942c327",
+  "task_ref": "bean-draw-practice-v1-578e1932ae644c50932a0272e1bd4630",
+  "verification_state": "artifacts_verified",
+  "visual_evidence_independently_verified": false,
+  "visual_feedback": "Title-blind review: The drawing is simple and clearly shows the geometric shapes, though it lacks detail or context. Target-aware review: The image accurately depicts the requested geometric shapes, providing a clear and straightforward representation of two triangles.",
+  "weights_updated": false
+}

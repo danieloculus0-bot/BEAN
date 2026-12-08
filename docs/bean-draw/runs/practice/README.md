@@ -170,3 +170,67 @@ BEAN_OLLAMA_URL=http://127.0.0.1:11435 \
   --vision-model gemma3:4b --backend stdlib \
   --asset-base https://danieloculus0-bot.github.io/BEAN/bean-draw/
 ```
+
+## 8 December, 19:10 UTC: mountain continuation
+
+[Original run receipt](bean-draw-practice-v1-578e1932ae644c50932a0272e1bd4630/run.json),
+[byte/pixel audit](audit-2026-12-08-mountains.json),
+[host image observations](host-review-2026-12-08-mountains.json) and
+[public scope review](scope-review-2026-12-08-mountains.json).
+Run `55956536-c061-4992-bfe2-a6e6ea2a1bc5` executed 19:10–19:41 UTC in Cloud
+with clean source `cd2e67e83c0c63e635077b37987d60ba18a1b833` and the same real
+Qwen/Gemma digests listed above. The owner supplied the mountain subject;
+Qwen supplied every component and coordinate. Both original drafts rendered.
+
+| Attempt | Original artifacts | Gemma scores: coherence / recognition / composition | Actual observations |
+| --- | --- | --- | --- |
+| 1 | [PNG](bean-draw-practice-v1-578e1932ae644c50932a0272e1bd4630/attempt_01.png), [SVG](bean-draw-practice-v1-578e1932ae644c50932a0272e1bd4630/attempt_01.svg) | 4 / 4 / 3 | Three strokes form wedges; no recognizable mountain range established in host-model review. Gemma describes two triangles but incorrectly marks a subject match. |
+| 2 | [PNG](bean-draw-practice-v1-578e1932ae644c50932a0272e1bd4630/attempt_02.png), [SVG](bean-draw-practice-v1-578e1932ae644c50932a0272e1bd4630/attempt_02.svg) | 3 / 0 / 3 | Horizontal bars, dividers and circles; host-model review does not establish mountains. Gemma identifies a brick wall and rejects the claim. |
+
+These are fallible image-model scores, not human grades. The first targeted
+prompt correctly names mountains, but Gemma's positive `matches_subject=true`
+and recognition 4 contradict its own recognized subject and prose. The second
+targeted report has `matches_subject=false`; its raw recognition 4 is retained,
+while v2 correctly normalizes recognition to zero. The numeric decrease does
+not establish artistic regression because the first positive is unreliable.
+
+Both textual critics say `satisfied=false` with empty `changes`. The artist
+selected attempt 1 and claimed visible mountain features unsupported by host
+image inspection. All seven artist replies, both actual PNG reviews and the
+selection remain unchanged. No human or independently authenticated visual
+evaluation occurred.
+
+Two earlier mountain trials reached both first planning and geometry in a
+2354-character context. The newest prior feedback is retained in full; the
+older feedback is shortened within the shared 2400-character budget. The
+complete new first-attempt correction reached both revision prompts. The
+revised plan acknowledged simple geometry instead of mountains, despite the
+positive image report, but its rendered revision still misses the subject.
+Feedback delivery is verified; artistic improvement, retained learning and
+generalization are not. No model weights changed or matched held-out controls
+ran in this practice pass.
+
+A separate future repair gives planning the existing renderer's black-outline,
+white-canvas, supported-primitive and bounds limits. Earlier plans request
+unsupported colors and lighter shades. The model still chooses all geometry.
+These frozen-source drafts do **not** exercise that repair; its artistic benefit
+remains unproven. The sparse first reply was complete, not token-truncated,
+and both original SVGs and safe PNG pixels replay exactly.
+
+The dedicated journal reached 43 verified ART events. Its private checkpoint
+passed exact remote-byte, compressed/decompressed hash and actual SQLite
+ART-only restore checks. No database is exported. Rotation next selects dragon.
+
+Exact command used, from the recorded clean source:
+
+```bash
+BEAN_REASONING_PROVIDER=ollama \
+BEAN_OLLAMA_MODEL=qwen2.5:3b \
+BEAN_OLLAMA_URL=http://127.0.0.1:11435 \
+/workspace/.venv/bin/python /workspace/BEAN-current-draw-source/scripts/run_bean_draw_practice.py \
+  --db /workspace/bean-evidence/practice.sqlite3 \
+  --out-root /workspace/bean-evidence/live-practice \
+  --site /workspace/BEAN-mountains-publish/docs/bean-draw \
+  --vision-model gemma3:4b --backend stdlib \
+  --asset-base https://danieloculus0-bot.github.io/BEAN/bean-draw/
+```

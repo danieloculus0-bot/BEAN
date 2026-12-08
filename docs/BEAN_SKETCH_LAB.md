@@ -83,6 +83,14 @@ error for the next revision; the host does not move or resize its geometry.
 These checks prevent silent clipping, not unrecognizable drawings. Image
 observations take priority over textual confidence in the revision prompt.
 
+Planning receives the same renderer limits as geometry generation: a 256×256
+white canvas, black outlines, no fills, colors or shading, and at most 24 of
+the supported primitives. Earlier retained plans requested colors and shading
+that this renderer cannot express. Stating its capabilities repairs inconsistent
+instructions; the model still chooses every component and coordinate. Original
+runs remain bound to their recorded source, and this change alone does not
+establish better recognition or learning.
+
 ## What the evidence establishes
 
 Each attempt retains `attempt_XX.svg` when valid, `attempt_XX.png` when rendered,

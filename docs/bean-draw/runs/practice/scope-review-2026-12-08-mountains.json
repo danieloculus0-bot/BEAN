@@ -1,0 +1,16 @@
+{
+  "authenticated_policy_read": true,
+  "human_review": false,
+  "lexical_assistance": "Private policy terms were compared in ephemeral memory only. Overlap was limited to ordinary schema and visual-rubric wording without restricted-organization context. No raw policy or private identifier section was printed or stored.",
+  "limitations": "Automated lexical assistance and host-model contextual review are not human review or a general confidentiality guarantee. Scope is these actual generic drawing inputs and inspected original artifacts.",
+  "original_pngs_directly_viewed": 2,
+  "public_original_files_reviewed": 14,
+  "public_safe_for_scoped_generic_drawing_export": true,
+  "repository_visibility_verified": "private",
+  "review_scope": "Every completed public JSON/SVG output including all original artist and evaluator replies, actual prompts, filenames, sidecars, final selection, run/progress and automated review; both original PNGs directly inspected. The local operational practice record and database are excluded from public export.",
+  "reviewed_at_utc": "2026-12-08T19:44:15.043835+00:00",
+  "reviewer": "Codex host-model artifact scope review",
+  "schema": "bean.draw.host_scope_review.v1",
+  "scope_checks": "Inputs and outputs stay within the owner-selected generic mountain drawing experiment; no online research, primary Core history, employer/client/personnel/ERP material, credentials or machine configuration is exported. Allowed file inventory, generic text checks, SVG security, PNG validation and exact byte hashes were checked.",
+  "text_files_inspected": 12
+}
