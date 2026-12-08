@@ -59,6 +59,14 @@ function renderReceipt(m, source, date) {
   for (const [id,key] of [['g','generation'],['b','boots'],['e','events'],
     ['c','processed_digital_commands']]) $(id).textContent = Number(m[key]).toLocaleString();
   $('source').textContent = m.source_sha || 'unknown';
+  $('build-generation').textContent = 'generation ' + m.generation + (source === 'cached' ? ' (cached)' : ' · verified public receipt');
+  const run = $('receipt-run');
+  run.textContent = m.github_run_id ? String(m.github_run_id) : 'Unavailable';
+  if (/^\d+$/.test(String(m.github_run_id))) run.href = 'https://github.com/danieloculus0-bot/BEAN/actions/runs/' + m.github_run_id;
+  else run.removeAttribute('href');
+  const learning = m.digital_learning;
+  $('receipt-learning').textContent = learning ? learning.candidate_correct_total + ' / ' + learning.blind_cases_total + ' synthetic cases correct' : 'Not recorded';
+  $('receipt-controls').textContent = learning ? 'Grammar-matched: ' + learning.grammar_matched_correct_total + '; passive: ' + learning.passive_correct_total + '; memory-ablated: ' + learning.memory_ablated_correct_total + '. ' + (learning.memory_specific_advantage_observed ? 'Memory-specific advantage reported.' : 'No memory-specific advantage established.') : 'Not recorded';
   $('hash').textContent = m.receipt_sha256;
   $('previous').textContent = m.previous_receipt_sha256 || 'first generation';
   $('bytes').textContent = Number(m.databases.core.bytes).toLocaleString() + ' (not compressed)';
@@ -68,7 +76,7 @@ function renderReceipt(m, source, date) {
       '. Not confirmed as the latest GitHub state.', 'good');
   } else {
     message('receipt-status',
-      'Live public GitHub receipt verified by SHA-256, then cached locally.', 'good');
+      'Public GitHub receipt verified by SHA-256 at ' + new Date().toLocaleString() + '. This is a checkpoint, not a live Core connection.', 'good');
   }
 }
 async function refreshPublicReceipt() {

@@ -1,6 +1,6 @@
 // Public BEAN demo offline shell. No remote GitHub requests are cached here.
 // IndexedDB owns the local checkpoint and private, device-only notes.
-const CACHE = 'bean-demo-shell-v3';
+const CACHE = 'bean-demo-shell-v4';
 // Compute the actual service-worker scope rather than assuming GitHub's /BEAN/ prefix.
 // This also supports local HTTP servers that mount the same demo at /bean-demo/.
 const DEMO_SCOPE = new URL('./', self.registration.scope).pathname;
@@ -47,5 +47,8 @@ self.addEventListener('fetch', event => {
     return;
   }
   // Versioned same-origin static assets only. Never intercept private local data.
-  event.respondWith(caches.match(request).then(found => found || fetch(request)));
+  event.respondWith(fetch(request, {cache: 'no-cache'}).then(response => {
+    if (response.ok) { const copy = response.clone(); event.waitUntil(caches.open(CACHE).then(cache => cache.put(request, copy))); }
+    return response;
+  }).catch(() => caches.match(request)));
 });
