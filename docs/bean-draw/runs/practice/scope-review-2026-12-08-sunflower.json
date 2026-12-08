@@ -1,0 +1,12 @@
+{
+  "authenticated_policy_read": true,
+  "repository_visibility_verified": "private",
+  "reviewer": "Codex host-model artifact scope review",
+  "human_review": false,
+  "text_files_inspected": 12,
+  "original_pngs_directly_viewed": 2,
+  "review_scope": "Every completed JSON/SVG output including all raw artist and evaluator replies, actual prompts, filenames, sidecars, final selection, run/progress and automated review; both original PNGs directly inspected. No journal, private primary history, operational practice record, credentials or machine configuration is exported by this audit.",
+  "lexical_assistance": "Private policy terms were compared in memory only; ordinary schema keys and rubric wording overlap without restricted-organization context. No private identifier list is reproduced or stored.",
+  "public_safe_for_scoped_generic_drawing_export": true,
+  "limitations": "Automated lexical assistance and host-model contextual review are not human review or a general confidentiality guarantee. Scope is the actual generic drawing-only inputs and these inspected original artifacts."
+}

@@ -64,6 +64,60 @@ def test_context_retains_newest_feedback_as_complete_bounded_json():
     assert prior == original, "Retrieval must not rewrite the evidence journal data"
 
 
+def test_context_keeps_both_moderate_reviews_and_their_conflicting_evidence():
+    """A later target-aware sentence must survive a longer blind-review prefix."""
+    prior = []
+    for attempt, marker, matches, recognition in (
+            (1, "SYNTHETIC_NO_TARGET_EVIDENCE", False, 0),
+            (2, "SYNTHETIC_TARGET_MISMATCH_DESPITE_SCORE", True, 4)):
+        # These wholly synthetic reports deliberately preserve a contradiction;
+        # the memory formatter must not invent an interpretation or fix a score.
+        feedback = (("Title-blind review: " + "Synthetic visible marks. " * 10)[:255]
+                    + " Target-aware review: " + marker)
+        assert 280 <= len(feedback) <= 330
+        prior.append({
+            "subject": "a synthetic flower field", "task_ref": "synthetic-medium-review",
+            "attempt": attempt,
+            "status": "host_reported_satisfactory" if matches else "host_reported_not_satisfactory",
+            "self_review": {"changes": "", "satisfied": False},
+            "external_feedback": {
+                "feedback": feedback, "observations": "Synthetic circles and straight marks.",
+                "recognized_subject": "a synthetic unrelated object",
+                "evaluator": "synthetic-vision-review-fixture", "model_id": "synthetic-vision",
+                "model_digest": "b" * 64, "image_sha256": "c" * 64,
+                "evaluation_protocol": "blind_then_targeted_min_v2", "matches_subject": matches,
+                "scores": {"spatial_coherence": 3, "subject_recognition": recognition,
+                           "composition": 3},
+            },
+        })
+    original = deepcopy(prior)
+    context = sketch_lab.drawing_memory_context(prior)
+    records = json.loads(context)
+    assert len(context) <= 2400
+    assert [row["attempt"] for row in records] == [2, 1]
+    for record, trial in zip(records, reversed(prior)):
+        actual, expected = record["external_feedback"], trial["external_feedback"]
+        assert actual["feedback"] == expected["feedback"]
+        assert actual["matches_subject"] is expected["matches_subject"]
+        assert actual["scores"] == expected["scores"]
+    assert prior == original
+
+
+@pytest.mark.parametrize("budget", [2, 350, 900, 2400])
+def test_long_feedback_remains_bounded_without_mutating_originals(budget):
+    prior = [large_trial("synthetic subject", "synthetic-long-review", i, "SYNTHETIC_NEWEST")
+             for i in range(1, 9)]
+    original = deepcopy(prior)
+    context = sketch_lab.drawing_memory_context(prior, budget=budget)
+    records = json.loads(context)
+    assert len(context) <= budget
+    assert [row["attempt"] for row in records] == sorted(
+        (row["attempt"] for row in records), reverse=True)
+    if records:
+        assert records[0]["attempt"] == 8
+    assert prior == original
+
+
 def test_frozen_snapshot_and_empty_memory_do_not_acquire_later_feedback():
     frozen = [large_trial("a teapot", "training", i, "TRAINING_FEEDBACK")
               for i in (1, 2)]

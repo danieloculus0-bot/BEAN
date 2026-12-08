@@ -344,9 +344,12 @@ evidence, and changed image hashes or saved files never establish learning.
 
 Automatic review uses two actual-image requests: first without the claimed
 subject, then with it. Each final metric is the minimum of that dimension's
-blind and target-aware ratings. Both raw reports, parsed reports and the
-explicit `blind_then_targeted_min_v1` protocol are retained. This conservative
-rule reduces title priming; it is not an independent recognition guarantee.
+blind and target-aware ratings. Current `blind_then_targeted_min_v2` also
+requires a boolean `matches_subject`; a false value forces normalized subject
+recognition to zero and satisfaction to false. Both raw and parsed reports
+are retained, including contradictions. Historical v1 receipts remain
+unchanged. These rules reduce title priming but do not independently establish
+subject recognition.
 A pilot false positive remains in the evidence rather than being overwritten.
 Benchmark comparisons require the same evaluator model, digest and protocol,
 and verify the separate vision receipt and its score derivation.
@@ -363,6 +366,11 @@ Drawing history is summarized newest first as complete JSON records within a
 2400-character budget. The original Core trials remain unchanged. The run
 receipt stores `memory_context_records` and its SHA-256, so investigators can
 verify the actual input instead of assuming that a saved trial was retrieved.
+Feedback summaries retain up to 400 characters before budget scaling. The
+previous 240-character cap cut off a late target-aware mismatch explanation
+in a retained sunflower review. The total budget remains 2400 characters;
+longer recent feedback can leave less room for older records. This is a
+repair to the evidence passed to the model; it does not establish artistic learning.
 An older implementation sliced an oldest-first serialized string; it cut off
 fresh feedback and invalidated the adaptive-versus-frozen exposure test. Those
 original runs and the audit remain retained. Later matched comparisons must

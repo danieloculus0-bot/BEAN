@@ -1,0 +1,248 @@
+{
+  "all_text_calls_identity_bound": true,
+  "attempt_raw_calls_match_model_calls_prefix": true,
+  "attempts": [
+    {
+      "attempt": 1,
+      "error": null,
+      "independent_visual_verification": false,
+      "original_raw_and_sidecar_hashes_bound": true,
+      "plan_equals_original_model_reply": true,
+      "png_rgb_identical_to_safe_rasterization": true,
+      "png_sha256": "772276d3b5adfa0a9a88b87fc66257a0ba3701c93f0f0a794a2a99b52256e82a",
+      "prior_session_memory_delivered_to_geometry": true,
+      "prior_session_memory_delivered_to_planning": true,
+      "raw_geometry_primitive_count": 20,
+      "status": "host_reported_not_satisfactory",
+      "svg_exactly_replays_original_model_geometry": true,
+      "textual_self_review": {
+        "changes": "",
+        "claimed_subject": "A vibrant sunflower field in a gentle breeze",
+        "satisfied": false
+      },
+      "textual_self_review_equals_original_reply": true,
+      "vision": {
+        "blind_recognized_subject": "Abstract geometric pattern",
+        "model_digest": "68ceab7e468a31c988b44d5a4984a0e21f58c4f7158c6ce29c1804babac38df7",
+        "model_id": "gemma3:4b",
+        "protocol": "blind_then_targeted_min_v2",
+        "raw_reports_and_image_hash_bound": true,
+        "satisfactory": false,
+        "score_rule_reproduced": true,
+        "scores": {
+          "composition": 3,
+          "spatial_coherence": 3,
+          "subject_recognition": 0
+        },
+        "sidecar_callback_revalidated_at_utc": "2026-12-08T07:22:39.738734+00:00",
+        "targeted_matches_subject": false,
+        "targeted_recognized_subject": "false",
+        "vision_report_normalized_at_utc": "2026-12-08T07:22:39.738282+00:00"
+      },
+      "vision_state": "model_reported_pixel_review"
+    },
+    {
+      "attempt": 2,
+      "error": null,
+      "first_pixel_feedback_delivered_to_second_plan_and_geometry": true,
+      "independent_visual_verification": false,
+      "original_raw_and_sidecar_hashes_bound": true,
+      "plan_equals_original_model_reply": true,
+      "png_rgb_identical_to_safe_rasterization": true,
+      "png_sha256": "7d55612f2e60d6c852c89652cc77c35fede1dad88e0a6ccd431dd0813008f30c",
+      "prior_session_memory_delivered_to_geometry": true,
+      "prior_session_memory_delivered_to_planning": true,
+      "raw_geometry_primitive_count": 11,
+      "status": "host_reported_not_satisfactory",
+      "svg_exactly_replays_original_model_geometry": true,
+      "textual_self_review": {
+        "changes": "",
+        "claimed_subject": "A vibrant sunflower field in a gentle breeze",
+        "satisfied": false
+      },
+      "textual_self_review_equals_original_reply": true,
+      "vision": {
+        "blind_recognized_subject": "Abstract geometric shapes",
+        "model_digest": "68ceab7e468a31c988b44d5a4984a0e21f58c4f7158c6ce29c1804babac38df7",
+        "model_id": "gemma3:4b",
+        "protocol": "blind_then_targeted_min_v2",
+        "raw_reports_and_image_hash_bound": true,
+        "satisfactory": false,
+        "score_rule_reproduced": true,
+        "scores": {
+          "composition": 3,
+          "spatial_coherence": 2,
+          "subject_recognition": 0
+        },
+        "sidecar_callback_revalidated_at_utc": "2026-12-08T07:40:24.230390+00:00",
+        "targeted_matches_subject": false,
+        "targeted_recognized_subject": "Abstract geometric shapes",
+        "vision_report_normalized_at_utc": "2026-12-08T07:40:24.229998+00:00"
+      },
+      "vision_state": "model_reported_pixel_review"
+    }
+  ],
+  "automated_public_review_inventory_and_hashes_verified": true,
+  "execution_host": "Authorized Cloud workspace; not Contabo",
+  "execution_mode": "live_model",
+  "files_sha256": {
+    "attempt_01.json": "dcdb93073e32fbd9ae4182b9d0a3e7d74320b162d58181512851d1dac6d3c88e",
+    "attempt_01.png": "772276d3b5adfa0a9a88b87fc66257a0ba3701c93f0f0a794a2a99b52256e82a",
+    "attempt_01.raw.json": "7221bad4c03bcb0c9445362baa05c625421fe382fafc10f07e2bd56999160d07",
+    "attempt_01.svg": "498c5b74105b9b50f288ee8c2e66b1a2dbaa1fc8dd93a8972ba4926d68884fd1",
+    "attempt_01.vision.json": "a90ec06ce26482d549cc392de0a8d610b0c54fafa6d0614200455d21e4689699",
+    "attempt_02.json": "47d251281ea328ffaf4143bbce9f8173f753edb06e499b5eedb9a0777c39e4a1",
+    "attempt_02.png": "7d55612f2e60d6c852c89652cc77c35fede1dad88e0a6ccd431dd0813008f30c",
+    "attempt_02.raw.json": "c4febe22993d1d8d442b83a7f0d7f2cf1d3cf5b05c6436a473ab76f0d85f5d96",
+    "attempt_02.svg": "59c26a626d74e2090f5cc0d22a606df663b41065114ca8a2db91a538b2f344c2",
+    "attempt_02.vision.json": "6cfcc7262330e18c07437808d9664c21e82c661fbc87f46f900f2c0164adb656",
+    "model_calls.json": "da500cd44254bb6efd9675183fdbecd5b1d7016e4f0a750a58b3327681e22461",
+    "progress.json": "24b412b65dcf51e2bf3df4def231e69ee8fd5aaa50e23c2a5217eb6b08772c61",
+    "public-review.json": "6a8661e3843c206d5bb9cf67f74b835850622a539106b9cc2eefb8bb02808841",
+    "run.json": "0116709ef6fa4c4b2de8b947df7cd372a5afe398b839a187e1ef690939ee5eb1"
+  },
+  "host_visual_review": {
+    "comparison_with_inspected_prior_originals": {
+      "observations": "The earlier first draft was a tiny cluster in the upper-left; the earlier second draft combined a large divided rectangle with circles. The new first draft spreads repeated circles more regularly across the canvas. This is an observed layout change, not established subject recognition or retained learning.",
+      "prior_image_sha256s": [
+        "57af0984aaef30124feb2c91f0bbcb7d634f329324c07d07f5cb45e8ce449061",
+        "af9449fe78eff6472da6ff426cabc7330804238eaa371a3eb9c9204b9d304dd1"
+      ]
+    },
+    "human_review": false,
+    "images": [
+      {
+        "attempt": 1,
+        "claimed_subject_established_in_host_review": false,
+        "image_sha256": "772276d3b5adfa0a9a88b87fc66257a0ba3701c93f0f0a794a2a99b52256e82a",
+        "observations": "Four large outlined circles overlap in a horizontal row across the upper-middle area. Four smaller circles sit near their lower edges; another four-circle row sits separately below. A horizontal line runs along the bottom. Distinct sunflower petals, connected stems or a recognizable field are not established in this host-model inspection."
+      },
+      {
+        "attempt": 2,
+        "claimed_subject_established_in_host_review": false,
+        "image_sha256": "7d55612f2e60d6c852c89652cc77c35fede1dad88e0a6ccd431dd0813008f30c",
+        "observations": "Several large and smaller circles overlap as a central cluster, with a horizontal line crossing it. Distinct sunflower petals, connected stems or a recognizable field are not established. The layout differs from the first draft but remains an abstract circle arrangement in this host-model inspection."
+      }
+    ],
+    "independently_authenticated": false,
+    "limitations": "Host-model visual observations are separate from the artist textual critique and actual Gemma image report. No human review, authenticated visual ground truth, matched memory controls or learning benefit is established.",
+    "reviewer": "Codex host image review",
+    "selection_observation": "The artist selected attempt 2 and described sunflower, leaf and grass details. Those described components are not established by the actual circles-and-line image in host-model review. Selection remains the artist's textual choice, not a positive visual grade. Both actual Gemma targeted reports reject the subject, with normalized recognition zero; its spatial-coherence score decreases from 3 to 2. These model judgments are fallible.",
+    "within_run_comparison": "The second draft replaces the first draft's regular horizontal repetition with a more central overlapping cluster. Neither image clearly establishes the intended subject in host-model review; no subject-recognition or retained-learning improvement is demonstrated by this comparison."
+  },
+  "independent_visual_verification": false,
+  "learning_improvement_verified": false,
+  "limitations": "Independent host-model evidence audit, not human evaluation or authenticated visual ground truth. Original model confidence and vision-model scores remain fallible. No journal/provider access or original mutations. No matched controls or retained-learning claim.",
+  "memory": {
+    "characters": 2253,
+    "exact_from_prior_public_sunflower_receipts": true,
+    "records": [
+      {
+        "attempt": 2,
+        "error": null,
+        "external_feedback": {
+          "evaluation_protocol": "blind_then_targeted_min_v2",
+          "evaluator": "Ollama vision reviewer: gemma3:4b",
+          "feedback": "Title-blind review: The drawing is simple and clearly represents a common electrical component, though the style is somewhat abstract. Target-aware review: While the image depicts a battery, it's a simplified representation rather than a re",
+          "image_sha256": "af9449fe78eff6472da6ff426cabc7330804238eaa371a3eb9c9204b9d304dd1",
+          "matches_subject": true,
+          "model_digest": "68ceab7e468a31c988b44d5a4984a0e21f58c4f7158c6ce29c1804babac38df7",
+          "model_id": "gemma3:4b",
+          "observations": "The image depicts two distinct shapes: a stylized representation of a battery with three circular terminals and a single negative sign.",
+          "recognized_subject": "a battery",
+          "scores": {
+            "composition": 3,
+            "spatial_coherence": 3,
+            "subject_recognition": 4
+          }
+        },
+        "self_review": {
+          "changes": "",
+          "satisfied": false
+        },
+        "status": "host_reported_satisfactory",
+        "subject": "A vibrant sunflower field in a gentle breeze",
+        "summarized": true,
+        "task_ref": "bean-draw-practice-v1-d58af111fafa4068b0eabe407d7eb8ae"
+      },
+      {
+        "attempt": 1,
+        "error": null,
+        "external_feedback": {
+          "evaluation_protocol": "blind_then_targeted_min_v2",
+          "evaluator": "Ollama vision reviewer: gemma3:4b",
+          "feedback": "Title-blind review: The drawing is straightforward and easily recognizable as a lock, focusing on its basic form. Target-aware review: There is absolutely no visual evidence within this image to suggest or relate to a vibrant sunflower fiel",
+          "image_sha256": "57af0984aaef30124feb2c91f0bbcb7d634f329324c07d07f5cb45e8ce449061",
+          "matches_subject": false,
+          "model_digest": "68ceab7e468a31c988b44d5a4984a0e21f58c4f7158c6ce29c1804babac38df7",
+          "model_id": "gemma3:4b",
+          "observations": "The image depicts a simple line drawing of a lock with a keyhole, suggesting a security or access theme.",
+          "recognized_subject": "Lock",
+          "scores": {
+            "composition": 3,
+            "spatial_coherence": 3,
+            "subject_recognition": 0
+          }
+        },
+        "self_review": {
+          "changes": "",
+          "satisfied": false
+        },
+        "status": "host_reported_not_satisfactory",
+        "subject": "A vibrant sunflower field in a gentle breeze",
+        "summarized": true,
+        "task_ref": "bean-draw-practice-v1-d58af111fafa4068b0eabe407d7eb8ae"
+      }
+    ],
+    "sha256": "41dc10655e3815262b404ac4191f91467e10a24b9ab093fd4b0b182b23a06e2c"
+  },
+  "model_digest": "357c53fb659c5076de1d65ccb0b397446227b71a42be9d1603d46168015c9e4b",
+  "model_id": "qwen2.5:3b",
+  "observed_at_utc": "2026-12-08T07:47:00.254005+00:00",
+  "progress_history_exact": true,
+  "public_scope_review": {
+    "authenticated_policy_read": true,
+    "human_review": false,
+    "lexical_assistance": "Private policy terms were compared in memory only; ordinary schema keys and rubric wording overlap without restricted-organization context. No private identifier list is reproduced or stored.",
+    "limitations": "Automated lexical assistance and host-model contextual review are not human review or a general confidentiality guarantee. Scope is the actual generic drawing-only inputs and these inspected original artifacts.",
+    "original_pngs_directly_viewed": 2,
+    "public_safe_for_scoped_generic_drawing_export": true,
+    "repository_visibility_verified": "private",
+    "review_scope": "Every completed JSON/SVG output including all raw artist and evaluator replies, actual prompts, filenames, sidecars, final selection, run/progress and automated review; both original PNGs directly inspected. No journal, private primary history, operational practice record, credentials or machine configuration is exported by this audit.",
+    "reviewer": "Codex host-model artifact scope review",
+    "text_files_inspected": 12
+  },
+  "raw_call_count": 7,
+  "renderer": {
+    "Cairo": "1.18.4",
+    "CairoSVG": "2.8.2"
+  },
+  "run_id": "bec4a805-4be6-4ac9-8969-92e98280a7c0",
+  "run_model_calls_hash_bound": true,
+  "schema": "bean.draw.host_evidence_audit.v1",
+  "selection": {
+    "equals_original_model_reply": true,
+    "reason_as_recorded": "The second attempt is closer to depicting a vibrant sunflower field in a gentle breeze. It includes details such as different sizes of sunflowers, leaves within the petals, grass blades for depth, and a clear horizontal breeze line. These elements are crucial for accurately representing the scene described by the subject.",
+    "selected_attempt": 2,
+    "selector_inspected_pixels": false,
+    "state": "model_selected_from_recorded_evidence"
+  },
+  "source_files_sha256": {
+    "bean/creativity/artifacts.py": "75ecd6144617841df37bdbcb2a1696ba25ac22c0de959e148f6094def413c26f",
+    "bean/creativity/sketch_lab.py": "796de5c97ae5853b4293e021840810a5cf7938e918a14ebc2e37b5e0396014c8",
+    "bean/voice/ollama.py": "3f852e850e998767f43bd1c0842852c3562aecfce5152d8b8081e8a6ac8d19ee",
+    "scripts/build_bean_draw_gallery.py": "34528fefada9bf6e87784cc7563cd7170f20cd7b91ea0d44c9e38ac25d340d03"
+  },
+  "source_git_sha": "09670f02f238159d0238399919893dc26a860ea7",
+  "source_hashes_verified": true,
+  "state": "host_reported_not_satisfactory",
+  "subject": "A vibrant sunflower field in a gentle breeze",
+  "subject_source": "human",
+  "task_ref": "bean-draw-practice-v1-4261c0dc7cd9478fb71bea4eab3bf4b9",
+  "unverified_image_model_score_last_minus_first": {
+    "composition": 0,
+    "spatial_coherence": -1,
+    "subject_recognition": 0
+  },
+  "weights_updated": false
+}

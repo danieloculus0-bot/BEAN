@@ -1,0 +1,119 @@
+{
+  "attempts": 2,
+  "completed_at_utc": "2026-12-08T07:43:40.262115+00:00",
+  "created_at_utc": "2026-12-08T07:06:20.884646+00:00",
+  "error": null,
+  "execution_mode": "live_model",
+  "history": [
+    {
+      "attempt": 1,
+      "description": "A row of sunflowers with varying heights aligned horizontally across the canvas, small circles representing seeds scattered among them, soft wispy lines depicting gentle breeze flowing from right to left, background elements such as blurred leaves and soil texture, a few clouds floating in the sky above.",
+      "journal_tip": "2839da344290ecd2ebf405bf8e1f4e8547f8437b598fa599cf28ad69587ae731",
+      "metadata": "bean-draw-practice-v1-4261c0dc7cd9478fb71bea4eab3bf4b9/attempt_01.json",
+      "metadata_sha256": "dcdb93073e32fbd9ae4182b9d0a3e7d74320b162d58181512851d1dac6d3c88e",
+      "png": "bean-draw-practice-v1-4261c0dc7cd9478fb71bea4eab3bf4b9/attempt_01.png",
+      "png_sha256": "772276d3b5adfa0a9a88b87fc66257a0ba3701c93f0f0a794a2a99b52256e82a",
+      "sha256": "498c5b74105b9b50f288ee8c2e66b1a2dbaa1fc8dd93a8972ba4926d68884fd1",
+      "status": "host_reported_not_satisfactory",
+      "svg": "bean-draw-practice-v1-4261c0dc7cd9478fb71bea4eab3bf4b9/attempt_01.svg"
+    },
+    {
+      "attempt": 2,
+      "description": "A vibrant sunflower field with gentle breeze, featuring several large and small sunflowers, leaves, and grass blades. The field is composed of various sunflowers of different sizes and orientations, surrounded by smaller ones in varied positions. Leaves are placed randomly within the petals of the sunflowers. A faint horizontal breeze line runs from left to right across the composition.",
+      "journal_tip": "4bbdb89ddfc4f86ad8d379e54846da818e12a4d369c298d52dca908dfa963f50",
+      "metadata": "bean-draw-practice-v1-4261c0dc7cd9478fb71bea4eab3bf4b9/attempt_02.json",
+      "metadata_sha256": "47d251281ea328ffaf4143bbce9f8173f753edb06e499b5eedb9a0777c39e4a1",
+      "png": "bean-draw-practice-v1-4261c0dc7cd9478fb71bea4eab3bf4b9/attempt_02.png",
+      "png_sha256": "7d55612f2e60d6c852c89652cc77c35fede1dad88e0a6ccd431dd0813008f30c",
+      "sha256": "59c26a626d74e2090f5cc0d22a606df663b41065114ca8a2db91a538b2f344c2",
+      "status": "host_reported_not_satisfactory",
+      "svg": "bean-draw-practice-v1-4261c0dc7cd9478fb71bea4eab3bf4b9/attempt_02.svg"
+    }
+  ],
+  "independent_visual_verification": false,
+  "journal_tip": "4a237e50af1c9306e275abe8386e20c9f14203d7b26f458bfbc6cd247671cdeb",
+  "learning_improvement_verified": false,
+  "memory_context_records": [
+    {
+      "attempt": 2,
+      "error": null,
+      "external_feedback": {
+        "evaluation_protocol": "blind_then_targeted_min_v2",
+        "evaluator": "Ollama vision reviewer: gemma3:4b",
+        "feedback": "Title-blind review: The drawing is simple and clearly represents a common electrical component, though the style is somewhat abstract. Target-aware review: While the image depicts a battery, it's a simplified representation rather than a re",
+        "image_sha256": "af9449fe78eff6472da6ff426cabc7330804238eaa371a3eb9c9204b9d304dd1",
+        "matches_subject": true,
+        "model_digest": "68ceab7e468a31c988b44d5a4984a0e21f58c4f7158c6ce29c1804babac38df7",
+        "model_id": "gemma3:4b",
+        "observations": "The image depicts two distinct shapes: a stylized representation of a battery with three circular terminals and a single negative sign.",
+        "recognized_subject": "a battery",
+        "scores": {
+          "composition": 3,
+          "spatial_coherence": 3,
+          "subject_recognition": 4
+        }
+      },
+      "self_review": {
+        "changes": "",
+        "satisfied": false
+      },
+      "status": "host_reported_satisfactory",
+      "subject": "A vibrant sunflower field in a gentle breeze",
+      "summarized": true,
+      "task_ref": "bean-draw-practice-v1-d58af111fafa4068b0eabe407d7eb8ae"
+    },
+    {
+      "attempt": 1,
+      "error": null,
+      "external_feedback": {
+        "evaluation_protocol": "blind_then_targeted_min_v2",
+        "evaluator": "Ollama vision reviewer: gemma3:4b",
+        "feedback": "Title-blind review: The drawing is straightforward and easily recognizable as a lock, focusing on its basic form. Target-aware review: There is absolutely no visual evidence within this image to suggest or relate to a vibrant sunflower fiel",
+        "image_sha256": "57af0984aaef30124feb2c91f0bbcb7d634f329324c07d07f5cb45e8ce449061",
+        "matches_subject": false,
+        "model_digest": "68ceab7e468a31c988b44d5a4984a0e21f58c4f7158c6ce29c1804babac38df7",
+        "model_id": "gemma3:4b",
+        "observations": "The image depicts a simple line drawing of a lock with a keyhole, suggesting a security or access theme.",
+        "recognized_subject": "Lock",
+        "scores": {
+          "composition": 3,
+          "spatial_coherence": 3,
+          "subject_recognition": 0
+        }
+      },
+      "self_review": {
+        "changes": "",
+        "satisfied": false
+      },
+      "status": "host_reported_not_satisfactory",
+      "subject": "A vibrant sunflower field in a gentle breeze",
+      "summarized": true,
+      "task_ref": "bean-draw-practice-v1-d58af111fafa4068b0eabe407d7eb8ae"
+    }
+  ],
+  "memory_context_sha256": "41dc10655e3815262b404ac4191f91467e10a24b9ab093fd4b0b182b23a06e2c",
+  "memory_mode": "adaptive",
+  "memory_scope": "same_normalized_subject",
+  "model_calls_sha256": "da500cd44254bb6efd9675183fdbecd5b1d7016e4f0a750a58b3327681e22461",
+  "model_digest": "357c53fb659c5076de1d65ccb0b397446227b71a42be9d1603d46168015c9e4b",
+  "model_id": "qwen2.5:3b",
+  "provider_kind": "ollama",
+  "run_id": "bec4a805-4be6-4ac9-8969-92e98280a7c0",
+  "runtime_source_sha256": {
+    "bean/creativity/artifacts.py": "75ecd6144617841df37bdbcb2a1696ba25ac22c0de959e148f6094def413c26f",
+    "bean/creativity/sketch_lab.py": "796de5c97ae5853b4293e021840810a5cf7938e918a14ebc2e37b5e0396014c8",
+    "bean/voice/ollama.py": "3f852e850e998767f43bd1c0842852c3562aecfce5152d8b8081e8a6ac8d19ee",
+    "scripts/build_bean_draw_gallery.py": "34528fefada9bf6e87784cc7563cd7170f20cd7b91ea0d44c9e38ac25d340d03"
+  },
+  "schema": "bean.draw.run.v1",
+  "seed": null,
+  "selected_attempt": 2,
+  "selection_reason": "The second attempt is closer to depicting a vibrant sunflower field in a gentle breeze. It includes details such as different sizes of sunflowers, leaves within the petals, grass blades for depth, and a clear horizontal breeze line. These elements are crucial for accurately representing the scene described by the subject.",
+  "selection_state": "model_selected_from_recorded_evidence",
+  "source_git_sha": "09670f02f238159d0238399919893dc26a860ea7",
+  "state": "host_reported_not_satisfactory",
+  "subject": "A vibrant sunflower field in a gentle breeze",
+  "subject_source": "human",
+  "task_ref": "bean-draw-practice-v1-4261c0dc7cd9478fb71bea4eab3bf4b9",
+  "weights_updated": false
+}
