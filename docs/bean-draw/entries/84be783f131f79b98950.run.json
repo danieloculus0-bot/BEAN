@@ -1,0 +1,62 @@
+{
+  "attempts": 2,
+  "completed_at_utc": "2026-12-07T20:14:37.361845+00:00",
+  "created_at_utc": "2026-12-07T19:35:09.232375+00:00",
+  "error": null,
+  "execution_mode": "live_model",
+  "history": [
+    {
+      "attempt": 1,
+      "description": "A majestic snow-covered mountain range with jagged edges extending towards the right, forming a sweeping arc from the upper left corner downwards.",
+      "journal_tip": "f7e4dc195be37016e1e0ed0340f2638730fe5503a232dec1a494cff0732a4412",
+      "metadata": "bean-draw-practice-v1-45e87dc81f0242d2976589a61074cb5b/attempt_01.json",
+      "metadata_sha256": "3dd871bad30108dfaa48f051962f08c7bb255797d50d2069beda01bba02c65a9",
+      "png": "bean-draw-practice-v1-45e87dc81f0242d2976589a61074cb5b/attempt_01.png",
+      "png_sha256": "2c6a5e732175614e388e88ba3b5d6143c15b7972b82c659a1cd54878cb66f09e",
+      "sha256": "37b53aa1c03c8a9b31f60c65ae4fe552edeb26dfda9167b386691474fa1ff33e",
+      "status": "host_reported_not_satisfactory",
+      "svg": "bean-draw-practice-v1-45e87dc81f0242d2976589a61074cb5b/attempt_01.svg"
+    },
+    {
+      "attempt": 2,
+      "description": "A magnificent snow-covered mountain range with detailed composition including large snow-capped mountains, smaller peaks covered in clouds, valleys between mountains, and clouds throughout the canvas.",
+      "journal_tip": "eca2076e382727a6a9acd6825f566ee6fe0ffe4c6b669017e774d5d882b60e87",
+      "metadata": "bean-draw-practice-v1-45e87dc81f0242d2976589a61074cb5b/attempt_02.json",
+      "metadata_sha256": "75b386c76564f3e730be9e1f206f78eba56d41e1aa5f0098e2978b20dba9e6c6",
+      "png": "bean-draw-practice-v1-45e87dc81f0242d2976589a61074cb5b/attempt_02.png",
+      "png_sha256": "0b3c3701c80470d1b264d2a65dbccbf058c1dca96694978230ede21bbb838c03",
+      "sha256": "58d69ebf90bbfc950d37b97ddf5c7def50e2c8fc12be24393ed83d95b54710b0",
+      "status": "host_reported_not_satisfactory",
+      "svg": "bean-draw-practice-v1-45e87dc81f0242d2976589a61074cb5b/attempt_02.svg"
+    }
+  ],
+  "independent_visual_verification": false,
+  "journal_tip": "87837cf29a95aa65557ac424b7d435734addf931ec87ff85504c71ced10a3bcf",
+  "learning_improvement_verified": false,
+  "memory_context_records": [],
+  "memory_context_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+  "memory_mode": "adaptive",
+  "memory_scope": "same_normalized_subject",
+  "model_calls_sha256": "d3601603575691e28123096187672bfed2493645f5562e45ba3e2a103b8a7a66",
+  "model_digest": "357c53fb659c5076de1d65ccb0b397446227b71a42be9d1603d46168015c9e4b",
+  "model_id": "qwen2.5:3b",
+  "provider_kind": "ollama",
+  "run_id": "c9b37e36-f28b-43d4-909e-0f96c8a0c8e8",
+  "runtime_source_sha256": {
+    "bean/creativity/artifacts.py": "75ecd6144617841df37bdbcb2a1696ba25ac22c0de959e148f6094def413c26f",
+    "bean/creativity/sketch_lab.py": "cf60cc2237ef98427785806785d85358f01d8fb9563b79929e1829d2b0fb3a08",
+    "bean/voice/ollama.py": "3f852e850e998767f43bd1c0842852c3562aecfce5152d8b8081e8a6ac8d19ee",
+    "scripts/build_bean_draw_gallery.py": "34528fefada9bf6e87784cc7563cd7170f20cd7b91ea0d44c9e38ac25d340d03"
+  },
+  "schema": "bean.draw.run.v1",
+  "seed": null,
+  "selected_attempt": 1,
+  "selection_reason": "The second attempt is marked as 'not satisfactory' with low visual coherence and recognition scores. The first attempt shows a clear depiction of the intended subject, a snow-covered mountain range with jagged edges extending towards the right, forming an arc from the upper left corner downwards.",
+  "selection_state": "model_selected_from_recorded_evidence",
+  "source_git_sha": "0f9b8746c4f19a480759d5c1d14d04c177fd9c12",
+  "state": "host_reported_not_satisfactory",
+  "subject": "A magnificent snow-covered mountain range",
+  "subject_source": "human",
+  "task_ref": "bean-draw-practice-v1-45e87dc81f0242d2976589a61074cb5b",
+  "weights_updated": false
+}

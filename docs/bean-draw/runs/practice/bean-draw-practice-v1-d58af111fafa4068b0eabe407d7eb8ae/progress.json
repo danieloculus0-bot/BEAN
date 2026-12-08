@@ -1,0 +1,29 @@
+{
+  "history": [
+    {
+      "attempt": 1,
+      "description": "Vibrant sunflower field with gentle breeze, depicted in black line art.",
+      "journal_tip": "391ab6719db2e0e42ef677a1ad96c7fae745793a40416fdf5392895b928613e5",
+      "metadata": "bean-draw-practice-v1-d58af111fafa4068b0eabe407d7eb8ae/attempt_01.json",
+      "metadata_sha256": "6fcfbb087f05e5692ad38682adac0c87e5314cb24f1df7611c4123ca9c4470cc",
+      "png": "bean-draw-practice-v1-d58af111fafa4068b0eabe407d7eb8ae/attempt_01.png",
+      "png_sha256": "57af0984aaef30124feb2c91f0bbcb7d634f329324c07d07f5cb45e8ce449061",
+      "sha256": "d206a4da75ae1528b0c76a650f98d6322c895f45541272b1c9ee4253454718f6",
+      "status": "host_reported_not_satisfactory",
+      "svg": "bean-draw-practice-v1-d58af111fafa4068b0eabe407d7eb8ae/attempt_01.svg"
+    },
+    {
+      "attempt": 2,
+      "description": "A vertical division canvas, the top half representing a vibrant sunflower field in a gentle breeze, while the bottom half depicts a calm breeze blowing across it.",
+      "journal_tip": "55424d83d382a6000aaa90ef1776c48339e444ab2998d8ada5687bf59139b294",
+      "metadata": "bean-draw-practice-v1-d58af111fafa4068b0eabe407d7eb8ae/attempt_02.json",
+      "metadata_sha256": "7bebd5f065c5e491be7999d8f5cc0f0e75587758a1677a7687a9ead2c76cb0be",
+      "png": "bean-draw-practice-v1-d58af111fafa4068b0eabe407d7eb8ae/attempt_02.png",
+      "png_sha256": "af9449fe78eff6472da6ff426cabc7330804238eaa371a3eb9c9204b9d304dd1",
+      "sha256": "b9d0624383657fd34e8282baead26696431df0594473c65af461e929875c32e7",
+      "status": "host_reported_satisfactory",
+      "svg": "bean-draw-practice-v1-d58af111fafa4068b0eabe407d7eb8ae/attempt_02.svg"
+    }
+  ],
+  "subject": "A vibrant sunflower field in a gentle breeze"
+}

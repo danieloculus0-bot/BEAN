@@ -1,0 +1,48 @@
+{
+  "attempts_preserved": 2,
+  "execution_host": "Authorized Cloud workspace",
+  "execution_mode": "live_model",
+  "files": {
+    "attempt_01.json": "978f1aa6927b7e8833614184090b6b1ac137c65d4d25804a3090844d4b8386da",
+    "attempt_01.raw.json": "6940af289244212b03fa286fc3afce0689f3d2af176bf5dc024359019a5b63e4",
+    "attempt_02.json": "44d52cac4b85103a2347435f57f6e69f75d410e240ccd86482e92c773402ef3d",
+    "attempt_02.raw.json": "d234858fa9d930d8138b692aae5ac3ea0d1b7baa9b385f97c8e85eb805ba4c34",
+    "model_calls.json": "173f890b85d0373a249dd7b5d7c753fce1c711d5b98e0e943be16e92c67c6ff1",
+    "progress.json": "38fe7d7ef5c35e079ab5d65e0df14e00151d142b47cdb09591409395a01d9364",
+    "run.json": "ee26f6e02b4e3ac8847548922c94c1a370ba6dea1c0fc6fdcf3a395caca0472a"
+  },
+  "gallery_artwork_entry_created": false,
+  "human_review": false,
+  "limitations": "Original model descriptions and revision intentions are self-reports. Both geometry attempts failed before rendering; no image or visual success is implied. Original unavailable-evaluator wording is retained unchanged. This host-model scope review is not human review or independent visual ground truth.",
+  "model_digest_as_recorded": "357c53fb659c5076de1d65ccb0b397446227b71a42be9d1603d46168015c9e4b",
+  "model_id_as_recorded": "qwen2.5:3b",
+  "originals_changed": false,
+  "public_safe_scope_review": true,
+  "rendered_png_count": 0,
+  "rendered_svg_count": 0,
+  "reviewed_at_utc": "2026-12-08T01:21:24.242260+00:00",
+  "reviewer": "Codex host-model archival review (not human)",
+  "schema": "bean.draw.failure-archive-review.v1",
+  "scope_review_method": "Authenticated current private policy and private visibility verified; every original generic drawing JSON, raw reply, prompt, receipt and filename inspected. No external or private research input; no primary journal or operational practice file exported.",
+  "source_git_sha": "0f9b8746c4f19a480759d5c1d14d04c177fd9c12",
+  "subject": "A whimsical flying dragon",
+  "subject_source": "human",
+  "task_ref": "bean-draw-practice-v1-fbc47dc11eea4e2d90bfb616b1d1bd14",
+  "verification": {
+    "image_inspection": "unavailable_no_image_was_rendered",
+    "independent_visual_verification": false,
+    "learning_improvement_verified": false,
+    "original_bounds_errors": [
+      {
+        "attempt": 1,
+        "error_reproduced": "ValueError: Drawing primitive 2 circle extends outside 0..256 canvas; bounds (left,top,right,bottom)=(50, 226, 110, 286)"
+      },
+      {
+        "attempt": 2,
+        "error_reproduced": "ValueError: Drawing primitive 2 circle extends outside 0..256 canvas; bounds (left,top,right,bottom)=(42, 226, 102, 286)"
+      }
+    ],
+    "original_hash_bindings": "verified",
+    "subject_recognition_verified": false
+  }
+}

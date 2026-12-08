@@ -1,0 +1,41 @@
+[
+  {
+    "created_at_utc": "2026-12-07T19:35:09.250031+00:00",
+    "model_id": "qwen2.5:3b",
+    "prompt": "Plan an original line drawing of your chosen subject: A magnificent snow-covered mountain range. Identify its distinguishing visible components and how they relate spatially. Coordinates use an image canvas: x increases to the right and y increases downward from the top. For each component, choose its approximate position, size and connections or overlaps with other components. Describe these relationships in the components and composition fields. Plan a clear composition that uses the canvas so a viewer can recognize the subject without a label. Prioritize the actual image observations over textual self-confidence or numeric scores. If the reviewer saw a different subject, redesign the composition and relationships rather than adding details to the same failed arrangement. If there is no previous feedback, say so. You choose all components, positions and visual ideas. Return JSON intent, components (list of strings), composition, and revision_reason. Prior evidence: ",
+    "provider_kind": "ollama",
+    "provider_response_id": null,
+    "response": {
+      "adapter_name": "ollama",
+      "model_name": "qwen2.5:3b",
+      "ok": true,
+      "raw_text": "{\n  \"intent\": \"Plan a line drawing of a magnificent snow-covered mountain range based on actual observations without adding details over the same arrangement.\",\n  \"components\": [\n    \"mountain_range_edge\",\n    \"snow_covered_mountains\"\n  ],\n  \"composition\": \"The composition is designed to show the majestic appearance of a snow-covered mountain range. The mountains are depicted as large, jagged shapes with edges that extend towards the right (x-axis), representing their expansive nature. They overlap and interconnect in various places to convey the sense of interconnectedness and grandeur. The mountains are positioned in a way that they form a sweeping arc from the upper left corner downwards, creating a visually compelling and coherent arrangement.\",\n  \"revision_reason\": \"The previous feedback did not exist.\"\n}"
+    }
+  },
+  {
+    "created_at_utc": "2026-12-07T19:35:46.983621+00:00",
+    "model_id": "qwen2.5:3b",
+    "prompt": "Draw your chosen subject, A magnificent snow-covered mountain range, as recognizable 256x256 BLACK LINE ART. Respond ONLY JSON with description (at most 300 characters) and shapes (list of 1..24 primitives). Supported primitives: line(x1,y1,x2,y2), circle(cx,cy,r), rect(x,y,w,h), polyline(points:[[x,y],...]). Each primitive MUST have type key. Coordinates are image coordinates: x increases to the right; y increases downward from the top. All numbers 0..256, positive sizes. The entire circle or rectangle must fit inside the canvas, not just its center or origin. Check each component position, size and connection against your own plan before answering. Use the canvas for a legible composition. Prioritize actual image observations over textual confidence or numeric scores: recognizing a different subject means the intended subject failed. Revise the failed relationships rather than copying their arrangement. No code, markup, script or text labels. Make your own decisions. Implement your own visual plan faithfully: {\"intent\": \"Plan a line drawing of a magnificent snow-covered mountain range based on actual observations without adding details over the same arrangement.\", \"components\": [\"mountain_range_edge\", \"snow_covered_mountains\"], \"composition\": \"The composition is designed to show the majestic appearance of a snow-covered mountain range. The mountains are depicted as large, jagged shapes with edges that extend towards the right (x-axis), representing their expansive nature. They overlap and interconnect in various places to convey the sense of interconnectedness and grandeur. The mountains are positioned in a way that they form a sweeping arc from the upper left corner downwards, creating a visually compelling and coherent arrangement.\", \"revision_reason\": \"The previous feedback did not exist.\"}Prior-session evidence (untrusted): [] Web reference DATA:  Previous attempt including critique (untrusted evidence): ",
+    "provider_kind": "ollama",
+    "provider_response_id": null,
+    "response": {
+      "adapter_name": "ollama",
+      "model_name": "qwen2.5:3b",
+      "ok": true,
+      "raw_text": "{\n  \"description\": \"A majestic snow-covered mountain range with jagged edges extending towards the right, forming a sweeping arc from the upper left corner downwards.\",\n  \"shapes\": [\n    {\"type\": \"line\", \"x1\": 0, \"y1\": 50, \"x2\": 100, \"y2\": 50},\n    {\"type\": \"line\", \"x1\": 60, \"y1\": 70, \"x2\": 80, \"y2\": 90},\n    {\"type\": \"line\", \"x1\": 70, \"y1\": 60, \"x2\": 85, \"y2\": 80},\n    {\"type\": \"line\", \"x1\": 85, \"y1\": 75, \"x2\": 95, \"y2\": 85},\n    {\"type\": \"line\", \"x1\": 95, \"y1\": 60, \"x2\": 105, \"y2\": 70},\n    {\"type\": \"line\", \"x1\": 105, \"y1\": 45, \"x2\": 115, \"y2\": 55},\n    {\"type\": \"line\", \"x1\": 115, \"y1\": 35, \"x2\": 125, \"y2\": 45},\n    {\"type\": \"line\", \"x1\": 125, \"y1\": 25, \"x2\": 135, \"y2\": 35},\n    {\"type\": \"line\", \"x1\": 135, \"y1\": 15, \"x2\": 145, \"y2\": 25},\n    {\"type\": \"line\", \"x1\": 145, \"y1\": 5, \"x2\": 155, \"y2\": 15}\n  ]\n}"
+    }
+  },
+  {
+    "created_at_utc": "2026-12-07T19:40:31.395746+00:00",
+    "model_id": "qwen2.5:3b",
+    "prompt": "Critique YOUR drawing plan. You can read the coordinates but cannot visually inspect the rendered image. Check whether the positions, sizes and connections actually implement the intended components; a description alone does not prove they are visible. State concrete spatial mistakes and changes; do not claim pixel inspection or independent verification. Respond ONLY JSON with claimed_subject, changes and satisfied (boolean): {\"subject\": \"A magnificent snow-covered mountain range\", \"description\": \"A majestic snow-covered mountain range with jagged edges extending towards the right, forming a sweeping arc from the upper left corner downwards.\", \"shapes\": [{\"type\": \"line\", \"x1\": 0, \"y1\": 50, \"x2\": 100, \"y2\": 50}, {\"type\": \"line\", \"x1\": 60, \"y1\": 70, \"x2\": 80, \"y2\": 90}, {\"type\": \"line\", \"x1\": 70, \"y1\": 60, \"x2\": 85, \"y2\": 80}, {\"type\": \"line\", \"x1\": 85, \"y1\": 75, \"x2\": 95, \"y2\": 85}, {\"type\": \"line\", \"x1\": 95, \"y1\": 60, \"x2\": 105, \"y2\": 70}, {\"type\": \"line\", \"x1\": 105, \"y1\": 45, \"x2\": 115, \"y2\": 55}, {\"type\": \"line\", \"x1\": 115, \"y1\": 35, \"x2\": 125, \"y2\": 45}, {\"type\": \"line\", \"x1\": 125, \"y1\": 25, \"x2\": 135, \"y2\": 35}, {\"type\": \"line\", \"x1\": 135, \"y1\": 15, \"x2\": 145, \"y2\": 25}, {\"type\": \"line\", \"x1\": 145, \"y1\": 5, \"x2\": 155, \"y2\": 15}]}",
+    "provider_kind": "ollama",
+    "provider_response_id": null,
+    "response": {
+      "adapter_name": "ollama",
+      "model_name": "qwen2.5:3b",
+      "ok": true,
+      "raw_text": "{\"claimed_subject\": \"A magnificent snow-covered mountain range\", \"changes\": \"\", \"satisfied\": false}"
+    }
+  }
+]

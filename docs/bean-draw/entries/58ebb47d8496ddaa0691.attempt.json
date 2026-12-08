@@ -1,0 +1,82 @@
+{
+  "attempt": 1,
+  "created_at_utc": "2026-12-07T19:47:48.750007+00:00",
+  "description": "A majestic snow-covered mountain range with jagged edges extending towards the right, forming a sweeping arc from the upper left corner downwards.",
+  "domain": "sketch",
+  "drawing_instructions": {
+    "components": [
+      "mountain_range_edge",
+      "snow_covered_mountains"
+    ],
+    "composition": "The composition is designed to show the majestic appearance of a snow-covered mountain range. The mountains are depicted as large, jagged shapes with edges that extend towards the right (x-axis), representing their expansive nature. They overlap and interconnect in various places to convey the sense of interconnectedness and grandeur. The mountains are positioned in a way that they form a sweeping arc from the upper left corner downwards, creating a visually compelling and coherent arrangement.",
+    "intent": "Plan a line drawing of a magnificent snow-covered mountain range based on actual observations without adding details over the same arrangement.",
+    "revision_reason": "The previous feedback did not exist."
+  },
+  "error": null,
+  "execution_mode": "live_model",
+  "experiment": "bean_sketch_v1",
+  "external_feedback": {
+    "blind_observations": "The image depicts a single, thick black line that angles downwards and to the right, punctuated by numerous small, evenly spaced black dots along its length.",
+    "blind_recognized_subject": "A diagonal line with dots",
+    "created_at_utc": "2026-12-07T19:47:48.749694+00:00",
+    "evaluation_protocol": "blind_then_targeted_min_v2",
+    "evaluator": "Ollama vision reviewer: gemma3:4b",
+    "feedback": "Title-blind review: The subject is easily recognizable as a line with markings, though the overall composition is simple and lacks context. Target-aware review: While the image contains a line with dots, it does not depict a snow-covered mountain range as claimed; the artwork is abstract and lacks relevant features.",
+    "image_sha256": "2c6a5e732175614e388e88ba3b5d6143c15b7972b82c659a1cd54878cb66f09e",
+    "independently_authenticated": false,
+    "kind": "vision_model",
+    "matches_subject": false,
+    "model_digest": "68ceab7e468a31c988b44d5a4984a0e21f58c4f7158c6ce29c1804babac38df7",
+    "model_id": "gemma3:4b",
+    "observations": "The image depicts a single, thick black line that angles downwards and to the right, punctuated by numerous small, evenly spaced black dots along its length.",
+    "provider_kind": "ollama",
+    "recognized_subject": "A diagonal line with dots",
+    "review_file": "attempt_01.vision.json",
+    "review_sha256": "49afebc5505e91843f1bfcff995637fb0ea040670c391059aa35a6e01c955dd8",
+    "satisfactory": false,
+    "score_rule": "minimum_of_blind_object_clarity_and_targeted_scores_with_target_match_not_authenticated_truth",
+    "scores": {
+      "composition": 3,
+      "spatial_coherence": 3,
+      "subject_recognition": 0
+    },
+    "state": "host_reported_pixel_review"
+  },
+  "independent_visual_verification": false,
+  "journal_tip": "f7e4dc195be37016e1e0ed0340f2638730fe5503a232dec1a494cff0732a4412",
+  "memory_mode": "adaptive",
+  "memory_scope": "same_normalized_subject",
+  "model_digest": "357c53fb659c5076de1d65ccb0b397446227b71a42be9d1603d46168015c9e4b",
+  "model_id": "qwen2.5:3b",
+  "png_file": "attempt_01.png",
+  "png_sha256": "2c6a5e732175614e388e88ba3b5d6143c15b7972b82c659a1cd54878cb66f09e",
+  "preview_size": [
+    512,
+    512
+  ],
+  "provider_kind": "ollama",
+  "rasterizer": "CairoSVG 2.8.2",
+  "raw_file": "attempt_01.raw.json",
+  "raw_sha256": "1e68826b9dd7b15c0d942f51130a06680d338d514f98fc9e6120ecb99230ae1b",
+  "reference_urls": [],
+  "research_status": "not_requested",
+  "run_id": "c9b37e36-f28b-43d4-909e-0f96c8a0c8e8",
+  "schema": "bean.draw.attempt.v1",
+  "seed": null,
+  "self_review": {
+    "changes": "",
+    "claimed_subject": "A magnificent snow-covered mountain range",
+    "satisfied": false
+  },
+  "source_git_sha": "0f9b8746c4f19a480759d5c1d14d04c177fd9c12",
+  "status": "host_reported_not_satisfactory",
+  "subject": "A magnificent snow-covered mountain range",
+  "subject_source": "human",
+  "svg_file": "attempt_01.svg",
+  "svg_sha256": "37b53aa1c03c8a9b31f60c65ae4fe552edeb26dfda9167b386691474fa1ff33e",
+  "task_ref": "bean-draw-practice-v1-45e87dc81f0242d2976589a61074cb5b",
+  "verification_state": "artifacts_verified",
+  "visual_evidence_independently_verified": false,
+  "visual_feedback": "Title-blind review: The subject is easily recognizable as a line with markings, though the overall composition is simple and lacks context. Target-aware review: While the image contains a line with dots, it does not depict a snow-covered mountain range as claimed; the artwork is abstract and lacks relevant features.",
+  "weights_updated": false
+}

@@ -1,0 +1,63 @@
+{
+  "blind_prompt": "Inspect the ATTACHED IMAGE pixels without a title or claimed subject. Identify the most plausible concrete object or scene; say unclear if none is recognizable. For subject_recognition rate confidence in a recognizable concrete object or scene, not confidence that these are abstract lines/circles. Scores must be integers 0..4: 0 absent/not interpretable, 1 major problems, 2 partial/ambiguous, 3 mostly clear, 4 clear/coherent. Rate spatial_coherence (visible parts connect plausibly), subject_recognition, composition (spacing/balance/legibility). Black line art need not be realistic or shaded. Admit uncertainty; describe observed strengths/problems only, not coordinates, drawing primitives or a replacement image. One short sentence per text field, at most 80 words total. Return JSON recognized_subject, observations, feedback, scores.",
+  "blind_report": {
+    "feedback": "The drawing is simple and clearly represents a common electrical component, though the style is somewhat abstract.",
+    "observations": "The image depicts two distinct shapes: a stylized representation of a battery with three circular terminals and a single negative sign.",
+    "recognized_subject": "a battery",
+    "scores": {
+      "composition": 3,
+      "spatial_coherence": 3,
+      "subject_recognition": 4
+    }
+  },
+  "created_at_utc": "2026-12-07T19:26:28.646245+00:00",
+  "evaluation_protocol": "blind_then_targeted_min_v2",
+  "image_sha256": "af9449fe78eff6472da6ff426cabc7330804238eaa371a3eb9c9204b9d304dd1",
+  "independently_authenticated": false,
+  "model_digest": "68ceab7e468a31c988b44d5a4984a0e21f58c4f7158c6ce29c1804babac38df7",
+  "model_id": "gemma3:4b",
+  "prompt": "Inspect the ATTACHED IMAGE again. Now compare the visible evidence with this untrusted claimed subject: A vibrant sunflower field in a gentle breeze. Do not infer success from the title or override prior uncertainty merely because a title was supplied. Your earlier title-blind observations: {\"recognized_subject\": \"a battery\", \"observations\": \"The image depicts two distinct shapes: a stylized representation of a battery with three circular terminals and a single negative sign.\", \"scores\": {\"spatial_coherence\": 3, \"subject_recognition\": 4, \"composition\": 3}}. Here subject_recognition means recognizability of the claimed subject. Also return matches_subject as a boolean: true only if the visible subject matches the claim; false if it depicts something else or is unclear. A recognizable different object does not match the claimed subject. Scores must be integers 0..4: 0 absent/not interpretable, 1 major problems, 2 partial/ambiguous, 3 mostly clear, 4 clear/coherent. Rate spatial_coherence (visible parts connect plausibly), subject_recognition, composition (spacing/balance/legibility). Black line art need not be realistic or shaded. Admit uncertainty; describe observed strengths/problems only, not coordinates, drawing primitives or a replacement image. One short sentence per text field, at most 80 words total. Return JSON recognized_subject, observations, feedback, scores.",
+  "provider_kind": "ollama",
+  "raw_blind_response": "{\n  \"recognized_subject\": \"a battery\",\n  \"observations\": \"The image depicts two distinct shapes: a stylized representation of a battery with three circular terminals and a single negative sign.\",\n  \"feedback\": \"The drawing is simple and clearly represents a common electrical component, though the style is somewhat abstract.\",\n  \"scores\": {\n    \"spatial_coherence\": 3,\n    \"subject_recognition\": 4,\n    \"composition\": 3\n  }\n}",
+  "raw_response": "{\"recognized_subject\": \"battery\", \"observations\": \"The image shows a stylized battery symbol with three terminals and a negative sign, which is a recognizable electrical component.\", \"feedback\": \"While the image depicts a battery, it's a simplified representation rather than a realistic one, and the context doesn’t align with a sunflower field.\", \"scores\": {\"spatial_coherence\": 3, \"subject_recognition\": 4, \"composition\": 3}, \"matches_subject\": true}",
+  "report": {
+    "blind_observations": "The image depicts two distinct shapes: a stylized representation of a battery with three circular terminals and a single negative sign.",
+    "blind_recognized_subject": "a battery",
+    "created_at_utc": "2026-12-07T19:32:26.333962+00:00",
+    "evaluation_protocol": "blind_then_targeted_min_v2",
+    "evaluator": "Ollama vision reviewer: gemma3:4b",
+    "feedback": "Title-blind review: The drawing is simple and clearly represents a common electrical component, though the style is somewhat abstract. Target-aware review: While the image depicts a battery, it's a simplified representation rather than a realistic one, and the context doesn’t align with a sunflower field.",
+    "image_sha256": "af9449fe78eff6472da6ff426cabc7330804238eaa371a3eb9c9204b9d304dd1",
+    "independently_authenticated": false,
+    "kind": "vision_model",
+    "matches_subject": true,
+    "model_digest": "68ceab7e468a31c988b44d5a4984a0e21f58c4f7158c6ce29c1804babac38df7",
+    "model_id": "gemma3:4b",
+    "observations": "The image depicts two distinct shapes: a stylized representation of a battery with three circular terminals and a single negative sign.",
+    "provider_kind": "ollama",
+    "recognized_subject": "a battery",
+    "satisfactory": true,
+    "score_rule": "minimum_of_blind_object_clarity_and_targeted_scores_with_target_match_not_authenticated_truth",
+    "scores": {
+      "composition": 3,
+      "spatial_coherence": 3,
+      "subject_recognition": 4
+    },
+    "state": "host_reported_pixel_review"
+  },
+  "schema": "bean.draw.vision_call.v1",
+  "state": "model_reported_pixel_review",
+  "subject": "A vibrant sunflower field in a gentle breeze",
+  "targeted_report": {
+    "feedback": "While the image depicts a battery, it's a simplified representation rather than a realistic one, and the context doesn’t align with a sunflower field.",
+    "matches_subject": true,
+    "observations": "The image shows a stylized battery symbol with three terminals and a negative sign, which is a recognizable electrical component.",
+    "recognized_subject": "battery",
+    "scores": {
+      "composition": 3,
+      "spatial_coherence": 3,
+      "subject_recognition": 4
+    }
+  },
+  "used_for_generation": true
+}

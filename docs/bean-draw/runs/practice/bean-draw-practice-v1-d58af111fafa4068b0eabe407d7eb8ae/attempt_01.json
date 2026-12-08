@@ -1,0 +1,82 @@
+{
+  "attempt": 1,
+  "created_at_utc": "2026-12-07T19:20:31.234914+00:00",
+  "description": "Vibrant sunflower field with gentle breeze, depicted in black line art.",
+  "domain": "sketch",
+  "drawing_instructions": {
+    "components": [
+      "Sunflower Field Background",
+      "Sunflowers"
+    ],
+    "composition": "The composition will start with a large, sweeping arc for the background (x=0 to x=20, y=-5 to -10) representing rolling hills or land. Below this, in a gentle breeze motion (x=0 to x=30, y=-20 to -40), several sunflowers will be depicted, with their heads slightly tilted towards the right and some overlapping each other, creating a sense of movement.",
+    "intent": "Plan an original line drawing of a vibrant sunflower field in a gentle breeze.",
+    "revision_reason": "No previous feedback provided."
+  },
+  "error": null,
+  "execution_mode": "live_model",
+  "experiment": "bean_sketch_v1",
+  "external_feedback": {
+    "blind_observations": "The image depicts a simple line drawing of a lock with a keyhole, suggesting a security or access theme.",
+    "blind_recognized_subject": "Lock",
+    "created_at_utc": "2026-12-07T19:20:31.234085+00:00",
+    "evaluation_protocol": "blind_then_targeted_min_v2",
+    "evaluator": "Ollama vision reviewer: gemma3:4b",
+    "feedback": "Title-blind review: The drawing is straightforward and easily recognizable as a lock, focusing on its basic form. Target-aware review: There is absolutely no visual evidence within this image to suggest or relate to a vibrant sunflower field; the focus remains solely on the lock illustration.",
+    "image_sha256": "57af0984aaef30124feb2c91f0bbcb7d634f329324c07d07f5cb45e8ce449061",
+    "independently_authenticated": false,
+    "kind": "vision_model",
+    "matches_subject": false,
+    "model_digest": "68ceab7e468a31c988b44d5a4984a0e21f58c4f7158c6ce29c1804babac38df7",
+    "model_id": "gemma3:4b",
+    "observations": "The image depicts a simple line drawing of a lock with a keyhole, suggesting a security or access theme.",
+    "provider_kind": "ollama",
+    "recognized_subject": "Lock",
+    "review_file": "attempt_01.vision.json",
+    "review_sha256": "341662d338a2a27c7f37dcf0dc3955de0fe5b93bc6bf7d2036d0f56b57409ebc",
+    "satisfactory": false,
+    "score_rule": "minimum_of_blind_object_clarity_and_targeted_scores_with_target_match_not_authenticated_truth",
+    "scores": {
+      "composition": 3,
+      "spatial_coherence": 3,
+      "subject_recognition": 0
+    },
+    "state": "host_reported_pixel_review"
+  },
+  "independent_visual_verification": false,
+  "journal_tip": "391ab6719db2e0e42ef677a1ad96c7fae745793a40416fdf5392895b928613e5",
+  "memory_mode": "adaptive",
+  "memory_scope": "same_normalized_subject",
+  "model_digest": "357c53fb659c5076de1d65ccb0b397446227b71a42be9d1603d46168015c9e4b",
+  "model_id": "qwen2.5:3b",
+  "png_file": "attempt_01.png",
+  "png_sha256": "57af0984aaef30124feb2c91f0bbcb7d634f329324c07d07f5cb45e8ce449061",
+  "preview_size": [
+    512,
+    512
+  ],
+  "provider_kind": "ollama",
+  "rasterizer": "CairoSVG 2.8.2",
+  "raw_file": "attempt_01.raw.json",
+  "raw_sha256": "8a3f1f04d07dac7dab4c4493c54faf608f53f03784382910e226354f3fb7b3c7",
+  "reference_urls": [],
+  "research_status": "not_requested",
+  "run_id": "b41dc4c1-3203-49be-ab43-24c884bc5763",
+  "schema": "bean.draw.attempt.v1",
+  "seed": null,
+  "self_review": {
+    "changes": "",
+    "claimed_subject": "A vibrant sunflower field in a gentle breeze",
+    "satisfied": false
+  },
+  "source_git_sha": "0f9b8746c4f19a480759d5c1d14d04c177fd9c12",
+  "status": "host_reported_not_satisfactory",
+  "subject": "A vibrant sunflower field in a gentle breeze",
+  "subject_source": "human",
+  "svg_file": "attempt_01.svg",
+  "svg_sha256": "d206a4da75ae1528b0c76a650f98d6322c895f45541272b1c9ee4253454718f6",
+  "task_ref": "bean-draw-practice-v1-d58af111fafa4068b0eabe407d7eb8ae",
+  "verification_state": "artifacts_verified",
+  "visual_evidence_independently_verified": false,
+  "visual_feedback": "Title-blind review: The drawing is straightforward and easily recognizable as a lock, focusing on its basic form. Target-aware review: There is absolutely no visual evidence within this image to suggest or relate to a vibrant sunflower field; the focus remains solely on the lock illustration.",
+  "weights_updated": false
+}
