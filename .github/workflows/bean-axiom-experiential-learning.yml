@@ -38,8 +38,6 @@ jobs:
         os: [ubuntu-latest, windows-latest]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 20
-    env:
-      PYTHONPATH: ${{ github.workspace }}/axiom-src${{ runner.os == 'Windows' && ';' || ':' }}${{ github.workspace }}/ezcam-src${{ runner.os == 'Windows' && ';' || ':' }}${{ github.workspace }}/ezstimate-src
     steps:
       - uses: actions/checkout@v4
         with:
@@ -71,6 +69,11 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+      - name: Put AXIOM, EZ-CAM and EZstimate on PYTHONPATH (OS-specific separator)
+        shell: bash
+        run: >-
+          python -c "import os, sys; w = sys.argv[1]; print('PYTHONPATH=' + os.pathsep.join(os.path.join(w, d) for d in ('axiom-src', 'ezcam-src', 'ezstimate-src')))"
+          "${{ github.workspace }}" >> "$GITHUB_ENV"
       - name: Install AXIOM dependencies
         run: python -m pip install -r axiom-src/requirements.txt
       - name: Fail if any cross-repo source is missing (tests would otherwise skip)
