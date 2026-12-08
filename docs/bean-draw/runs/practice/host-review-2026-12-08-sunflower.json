@@ -1,0 +1,29 @@
+{
+  "reviewer": "Codex host image review",
+  "human_review": false,
+  "independently_authenticated": false,
+  "images": [
+    {
+      "attempt": 1,
+      "image_sha256": "772276d3b5adfa0a9a88b87fc66257a0ba3701c93f0f0a794a2a99b52256e82a",
+      "observations": "Four large outlined circles overlap in a horizontal row across the upper-middle area. Four smaller circles sit near their lower edges; another four-circle row sits separately below. A horizontal line runs along the bottom. Distinct sunflower petals, connected stems or a recognizable field are not established in this host-model inspection.",
+      "claimed_subject_established_in_host_review": false
+    },
+    {
+      "attempt": 2,
+      "image_sha256": "7d55612f2e60d6c852c89652cc77c35fede1dad88e0a6ccd431dd0813008f30c",
+      "observations": "Several large and smaller circles overlap as a central cluster, with a horizontal line crossing it. Distinct sunflower petals, connected stems or a recognizable field are not established. The layout differs from the first draft but remains an abstract circle arrangement in this host-model inspection.",
+      "claimed_subject_established_in_host_review": false
+    }
+  ],
+  "comparison_with_inspected_prior_originals": {
+    "prior_image_sha256s": [
+      "57af0984aaef30124feb2c91f0bbcb7d634f329324c07d07f5cb45e8ce449061",
+      "af9449fe78eff6472da6ff426cabc7330804238eaa371a3eb9c9204b9d304dd1"
+    ],
+    "observations": "The earlier first draft was a tiny cluster in the upper-left; the earlier second draft combined a large divided rectangle with circles. The new first draft spreads repeated circles more regularly across the canvas. This is an observed layout change, not established subject recognition or retained learning."
+  },
+  "within_run_comparison": "The second draft replaces the first draft's regular horizontal repetition with a more central overlapping cluster. Neither image clearly establishes the intended subject in host-model review; no subject-recognition or retained-learning improvement is demonstrated by this comparison.",
+  "selection_observation": "The artist selected attempt 2 and described sunflower, leaf and grass details. Those described components are not established by the actual circles-and-line image in host-model review. Selection remains the artist's textual choice, not a positive visual grade. Both actual Gemma targeted reports reject the subject, with normalized recognition zero; its spatial-coherence score decreases from 3 to 2. These model judgments are fallible.",
+  "limitations": "Host-model visual observations are separate from the artist textual critique and actual Gemma image report. No human review, authenticated visual ground truth, matched memory controls or learning benefit is established."
+}

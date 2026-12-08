@@ -4,6 +4,7 @@ Transport receipts below simulate live fields solely to exercise the existing
 curator boundary. They are never evidence of live inference or artistic skill.
 """
 from hashlib import sha256
+import gzip
 import json
 from pathlib import Path
 import sqlite3
@@ -128,6 +129,82 @@ def test_missing_provider_preserves_failure_and_last_good_without_completion(tmp
     assert practice.choose_subject(events) == practice.SUBJECTS["dragon"]
 
 
+@pytest.mark.parametrize("filename", [
+    "art.sqlite", "art.sqlite3.gz", "art.DB", "art.db-wal", "art.sqlite3-shm",
+    "art.sqlite3-journal", "art.wal.gz", "art.shm", "art.journal",
+])
+def test_existing_database_filename_blocks_before_provider(tmp_path, monkeypatch, filename):
+    site = tmp_path / "site"
+    site.joinpath("runs").mkdir(parents=True)
+    target = site / "runs" / filename
+    target.write_bytes(b"Synthetic database-name fixture only")
+    before = snapshot(site)
+    called = []
+    monkeypatch.setattr(practice, "configured_provider", lambda: called.append(True))
+    with pytest.raises(ValueError, match="Database files"):
+        practice.run_practice(db=tmp_path / "art.sqlite3", out_root=tmp_path / "originals", site=site)
+    assert not called and not (tmp_path / "art.sqlite3").exists()
+    assert not (tmp_path / "originals").exists() and snapshot(site) == before
+
+
+@pytest.mark.parametrize("compressed", [False, True])
+def test_misnamed_sqlite_payload_blocks_provider_and_manual_copy(tmp_path, monkeypatch, compressed):
+    site = tmp_path / "site"
+    site.mkdir()
+    # A synthetic signature suffices; never copy a real journal into this test.
+    payload = practice.SQLITE_HEADER + b"Synthetic non-database bytes" * 100
+    (site / "apparently-art.png").write_bytes(gzip.compress(payload) if compressed else payload)
+    before = snapshot(site)
+    called = []
+    monkeypatch.setattr(practice, "configured_provider", lambda: called.append(True))
+    with pytest.raises(ValueError, match="SQLite payload"):
+        practice.run_practice(db=tmp_path / "art.sqlite3", out_root=tmp_path / "originals", site=site)
+    monkeypatch.setattr(practice, "automated_scope_review", lambda *_: pytest.fail("Source review preceded destination guard"))
+    monkeypatch.setattr(practice.shutil, "copytree", lambda *a, **k: pytest.fail("Unsafe destination copied"))
+    with pytest.raises(ValueError, match="SQLite payload"):
+        practice.publish_run(tmp_path / "unused-source", site)
+    assert not called and snapshot(site) == before
+    assert not list(tmp_path.glob(".*.practice-stage-*"))
+
+
+def test_destination_symlink_is_rejected_before_reading_headers(tmp_path, monkeypatch):
+    site = tmp_path / "site"
+    site.mkdir()
+    target = tmp_path / "synthetic-target.txt"
+    target.write_text("Synthetic target, never to be opened")
+    try:
+        (site / "linked.txt").symlink_to(target)
+    except OSError:
+        pytest.skip("Creating symlinks unavailable on this platform")
+    monkeypatch.setattr(Path, "open", lambda *a, **k: pytest.fail("Header read before rejecting symlink"))
+    with pytest.raises(ValueError, match="symlinks"):
+        practice._check_public_gallery(site)
+
+
+def test_gzip_header_check_requests_only_sixteen_decompressed_bytes(tmp_path, monkeypatch):
+    site = tmp_path / "site"
+    site.mkdir()
+    (site / "synthetic.data").write_bytes(gzip.compress(b"Synthetic safe compressed art metadata"))
+    original = gzip.GzipFile.read1
+    sizes = []
+    def bounded(self, size=-1):
+        sizes.append(size)
+        assert size == 16
+        return original(self, size)
+    monkeypatch.setattr(gzip.GzipFile, "read1", bounded)
+    practice._check_public_gallery(site)
+    assert sizes == [16]
+
+
+def test_sqlite_signature_across_gzip_members_is_rejected(tmp_path):
+    site = tmp_path / "site"
+    site.mkdir()
+    (site / "synthetic.data").write_bytes(
+        gzip.compress(practice.SQLITE_HEADER[:4]) + gzip.compress(practice.SQLITE_HEADER[4:]))
+    with pytest.raises(ValueError, match="SQLite payload"):
+        practice._check_public_gallery(site)
+
+
 def test_scripted_provider_is_rejected_without_publishing_fixture_art(tmp_path, monkeypatch):
     monkeypatch.setattr(practice, "configured_provider", lambda: FakeModel([drawing(), review()]))
     db, archive, site = tmp_path / "art.sqlite3", tmp_path / "originals", tmp_path / "site"
@@ -215,6 +292,17 @@ def test_checked_publication_is_idempotent_and_keeps_original_bytes(tmp_path):
     assert (source / "public-review.json").read_bytes() == review_bytes
     assert all(source.joinpath(name).read_bytes() == raw for name, raw in originals.items())
     assert not list(site.rglob("*.sqlite3")) and not list(site.rglob("*.db"))
+
+
+def test_safe_existing_art_and_nondatabase_gzip_are_preserved(tmp_path):
+    source, site = tmp_path / "synthetic-source", tmp_path / "synthetic-site"
+    transport_source(source)
+    practice.publish_run(source, site, asset_base="./")
+    archive = site / "runs" / "synthetic-art-metadata.json.gz"
+    archive.write_bytes(gzip.compress(b'{"scope":"synthetic drawing metadata"}'))
+    before = snapshot(site)
+    assert practice.publish_run(source, site, asset_base="./")["added"] == 0
+    assert snapshot(site) == before
 
 
 def test_failed_attempt_raw_and_unavailable_vision_are_archived_unchanged(tmp_path):

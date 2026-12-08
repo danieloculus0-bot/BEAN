@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import argparse
 from contextlib import contextmanager
+import gzip
 import hashlib
 import json
 import os
@@ -19,6 +20,7 @@ import sqlite3
 import sys
 import tempfile
 import uuid
+import zlib
 
 ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
@@ -46,6 +48,9 @@ REQUIRED_OUTPUTS = {"run.json", "progress.json", "model_calls.json"} | {
     "attempt_%02d%s" % (attempt, suffix) for attempt in (1, 2) for suffix in (".json", ".raw.json")}
 PUBLIC_OUTPUTS = REQUIRED_OUTPUTS | {
     "attempt_%02d%s" % (attempt, suffix) for attempt in (1, 2) for suffix in (".svg", ".png", ".vision.json")}
+SQLITE_HEADER = b"SQLite format 3\0"
+DATABASE_FILENAME = re.compile(
+    r"(?:^|[._-])(?:sqlite\d*|db)(?:$|[._-])|[.-](?:wal|shm|journal)(?:\.gz)?$", re.I)
 
 
 def art_only_events(db: Path) -> list[dict]:
@@ -165,6 +170,48 @@ def _safe_paths(db: Path, out_root: Path, site: Path) -> None:
     for outer, inner in ((out_root, db), (site, db), (site, out_root), (out_root, site)):
         if inner == outer or outer in inner.parents:
             raise ValueError("Journal, original archive, and gallery must be separate")
+    _check_public_gallery(site)
+
+
+def _check_public_gallery(site: Path) -> None:
+    """Reject database payloads already present in a copied public gallery.
+
+    Inspect only file headers, including at most 16 decompressed gzip bytes.
+    A safe new source does not make an older destination safe to republish.
+    """
+    if any(part.is_symlink() for part in (site, *site.parents)):
+        raise ValueError("Gallery contains symlinks")
+    if not site.exists():
+        return
+    if not site.is_dir():
+        raise ValueError("Gallery must be a directory")
+    paths = list(site.rglob("*"))
+    # Check the whole tree before opening any headers, including directory links.
+    if any(path.is_symlink() for path in paths):
+        raise ValueError("Gallery contains symlinks")
+    for path in paths:
+        if path.is_dir():
+            continue
+        if not path.is_file():
+            raise ValueError("Gallery must contain regular files only")
+        if DATABASE_FILENAME.search(path.name):
+            raise ValueError("Database files cannot be included in a public drawing gallery")
+        with path.open("rb") as stream:
+            header = stream.read(len(SQLITE_HEADER))
+            if header.startswith(b"\x1f\x8b"):
+                stream.seek(0)
+                try:
+                    with gzip.GzipFile(fileobj=stream) as compressed:
+                        header = b""
+                        while len(header) < len(SQLITE_HEADER):
+                            chunk = compressed.read1(len(SQLITE_HEADER) - len(header))
+                            if not chunk:
+                                break
+                            header += chunk
+                except (OSError, EOFError, zlib.error) as exc:
+                    raise ValueError("Uninspectable gzip file in public drawing gallery") from exc
+            if header == SQLITE_HEADER:
+                raise ValueError("SQLite payload cannot be included in a public drawing gallery")
 
 
 def _check_public_text(value) -> None:
@@ -307,6 +354,7 @@ def _archive_reviewed_run(source: Path, stage: Path, review: Path) -> str:
 def publish_run(source: Path, site: Path, *, asset_ref="main", asset_base=None) -> dict:
     """Curate a complete sibling copy; roll back if its final rename fails."""
     source, site = Path(source), Path(site)
+    _check_public_gallery(site)
     review = automated_scope_review(source)
     site.parent.mkdir(parents=True, exist_ok=True)
     stage = Path(tempfile.mkdtemp(prefix="." + site.name + ".practice-stage-", dir=site.parent))
@@ -315,14 +363,14 @@ def publish_run(source: Path, site: Path, *, asset_ref="main", asset_base=None) 
     try:
         if site.exists():
             shutil.copytree(site, stage, dirs_exist_ok=True, symlinks=True)
-            if any(path.is_symlink() for path in stage.rglob("*")):
-                raise ValueError("Gallery contains symlinks")
+            _check_public_gallery(stage)
         else:
             stage.joinpath("index.html").write_bytes(ROOT.joinpath("docs/bean-draw/index.html").read_bytes())
         result = curate(source, stage, review=review, asset_ref=asset_ref, asset_base=asset_base)
         public_run = _archive_reviewed_run(source, stage, review)
         listing = json.loads((stage / "index.json").read_bytes())
         validate_index(stage, listing)
+        _check_public_gallery(stage)
         if not any(entry.get("origin") == "live_model_artifact_verified" for entry in listing["entries"]):
             raise ValueError("No verified artwork in staged gallery")
         if site.exists():

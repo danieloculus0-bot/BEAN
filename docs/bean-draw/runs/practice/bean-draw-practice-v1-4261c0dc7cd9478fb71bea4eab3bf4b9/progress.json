@@ -1,0 +1,29 @@
+{
+  "history": [
+    {
+      "attempt": 1,
+      "description": "A row of sunflowers with varying heights aligned horizontally across the canvas, small circles representing seeds scattered among them, soft wispy lines depicting gentle breeze flowing from right to left, background elements such as blurred leaves and soil texture, a few clouds floating in the sky above.",
+      "journal_tip": "2839da344290ecd2ebf405bf8e1f4e8547f8437b598fa599cf28ad69587ae731",
+      "metadata": "bean-draw-practice-v1-4261c0dc7cd9478fb71bea4eab3bf4b9/attempt_01.json",
+      "metadata_sha256": "dcdb93073e32fbd9ae4182b9d0a3e7d74320b162d58181512851d1dac6d3c88e",
+      "png": "bean-draw-practice-v1-4261c0dc7cd9478fb71bea4eab3bf4b9/attempt_01.png",
+      "png_sha256": "772276d3b5adfa0a9a88b87fc66257a0ba3701c93f0f0a794a2a99b52256e82a",
+      "sha256": "498c5b74105b9b50f288ee8c2e66b1a2dbaa1fc8dd93a8972ba4926d68884fd1",
+      "status": "host_reported_not_satisfactory",
+      "svg": "bean-draw-practice-v1-4261c0dc7cd9478fb71bea4eab3bf4b9/attempt_01.svg"
+    },
+    {
+      "attempt": 2,
+      "description": "A vibrant sunflower field with gentle breeze, featuring several large and small sunflowers, leaves, and grass blades. The field is composed of various sunflowers of different sizes and orientations, surrounded by smaller ones in varied positions. Leaves are placed randomly within the petals of the sunflowers. A faint horizontal breeze line runs from left to right across the composition.",
+      "journal_tip": "4bbdb89ddfc4f86ad8d379e54846da818e12a4d369c298d52dca908dfa963f50",
+      "metadata": "bean-draw-practice-v1-4261c0dc7cd9478fb71bea4eab3bf4b9/attempt_02.json",
+      "metadata_sha256": "47d251281ea328ffaf4143bbce9f8173f753edb06e499b5eedb9a0777c39e4a1",
+      "png": "bean-draw-practice-v1-4261c0dc7cd9478fb71bea4eab3bf4b9/attempt_02.png",
+      "png_sha256": "7d55612f2e60d6c852c89652cc77c35fede1dad88e0a6ccd431dd0813008f30c",
+      "sha256": "59c26a626d74e2090f5cc0d22a606df663b41065114ca8a2db91a538b2f344c2",
+      "status": "host_reported_not_satisfactory",
+      "svg": "bean-draw-practice-v1-4261c0dc7cd9478fb71bea4eab3bf4b9/attempt_02.svg"
+    }
+  ],
+  "subject": "A vibrant sunflower field in a gentle breeze"
+}

@@ -310,9 +310,11 @@ def drawing_memory_context(prior, budget=2400):
             item['self_review'] = {'changes': short(review.get('changes'), max(8, 160 // scale))}
             if type(review.get('satisfied')) is bool:
                 item['self_review']['satisfied'] = review['satisfied']
+            # Keep moderate blind/targeted reports complete before the shared
+            # budget scales summaries; the corrective sentence can be last.
             evidence = {key: short(external.get(key), max(8, limit // scale) if key in
                         ('feedback', 'observations', 'recognized_subject') else limit) for key, limit in
-                        (('feedback', 240), ('observations', 160), ('recognized_subject', 80),
+                        (('feedback', 400), ('observations', 160), ('recognized_subject', 80),
                          ('evaluator', 64), ('model_id', 64), ('model_digest', 64),
                          ('image_sha256', 64), ('evaluation_protocol', 64)) if external.get(key) is not None}
             if isinstance(external.get('scores'), dict):

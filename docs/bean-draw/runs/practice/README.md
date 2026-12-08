@@ -1,5 +1,12 @@
 # Genuine drawing practice: 7–8 December 2026
 
+Database files are excluded from the current Pages export.
+[Historical journal retention](../withheld-journals.json) records the hashes
+of 16 older drawing journals preserved unchanged in authorized private storage.
+Original artwork and receipts remain unchanged. Their prior Git history is
+unchanged too; excluding them from Pages does not erase that history. These
+historical journals must not be restored into the dedicated practice journal.
+
 These are original outputs from BEAN's Python Core and SketchLab, running on a
 Cloud workspace with real local Ollama inference. These runs were not executed
 on Contabo. The owner supplied the subjects; the model supplied all geometry.
@@ -98,3 +105,68 @@ The exact invocation was the reproduction command above with the executable
 source path changed to
 `/workspace/BEAN-coached-source/scripts/run_bean_draw_practice.py`; all arguments
 and model/provider environment values were unchanged.
+
+## 8 December, 07:06 UTC: sunflower continuation
+
+[Original run receipt](bean-draw-practice-v1-4261c0dc7cd9478fb71bea4eab3bf4b9/run.json),
+[byte/pixel audit](audit-2026-12-08-sunflower.json),
+[host image observations](host-review-2026-12-08-sunflower.json) and
+[public scope review](scope-review-2026-12-08-sunflower.json).
+Run `bec4a805-4be6-4ac9-8969-92e98280a7c0` used clean source
+`09670f02f238159d0238399919893dc26a860ea7`, the same real Qwen/Gemma model digests
+listed above, and the dedicated ART journal. Execution was in Cloud, not Contabo.
+The owner supplied the subject; Qwen supplied all geometry. Both drafts rendered.
+
+| Attempt | Original artifacts | Gemma scores: coherence / recognition / composition | Actual result |
+| --- | --- | --- | --- |
+| 1 | [PNG](bean-draw-practice-v1-4261c0dc7cd9478fb71bea4eab3bf4b9/attempt_01.png), [SVG](bean-draw-practice-v1-4261c0dc7cd9478fb71bea4eab3bf4b9/attempt_01.svg) | 3 / 0 / 3 | Rows of circles; actual targeted image review rejects the sunflower claim. |
+| 2 | [PNG](bean-draw-practice-v1-4261c0dc7cd9478fb71bea4eab3bf4b9/attempt_02.png), [SVG](bean-draw-practice-v1-4261c0dc7cd9478fb71bea4eab3bf4b9/attempt_02.svg) | 2 / 0 / 3 | Overlapping circle cluster; actual targeted image review rejects the sunflower claim. |
+
+These are unverified model scores, not human grades. Both targeted reports have
+`matches_subject=false`, forcing normalized recognition zero under v2. The
+artist selected attempt 2 and described flower, leaf and grass details; those
+details are not established by the actual image in host review. Selection is
+retained unchanged and does not establish improvement. Both textual critics
+reported `satisfied=false` with empty `changes`. The complete original artist
+calls, critiques, image reports and selection remain in the linked run folder.
+
+This run exercised the planning-memory repair: two prior sunflower records
+were actually supplied to the first plan and geometry, and the model explicitly
+acknowledged the earlier failure. The first new negative image report reached
+both revision prompts in full. The new plan cited that failure and changed the
+layout, but the second image still did not establish the intended subject.
+Feedback delivery is verified; successful recognition and retained learning are
+not. The unverified model score change is -1 / 0 / 0, not a demonstrated benefit.
+
+A separate future repair increases the feedback summary cap from 240 to 400
+characters within the unchanged 2400-character memory budget, preserving the
+late mismatch explanation in both prior moderate-length sunflower reviews.
+That change was made in the publication checkout and was **not exercised by
+these frozen-source images**. Longer recent summaries can reduce space for
+older records. No scores, original replies, geometry or weights were changed.
+No matched held-out learning/generalization result is available for this pass.
+
+A final export check also found older compressed SQLite journals in the
+preexisting gallery. Their exact bytes were retained privately before removal
+from the current export. The wrapper now rejects SQLite filenames and raw or
+gzip SQLite signatures before provider access and before publication, including
+old destination files. This guard was added after the frozen run; it does not
+change its original receipts or artwork.
+
+The dedicated journal reached 37 verified ART events and was privately backed
+up with exact remote-byte, compressed/decompressed SHA-256 and restored SQLite
+scope checks. No database is exported here. Rotation next selects mountains.
+
+Exact command used:
+
+```bash
+BEAN_REASONING_PROVIDER=ollama \
+BEAN_OLLAMA_MODEL=qwen2.5:3b \
+BEAN_OLLAMA_URL=http://127.0.0.1:11435 \
+/workspace/.venv/bin/python /workspace/BEAN-current-draw-source/scripts/run_bean_draw_practice.py \
+  --db /workspace/bean-evidence/practice.sqlite3 \
+  --out-root /workspace/bean-evidence/live-practice \
+  --site /workspace/BEAN-sunflower-publish/docs/bean-draw \
+  --vision-model gemma3:4b --backend stdlib \
+  --asset-base https://danieloculus0-bot.github.io/BEAN/bean-draw/
+```

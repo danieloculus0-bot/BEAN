@@ -1,0 +1,63 @@
+{
+  "blind_prompt": "Inspect the ATTACHED IMAGE pixels without a title or claimed subject. Identify the most plausible concrete object or scene; say unclear if none is recognizable. For subject_recognition rate confidence in a recognizable concrete object or scene, not confidence that these are abstract lines/circles. Scores must be integers 0..4: 0 absent/not interpretable, 1 major problems, 2 partial/ambiguous, 3 mostly clear, 4 clear/coherent. Rate spatial_coherence (visible parts connect plausibly), subject_recognition, composition (spacing/balance/legibility). Black line art need not be realistic or shaded. Admit uncertainty; describe observed strengths/problems only, not coordinates, drawing primitives or a replacement image. One short sentence per text field, at most 80 words total. Return JSON recognized_subject, observations, feedback, scores.",
+  "blind_report": {
+    "feedback": "The drawing focuses on the arrangement of circular forms and their intersections, suggesting an exploration of spatial relationships rather than a realistic depiction.",
+    "observations": "The image depicts several overlapping circles and lines arranged in a complex pattern on a horizontal line, creating an abstract composition.",
+    "recognized_subject": "Abstract geometric shapes",
+    "scores": {
+      "composition": 3,
+      "spatial_coherence": 3,
+      "subject_recognition": 3
+    }
+  },
+  "created_at_utc": "2026-12-08T07:34:44.354442+00:00",
+  "evaluation_protocol": "blind_then_targeted_min_v2",
+  "image_sha256": "7d55612f2e60d6c852c89652cc77c35fede1dad88e0a6ccd431dd0813008f30c",
+  "independently_authenticated": false,
+  "model_digest": "68ceab7e468a31c988b44d5a4984a0e21f58c4f7158c6ce29c1804babac38df7",
+  "model_id": "gemma3:4b",
+  "prompt": "Inspect the ATTACHED IMAGE again. Now compare the visible evidence with this untrusted claimed subject: A vibrant sunflower field in a gentle breeze. Do not infer success from the title or override prior uncertainty merely because a title was supplied. Your earlier title-blind observations: {\"recognized_subject\": \"Abstract geometric shapes\", \"observations\": \"The image depicts several overlapping circles and lines arranged in a complex pattern on a horizontal line, creating an abstract composition.\", \"scores\": {\"spatial_coherence\": 3, \"subject_recognition\": 3, \"composition\": 3}}. Here subject_recognition means recognizability of the claimed subject. Also return matches_subject as a boolean: true only if the visible subject matches the claim; false if it depicts something else or is unclear. A recognizable different object does not match the claimed subject. Scores must be integers 0..4: 0 absent/not interpretable, 1 major problems, 2 partial/ambiguous, 3 mostly clear, 4 clear/coherent. Rate spatial_coherence (visible parts connect plausibly), subject_recognition, composition (spacing/balance/legibility). Black line art need not be realistic or shaded. Admit uncertainty; describe observed strengths/problems only, not coordinates, drawing primitives or a replacement image. One short sentence per text field, at most 80 words total. Return JSON recognized_subject, observations, feedback, scores.",
+  "provider_kind": "ollama",
+  "raw_blind_response": "{\n  \"recognized_subject\": \"Abstract geometric shapes\",\n  \"observations\": \"The image depicts several overlapping circles and lines arranged in a complex pattern on a horizontal line, creating an abstract composition.\",\n  \"feedback\": \"The drawing focuses on the arrangement of circular forms and their intersections, suggesting an exploration of spatial relationships rather than a realistic depiction.\",\n  \"scores\": {\n    \"spatial_coherence\": 3,\n    \"subject_recognition\": 3,\n    \"composition\": 3\n  }\n}",
+  "raw_response": "{\"recognized_subject\": \"Abstract geometric shapes\", \"observations\": \"The image presents a complex arrangement of overlapping circles and lines forming an abstract design; it does not depict a sunflower field or any recognizable natural scene.\", \"feedback\": \"The artwork's focus on circular forms and linear connections contrasts sharply with the described subject, indicating a significant mismatch between the visual elements and the claimed subject matter.\", \"scores\": {\"spatial_coherence\": 2, \"subject_recognition\": 1, \"composition\": 3}, \"matches_subject\": false}",
+  "report": {
+    "blind_observations": "The image depicts several overlapping circles and lines arranged in a complex pattern on a horizontal line, creating an abstract composition.",
+    "blind_recognized_subject": "Abstract geometric shapes",
+    "created_at_utc": "2026-12-08T07:40:24.229998+00:00",
+    "evaluation_protocol": "blind_then_targeted_min_v2",
+    "evaluator": "Ollama vision reviewer: gemma3:4b",
+    "feedback": "Title-blind review: The drawing focuses on the arrangement of circular forms and their intersections, suggesting an exploration of spatial relationships rather than a realistic depiction. Target-aware review: The artwork's focus on circular forms and linear connections contrasts sharply with the described subject, indicating a significant mismatch between the visual elements and the claimed subject matter.",
+    "image_sha256": "7d55612f2e60d6c852c89652cc77c35fede1dad88e0a6ccd431dd0813008f30c",
+    "independently_authenticated": false,
+    "kind": "vision_model",
+    "matches_subject": false,
+    "model_digest": "68ceab7e468a31c988b44d5a4984a0e21f58c4f7158c6ce29c1804babac38df7",
+    "model_id": "gemma3:4b",
+    "observations": "The image depicts several overlapping circles and lines arranged in a complex pattern on a horizontal line, creating an abstract composition.",
+    "provider_kind": "ollama",
+    "recognized_subject": "Abstract geometric shapes",
+    "satisfactory": false,
+    "score_rule": "minimum_of_blind_object_clarity_and_targeted_scores_with_target_match_not_authenticated_truth",
+    "scores": {
+      "composition": 3,
+      "spatial_coherence": 2,
+      "subject_recognition": 0
+    },
+    "state": "host_reported_pixel_review"
+  },
+  "schema": "bean.draw.vision_call.v1",
+  "state": "model_reported_pixel_review",
+  "subject": "A vibrant sunflower field in a gentle breeze",
+  "targeted_report": {
+    "feedback": "The artwork's focus on circular forms and linear connections contrasts sharply with the described subject, indicating a significant mismatch between the visual elements and the claimed subject matter.",
+    "matches_subject": false,
+    "observations": "The image presents a complex arrangement of overlapping circles and lines forming an abstract design; it does not depict a sunflower field or any recognizable natural scene.",
+    "recognized_subject": "Abstract geometric shapes",
+    "scores": {
+      "composition": 3,
+      "spatial_coherence": 2,
+      "subject_recognition": 1
+    }
+  },
+  "used_for_generation": true
+}
