@@ -14,7 +14,7 @@ BEAN is a persistent, model-independent cognitive architecture with real Python 
 | [AXIOM manufacturing suite](https://danieloculus0-bot.github.io/Axiom_Beta/) | Public synthetic ERP sandbox and separate local beta. Offline RFQ and manufacturing judgment are tested development branches; complete installed-app and BEAN Core integration remain unqualified. |
 | [Dedicated cloud Python Core](docs/CLOUD_CORE_DEPLOYMENT_2026-11-24.md) | November 24 installation evidence; current private live service status is not established by this historical record. |
 
-**Engineering suite:** [AXIOM ERP](https://danieloculus0-bot.github.io/Axiom_Beta/erp/) · [EZ CAD](https://danieloculus0-bot.github.io/EZ-CAD/) · [EZ CAM](https://danieloculus0-bot.github.io/EZ-CAM/) · [EZstimate](https://danieloculus0-bot.github.io/EZstimate/) · [EZ FAIR](https://danieloculus0-bot.github.io/BEAN/portfolio/ez-fair/) · [All demos](https://danieloculus0-bot.github.io/BEAN/portfolio/#demos).
+**Engineering suite:** [AXIOM ERP](https://danieloculus0-bot.github.io/Axiom_Beta/erp/) · [EZ CAD](https://danieloculus0-bot.github.io/EZ-CAD/) · [EZ CAM](https://danieloculus0-bot.github.io/EZ-CAM/) · [EZ Estimate](https://danieloculus0-bot.github.io/EZstimate/) · [EZ FAIR](https://danieloculus0-bot.github.io/BEAN/portfolio/ez-fair/) · [All demos](https://danieloculus0-bot.github.io/BEAN/portfolio/#demos).
 
 The local Python Core, hosted notes adapter, GitHub checkpoint, browser demos and installed engineering applications are distinct runtimes. Links and shared design do not establish live integration. The dated sections below preserve historical milestones; consult the current build page for the latest reviewed evidence.
 
