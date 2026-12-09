@@ -1,23 +1,24 @@
 # BEAN — Behavior Enabled Avatar Node
 
-## Current build snapshot | November 24, 2026
+## Current build and public workshop | December 9, 2026
 
-**The research is moving, and the evidence is public.** BEAN is a persistent, model-independent cognitive architecture with a working local Python Core, bounded reasoning and learning mechanisms, source-linked outcomes, and real local-model execution. It is not an AGI, a conscious system, or a fully autonomous general-purpose agent.
+BEAN is a persistent, model-independent cognitive architecture with real Python Core execution, inspectable evidence and bounded learning experiments. It is not an AGI or a proven conscious system.
 
-| Latest milestone | Verified record | What remains open |
-| --- | --- | --- |
-| **Dedicated cloud Python Core** | Six-vCPU Linux VPS, 12 GB RAM, 10/10 boot-readiness checks and active, enabled service. [Deployment record](docs/CLOUD_CORE_DEPLOYMENT_2026-11-24.md). | Live database progress, integrated cognition, model providers and client links remain unverified. |
-| **Real BEAN Draw attempts** | Local Qwen2.5:3b Ollama sessions produced original model-chosen geometry, SVG/PNG outputs, raw responses and retained failure receipts. The [gallery](docs/bean-draw/index.html) separates **four live-model artifacts from two synthetic fixtures**. [Evidence](docs/bean-draw/PROOF.md) and [merge #442](https://github.com/danieloculus0-bot/BEAN/pull/442). | Drawing quality is weak and genuine artistic improvement has not been demonstrated. |
-| **Persistent ordered cognitive plans** | [Merge #440](https://github.com/danieloculus0-bot/BEAN/pull/440) adds restartable, dependency-aware steps and a synthetic interruption/resumption experiment. [Plan contract](docs/PERSISTENT_GOAL_PLANS.md). | A host authors the plan. Independent plan invention, wide transfer and automatic failure repair remain unproven. |
-| **Physical local inference** | Jetson Orin Nano Super executed local Qwen inference, logged cognition and recovered SQLite journal state. [On-device evidence](docs/JETSON_DEPLOYMENT_MILESTONE_2026-11-01.md). | The integrated vision, speech, face and motion system is not yet demonstrated end to end. |
-| **Reasoning quality controls** | Current main includes stricter fact-checking on real-model CPU smoke tests and a local [challenge preflight](docs/BEAN_CHALLENGE_PREFLIGHT.md) with persistent objections/overrides. | A test harness is not an independent reality checker; the challenge CLI is not universal host-enforced gating. |
-| **Persistent learning experiments** | Source contains tabular Q-learning, measured signed feedback, skill incubation, evidence-backed reasoning and frozen holdouts. [Learning guide](docs/BEAN_LEARNING_CORE_INTEGRATION_2026-10-22.md). | Bounded task performance is not demonstrated continual open-world learning or model-weight retraining. |
+**[Current research and build status](https://danieloculus0-bot.github.io/BEAN/status.html)** is the canonical dated evidence overview. **[All projects and demos](https://danieloculus0-bot.github.io/BEAN/portfolio/#demos)** is the canonical application directory. [Core checkpoint](https://danieloculus0-bot.github.io/BEAN/bean-demo/) · [Drawing practice](https://danieloculus0-bot.github.io/BEAN/bean-draw/) · [Research archive](https://danieloculus0-bot.github.io/BEAN/research-lab.html) · [Local Python quickstart](docs/GETTING_STARTED.md).
 
-**BEAN 3D Studio (experimental):** [Browser generator](docs/bean-3d/index.html) makes real parametric mesh STL/OBJ exports without paid services or GPUs. An optional [local TripoSR adapter](docs/bean-3d/README.md) provides image-to-3D on compatible hardware; GPU inference is not verified by CI and is not hosted on GitHub Pages.
+| Current evidence | Status |
+| --- | --- |
+| [December 9 drawing practice](https://github.com/danieloculus0-bot/BEAN/pull/595) | Merged. Original model-generated drafts and independent negative image-review receipts retained; subject recognition and artistic improvement remain unproven. |
+| [Public synthetic Core checkpoint](https://danieloculus0-bot.github.io/BEAN/bean-demo/) | Generation 115 was observed in the public manifest on December 9. The browser recomputes its receipt and retrieves the latest manifest. It is not private live Core state. |
+| [Universal experiential learning](https://github.com/danieloculus0-bot/BEAN/pull/587) | Open development PR with successful bounded transfer CI. Not merged or deployed; general-purpose learning is not established. |
+| [AXIOM manufacturing suite](https://danieloculus0-bot.github.io/Axiom_Beta/) | Public synthetic ERP sandbox and separate local beta. Offline RFQ and manufacturing judgment are tested development branches; complete installed-app and BEAN Core integration remain unqualified. |
+| [Dedicated cloud Python Core](docs/CLOUD_CORE_DEPLOYMENT_2026-11-24.md) | November 24 installation evidence; current private live service status is not established by this historical record. |
 
-**Explore:** [Current public status](https://danieloculus0-bot.github.io/BEAN/status.html) · [Research lab](https://danieloculus0-bot.github.io/BEAN/research-lab.html) · [BEAN Draw](https://danieloculus0-bot.github.io/BEAN/bean-draw/) · [Python quickstart](docs/GETTING_STARTED.md) · [Workshop](https://danieloculus0-bot.github.io/BEAN/portfolio/).
+**Engineering suite:** [AXIOM ERP](https://danieloculus0-bot.github.io/Axiom_Beta/erp/) · [EZ CAD](https://danieloculus0-bot.github.io/EZ-CAD/) · [EZ CAM](https://danieloculus0-bot.github.io/EZ-CAM/) · [EZ Estimate](https://danieloculus0-bot.github.io/EZstimate/) · [EZ FAIR](https://danieloculus0-bot.github.io/BEAN/portfolio/ez-fair/) · [All demos](https://danieloculus0-bot.github.io/BEAN/portfolio/#demos).
 
-**Runtime separation matters:** The dedicated cloud Python Core is now the primary host. The Jetson/local Python Core, the hosted JavaScript BEAN notes companion, the independent Perplexity evidence MCP, Axiom, and AIscend are distinct environments. None is implicitly connected to the home Jetson, each other, or private Core memory. Date-stamped sections later in this README preserve the original technical history and should be read as milestones, not a fresh deployment check.
+The local Python Core, hosted notes adapter, GitHub checkpoint, browser demos and installed engineering applications are distinct runtimes. Links and shared design do not establish live integration. The dated sections below preserve historical milestones; consult the current build page for the latest reviewed evidence.
+
+**BEAN 3D Studio (experimental):** [Browser generator](docs/bean-3d/index.html) · [Optional local TripoSR adapter](docs/bean-3d/README.md).
 
 ---
 
