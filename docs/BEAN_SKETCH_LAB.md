@@ -352,12 +352,19 @@ evidence, and changed image hashes or saved files never establish learning.
 
 Automatic review uses two actual-image requests: first without the claimed
 subject, then with it. Each final metric is the minimum of that dimension's
-blind and target-aware ratings. Current `blind_then_targeted_min_v2` also
+blind and target-aware ratings. Current `blind_then_targeted_min_v3` also
 requires a boolean `matches_subject`; a false value forces normalized subject
 recognition to zero and satisfaction to false. Both raw and parsed reports
-are retained, including contradictions. Historical v1 receipts remain
+are retained, including contradictions. Historical v1/v2 receipts remain
 unchanged. These rules reduce title priming but do not independently establish
 subject recognition.
+The v3 target request receives the same actual PNG and claimed subject without
+the blind request's label, observations or scores. Earlier v2 target replies
+sometimes evaluated their own blind hypothesis instead of the claimed subject;
+removing that input addresses an avoidable anchoring risk, not a demonstrated
+causal explanation or evaluator-quality improvement. Existing frozen-source
+runs remain v2 and do not exercise this future repair. Both image calls and
+the conservative minimum/false-match score rules are unchanged.
 A pilot false positive remains in the evidence rather than being overwritten.
 Benchmark comparisons require the same evaluator model, digest and protocol,
 and verify the separate vision receipt and its score derivation.

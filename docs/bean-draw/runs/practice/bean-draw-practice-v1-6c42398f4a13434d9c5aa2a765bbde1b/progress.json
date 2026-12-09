@@ -1,0 +1,29 @@
+{
+  "history": [
+    {
+      "attempt": 1,
+      "description": "The composition features a series of sunflower fields arranged in a gentle breeze. The composition is organized into several circles and lines that represent the petals and stems of the sunflowers respectively, with each circle positioned along horizontal lines to depict overlapping and flowing nature of the breeze. Vertical lines connect the circular representations of sunflower petals, creating a sense of continuity and motion.",
+      "journal_tip": "da5fbc8ca3c2dbf2241b35c0d4fb1fb6c62efdf91e2f9dc3fef018010102ffb2",
+      "metadata": "bean-draw-practice-v1-6c42398f4a13434d9c5aa2a765bbde1b/attempt_01.json",
+      "metadata_sha256": "06cbbfe1160071a3bdb631ef20211ecef13f1784512a24f7c90f4234672fa868",
+      "png": "bean-draw-practice-v1-6c42398f4a13434d9c5aa2a765bbde1b/attempt_01.png",
+      "png_sha256": "79c3eea25e47da8ba3137171606743833e590faead32da79367475a577508e83",
+      "sha256": "156afe6a0cdd447b8528af0503a9779b77b733a9ae279426d1be6d2541feb04c",
+      "status": "host_reported_not_satisfactory",
+      "svg": "bean-draw-practice-v1-6c42398f4a13434d9c5aa2a765bbde1b/attempt_01.svg"
+    },
+    {
+      "attempt": 2,
+      "description": "A vibrant sunflower field in a gentle breeze depicted as an abstract radial pattern of interconnected circles and lines.",
+      "journal_tip": "2ddd848e1897e372e28a3632761e56dbc5cd48232beaa9d4495a3d0506b33237",
+      "metadata": "bean-draw-practice-v1-6c42398f4a13434d9c5aa2a765bbde1b/attempt_02.json",
+      "metadata_sha256": "2e9325a2daf96fcd56ec04e8ee528f2ec24d740a5634cf01f7268b0fd6633eef",
+      "png": "bean-draw-practice-v1-6c42398f4a13434d9c5aa2a765bbde1b/attempt_02.png",
+      "png_sha256": "76fb902a7f2c7dd2ce4a6f0ed94fadf9c77605e6dc8c8beb70a1b8e8b6786ccf",
+      "sha256": "3bd7c5de6260729097eb4a6a652c2bd6f90ddcb112d382c6164d636835cde194",
+      "status": "host_reported_not_satisfactory",
+      "svg": "bean-draw-practice-v1-6c42398f4a13434d9c5aa2a765bbde1b/attempt_02.svg"
+    }
+  ],
+  "subject": "A vibrant sunflower field in a gentle breeze"
+}
