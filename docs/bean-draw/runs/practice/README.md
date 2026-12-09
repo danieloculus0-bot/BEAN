@@ -234,3 +234,74 @@ BEAN_OLLAMA_URL=http://127.0.0.1:11435 \
   --vision-model gemma3:4b --backend stdlib \
   --asset-base https://danieloculus0-bot.github.io/BEAN/bean-draw/
 ```
+
+## 9 December, 01:12 UTC: dragon continuation
+
+[Original run receipt](bean-draw-practice-v1-32941e17e74748cab2e46b6387aecffb/run.json),
+[byte/pixel audit](audit-2026-12-09-dragon.json),
+[host image observations](host-review-2026-12-09-dragon.json) and
+[public scope review](scope-review-2026-12-09-dragon.json).
+Run `0ee746a3-47fd-4491-a26c-2ed88a06cc78` executed 01:12–01:24 UTC in Cloud
+at clean source `e08d407a1671024d1bed92c93d46182fb1e955eb`, with the real
+Qwen artist and Gemma PNG reviewer digests listed above. The owner supplied
+the dragon subject; Qwen chose all geometry. Both original drafts rendered.
+
+| Attempt | Original artifacts | Gemma scores: coherence / recognition / composition | Actual observations |
+| --- | --- | --- | --- |
+| 1 | [PNG](bean-draw-practice-v1-32941e17e74748cab2e46b6387aecffb/attempt_01.png), [SVG](bean-draw-practice-v1-32941e17e74748cab2e46b6387aecffb/attempt_01.svg) | 2 / 0 / 2 | Three circles and short strokes; no recognizable flying dragon established in host-model review. |
+| 2 | [PNG](bean-draw-practice-v1-32941e17e74748cab2e46b6387aecffb/attempt_02.png), [SVG](bean-draw-practice-v1-32941e17e74748cab2e46b6387aecffb/attempt_02.svg) | 3 / 0 / 3 | Same coordinates and layout, with a duplicate stroke removed; intended subject still not established. |
+
+Both actual image reviews identify a bicycle and reject the dragon claim with
+`matches_subject=false`; v2 normalizes recognition to zero. The bicycle label
+and other scores are fallible model judgments, not authenticated ground truth.
+The modest numeric increases do not establish artistic improvement. The second
+geometry is exactly the first six primitives of attempt 1; its seventh primitive
+was a duplicate. Changed PNG hashes do not imply a new composition.
+
+Both textual critics report `satisfied=false` with empty `changes`. The artist
+selected attempt 2 and claimed a recognizable flying dragon in Chinese. That
+claim is unsupported by host image inspection and both image-model reports.
+The original selection, all seven artist replies and both image reports remain
+unchanged; no human or independently authenticated visual evaluation occurred.
+
+This genuine run exercised PR #591's renderer constraints in both planning
+prompts. Four prior dragon failures reached planning and geometry in an exact
+1508-character context. A preflight audit found that the 120-character error
+summary clipped legal-coordinate guidance from the two recent bounds failures,
+despite room in the shared budget. The complete 1945-character current
+correction, including the negative image report, reached both revision prompts.
+The new plan nevertheless focused on old bounds failures rather than the
+current subject mismatch. Delivery worked; useful recognition-driven revision
+was not established.
+
+Both new drafts pass bounds and render, whereas the four preceding retained
+dragon attempts failed bounds without PNGs. Source changed and there are no
+matched controls, so this does not establish a causal planner or memory benefit.
+No artistic improvement, retained learning, generalization or weight update is
+claimed.
+
+A separate future repair retains up to 400 error characters within the same
+2400-character shared budget, keeping newest records first and shortening or
+dropping older records when necessary. The four original prior dragon errors
+fit intact in 1660 characters under that repair; it does not invent missing
+guidance in the oldest errors. A separate-process regression checks full bounds
+guidance reaching planning and geometry without modifying original trials.
+These frozen-source images do **not** exercise the error-summary repair.
+
+The dedicated journal reached 49 verified ART events and passed private exact
+remote-byte, compressed/decompressed hash and actual SQLite ART-only restore
+checks. No database is exported. Rotation next selects sunflower.
+
+Exact command used, from the recorded clean source:
+
+```bash
+BEAN_REASONING_PROVIDER=ollama \
+BEAN_OLLAMA_MODEL=qwen2.5:3b \
+BEAN_OLLAMA_URL=http://127.0.0.1:11435 \
+/workspace/.venv/bin/python /workspace/BEAN-current-draw-source/scripts/run_bean_draw_practice.py \
+  --db /workspace/bean-evidence/practice.sqlite3 \
+  --out-root /workspace/bean-evidence/live-practice \
+  --site /workspace/BEAN-dragon-publish/docs/bean-draw \
+  --vision-model gemma3:4b --backend stdlib \
+  --asset-base https://danieloculus0-bot.github.io/BEAN/bean-draw/
+```
