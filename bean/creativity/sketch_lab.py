@@ -303,7 +303,7 @@ def drawing_memory_context(prior, budget=2400):
         # Shrink individual quoted fields if needed, never slice serialized JSON.
         for scale in (1, 2, 4, 8, 16):
             item = {key: short(trial.get(key), limit if key != 'error' else max(8, limit // scale))
-                    for key, limit in (('subject', 120), ('task_ref', 120), ('status', 100), ('error', 120))}
+                    for key, limit in (('subject', 120), ('task_ref', 120), ('status', 100), ('error', 400))}
             item['summarized'] = True
             if type(trial.get('attempt')) is int:
                 item['attempt'] = trial['attempt']

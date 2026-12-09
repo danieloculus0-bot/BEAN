@@ -379,6 +379,12 @@ previous 240-character cap cut off a late target-aware mismatch explanation
 in a retained sunflower review. The total budget remains 2400 characters;
 longer recent feedback can leave less room for older records. This is a
 repair to the evidence passed to the model; it does not establish artistic learning.
+Validation errors also retain up to 400 characters before budget scaling.
+The earlier 120-character error cap removed computed legal-coordinate intervals
+from retained bounds failures even when the shared budget had room. The budget
+remains 2400 characters; longer recent errors can shorten or displace older
+records. Frozen-source runs and their original errors remain unchanged, and
+this recall repair alone does not establish better drawing or retained learning.
 An older implementation sliced an oldest-first serialized string; it cut off
 fresh feedback and invalidated the adaptive-versus-frozen exposure test. Those
 original runs and the audit remain retained. Later matched comparisons must

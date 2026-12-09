@@ -1,0 +1,29 @@
+{
+  "history": [
+    {
+      "attempt": 1,
+      "description": "A whimsical flying dragon with a simplified and centered composition using black line art, ensuring all elements fit within the 256x256 canvas.",
+      "journal_tip": "bd70e5e40c287a7f234cddd5676ac3dd32f66fff39f344a63360e34a517b1f06",
+      "metadata": "bean-draw-practice-v1-32941e17e74748cab2e46b6387aecffb/attempt_01.json",
+      "metadata_sha256": "4e1cb50cce694c99b5f8abfb590434e0375845a7b97997a4bfeea15c070dbfb4",
+      "png": "bean-draw-practice-v1-32941e17e74748cab2e46b6387aecffb/attempt_01.png",
+      "png_sha256": "722abc7a831243faacbac71beb91ba0aad35cc612a5d7e4ba21e16132a9e8d4b",
+      "sha256": "926cc16ed5f615c87b8e2dcdbc93878a5882e30fcbf7a0f54ad05401a90c838e",
+      "status": "host_reported_not_satisfactory",
+      "svg": "bean-draw-practice-v1-32941e17e74748cab2e46b6387aecffb/attempt_01.svg"
+    },
+    {
+      "attempt": 2,
+      "description": "A whimsical flying dragon composed of three lines forming the body and wings, two circles for the eyes, all within the canvas bounds.",
+      "journal_tip": "9129f904884a3188a4475926482fac3237c3c34100bb04cc211a87e759640418",
+      "metadata": "bean-draw-practice-v1-32941e17e74748cab2e46b6387aecffb/attempt_02.json",
+      "metadata_sha256": "2b4d21154c54dd592dca788205e9560aa33c43bf30ea60899d0be86e94ab5ba3",
+      "png": "bean-draw-practice-v1-32941e17e74748cab2e46b6387aecffb/attempt_02.png",
+      "png_sha256": "4b41bd120cc7d3d8e93a66016688432446b1d9c68109595c436c7e00d37b53a1",
+      "sha256": "1fe10cd7c73668707755456562693fd8b16a4c0275fdc90a4d706f0094a933e9",
+      "status": "host_reported_not_satisfactory",
+      "svg": "bean-draw-practice-v1-32941e17e74748cab2e46b6387aecffb/attempt_02.svg"
+    }
+  ],
+  "subject": "A whimsical flying dragon"
+}

@@ -1,0 +1,32 @@
+{
+  "authenticated_policy_read": true,
+  "automated_assistance": "Existing generic-scope/security checks assist the contextual review; they are not human review or a general confidentiality classifier. The authoritative private policy was retrieved in ephemeral tool data without printing or copying its restricted list.",
+  "files_sha256": {
+    "attempt_01.json": "4e1cb50cce694c99b5f8abfb590434e0375845a7b97997a4bfeea15c070dbfb4",
+    "attempt_01.png": "722abc7a831243faacbac71beb91ba0aad35cc612a5d7e4ba21e16132a9e8d4b",
+    "attempt_01.raw.json": "799c964e58bbe46a5ad1c7f89e182d273ed83bbe1159ac9e7a5582807f41b303",
+    "attempt_01.svg": "926cc16ed5f615c87b8e2dcdbc93878a5882e30fcbf7a0f54ad05401a90c838e",
+    "attempt_01.vision.json": "5393cdc20d0fce9e4eafb48d3926a2062ae5da501d83fa4e4d0e1e6f81a276bb",
+    "attempt_02.json": "2b4d21154c54dd592dca788205e9560aa33c43bf30ea60899d0be86e94ab5ba3",
+    "attempt_02.png": "4b41bd120cc7d3d8e93a66016688432446b1d9c68109595c436c7e00d37b53a1",
+    "attempt_02.raw.json": "967bcb0d7e1901b7b0f016c939787899a84f61b32ba0c351252ee8345c290ce8",
+    "attempt_02.svg": "1fe10cd7c73668707755456562693fd8b16a4c0275fdc90a4d706f0094a933e9",
+    "attempt_02.vision.json": "9a0dcec087911b74a44bc94bdf1ac67f7d96065d877a3826b2158510ad012d5f",
+    "model_calls.json": "546e0bcf6c554ef188bc5f704cbe7c97df7b232b77603e0fa759a0f9f0bed055",
+    "progress.json": "88a9b2b0d5cc123cdb6712c2d9f5aa7a300d162ebba9e8f1f47405497fd106a0",
+    "public-review.json": "9a8820bcaff12359b2a6af7c12f4add6c0f249ff631f4f1a900c0810916630e4",
+    "run.json": "ef846d53e9d7fe764df771470f9f96baedbfedc57a9672910b9745fa8b3344f8"
+  },
+  "human_review": false,
+  "limitations": "This is a scoped host-model review of these actual generic drawing inputs and artifacts, not human approval or independently authenticated visual truth.",
+  "original_pngs_directly_viewed": 2,
+  "public_original_files_reviewed": 14,
+  "public_safe_for_scoped_generic_drawing_export": true,
+  "repository_visibility_verified": "private",
+  "review_scope": "All completed original public JSON/SVG outputs, including all artist and evaluator replies, actual prompts, filenames, sidecars, Chinese selection reply, run/progress and automated review; both original PNGs directly inspected. The local operational practice record, runtime-resource preflight receipt and database are excluded.",
+  "reviewed_at_utc": "2026-12-09T01:26:17.665131+00:00",
+  "reviewer": "Codex host-model artifact scope review",
+  "schema": "bean.draw.host_scope_review.v1",
+  "scope_checks": "Inputs and outputs remain within the owner-selected generic dragon drawing experiment. No online research, primary Core history, employer/client/personnel/ERP material, credentials or machine configuration is exported. The allowed inventory, bounded generic-text checks, SVG security, PNG decoding and exact byte hashes were checked; contextual review considered all actual model replies and retained prior generic drawing context.",
+  "text_files_inspected": 12
+}
