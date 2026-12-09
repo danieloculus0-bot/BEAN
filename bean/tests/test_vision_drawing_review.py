@@ -89,7 +89,7 @@ def test_actual_png_bytes_sent_and_review_identity_retained(pixel_preview, monke
     assert "a synthetic test object" not in first_prompt
     assert "without a title or claimed subject" in first_prompt
     assert "a synthetic test object" in second_prompt
-    assert "A black diagonal mark on a white canvas" in second_prompt
+    assert "A black diagonal mark on a white canvas" not in second_prompt
     assert "matches_subject" not in sent[0]["schema"]["properties"]
     assert sent[1]["schema"]["properties"]["matches_subject"] == {"type": "boolean"}
     assert "matches_subject" in sent[1]["schema"]["required"]
@@ -113,7 +113,7 @@ def test_actual_png_bytes_sent_and_review_identity_retained(pixel_preview, monke
     assert json.loads(retained["raw_blind_response"])["scores"] == result["scores"]
     assert retained["blind_report"]["observations"] == result["observations"]
     assert retained["targeted_report"]["scores"] == result["scores"]
-    assert result["evaluation_protocol"] == "blind_then_targeted_min_v2"
+    assert result["evaluation_protocol"] == "blind_then_targeted_min_v3"
     assert result["score_rule"] == "minimum_of_blind_object_clarity_and_targeted_scores_with_target_match_not_authenticated_truth"
     assert result["matches_subject"] is False
     normalized = validate_feedback(result, pixel_preview)
@@ -123,6 +123,54 @@ def test_actual_png_bytes_sent_and_review_identity_retained(pixel_preview, monke
     assert normalized["blind_recognized_subject"] == result["recognized_subject"]
     assert normalized["blind_observations"] == result["observations"]
     assert normalized["matches_subject"] is False
+
+
+def test_target_request_does_not_depend_on_blind_hypothesis_or_scores(pixel_preview, monkeypatch):
+    """Synthetic review replies vary; the target gets only the same image/claim."""
+    requests = []
+    for index, score in enumerate((1, 4)):
+        blind = {"recognized_subject": f"SYNTHETIC_BLIND_LABEL_{index}",
+                 "observations": f"SYNTHETIC_BLIND_OBSERVATION_{index}",
+                 "feedback": f"SYNTHETIC_BLIND_FEEDBACK_{index}",
+                 "scores": {"spatial_coherence": score,
+                            "subject_recognition": score, "composition": score}}
+        target = synthetic_target_report()
+        calls = install_synthetic_vision_transport(monkeypatch, reply=target, blind_reply=blind)
+        png = pixel_preview.with_name(f"synthetic-review-{index}.png")
+        png.write_bytes(pixel_preview.read_bytes())
+        result = OllamaVisionReviewer("synthetic-vision-fixture")(png, "a synthetic claimed subject")
+        sent = [body for route, body in calls if route == "chat_json"]
+        assert len(sent) == 2
+        for request in sent:
+            assert len(request["messages"]) == 1
+            assert b64decode(request["messages"][0]["images"][0]) == png.read_bytes()
+        target_prompt = sent[1]["messages"][0]["content"]
+        assert "a synthetic claimed subject" in target_prompt
+        assert "a synthetic claimed subject" not in sent[0]["messages"][0]["content"]
+        assert all(blind[key] not in target_prompt for key in
+                   ("recognized_subject", "observations", "feedback"))
+        assert '"scores"' not in target_prompt
+        assert result["scores"]["subject_recognition"] == 0
+        assert result["satisfactory"] is False
+        assert result["scores"]["composition"] == score
+        record = json.loads(png.with_suffix(".vision.json").read_text())
+        assert record["blind_report"] == blind
+        assert record["targeted_report"] == target
+        requests.append(sent[1])
+    assert requests[0] == requests[1], "Blind replies must not condition the target request"
+
+
+@pytest.mark.parametrize("value", [None, 0, "false"])
+def test_v3_feedback_requires_explicit_boolean_target_match(pixel_preview, monkeypatch, value):
+    install_synthetic_vision_transport(monkeypatch)
+    result = OllamaVisionReviewer("synthetic-vision-fixture")(pixel_preview, "a synthetic claim")
+    result["evaluation_protocol"] = "blind_then_targeted_min_v3"
+    if value is None:
+        result.pop("matches_subject")
+    else:
+        result["matches_subject"] = value
+    with pytest.raises(ValueError, match="Target match must be a boolean"):
+        validate_feedback(result, pixel_preview)
 
 
 @pytest.mark.parametrize("available,vision,reason", [
@@ -220,7 +268,7 @@ def test_explicit_target_match_controls_recognition_and_binds_receipt(
     assert result["matches_subject"] is matches
     assert result["independently_authenticated"] is False
     record = json.loads(png.with_suffix(".vision.json").read_text())
-    assert record["evaluation_protocol"] == "blind_then_targeted_min_v2"
+    assert record["evaluation_protocol"] == "blind_then_targeted_min_v3"
     assert json.loads(record["raw_response"]) == record["targeted_report"] == target
     assert json.loads(record["raw_blind_response"]) == record["blind_report"] == blind
     assert record["targeted_report"]["scores"]["subject_recognition"] == 4
@@ -245,10 +293,11 @@ def test_missing_or_nonboolean_target_match_is_unavailable(
     assert "report" not in record
 
 
+@pytest.mark.parametrize("evaluation_protocol", ["blind_then_targeted_min_v2", "blind_then_targeted_min_v3"])
 @pytest.mark.parametrize("tamper", ["recognition", "satisfactory", "match_binding",
                                     "missing_match", "nonboolean_match", "feedback_match_type"])
-def test_v2_receipt_recomputes_target_mismatch_after_hash_rebinding(
-        pixel_preview, monkeypatch, tamper):
+def test_target_match_receipt_recomputes_mismatch_after_hash_rebinding(
+        pixel_preview, monkeypatch, tamper, evaluation_protocol):
     target = synthetic_target_report()
     install_synthetic_vision_transport(monkeypatch, reply=target)
     png = pixel_preview.with_name("attempt_01.png")
@@ -256,6 +305,17 @@ def test_v2_receipt_recomputes_target_mismatch_after_hash_rebinding(
     result = OllamaVisionReviewer("synthetic-vision-fixture")(png, "a synthetic coast")
     receipt = png.with_suffix(".vision.json")
     record = json.loads(receipt.read_text())
+    # Construct an explicitly synthetic historical v2 or current v3 receipt;
+    # never rewrite a genuine archived model receipt.
+    for value in (record, record["report"], result):
+        value["evaluation_protocol"] = evaluation_protocol
+    receipt.write_text(json.dumps(record))
+    result["review_sha256"] = file_hash(receipt)
+    row = {"attempt": 1, "subject": "a synthetic coast", "png_sha256": file_hash(png),
+           "external_feedback": result}
+    original_bytes = receipt.read_bytes()
+    _validate_vision_receipt(row, png.parent, "synthetic-vision-fixture")
+    assert receipt.read_bytes() == original_bytes
     if tamper == "recognition":
         for report in (record["report"], result):
             report["scores"]["subject_recognition"] = 4
@@ -344,7 +404,7 @@ def test_title_bias_cannot_raise_score_above_blind_object_clarity(pixel_preview,
     assert len(sent) == 2
     assert "a synthetic test dragon" not in sent[0]["messages"][0]["content"]
     assert "a synthetic test dragon" in sent[1]["messages"][0]["content"]
-    assert "Disconnected abstract marks." in sent[1]["messages"][0]["content"]
+    assert "Disconnected abstract marks." not in sent[1]["messages"][0]["content"]
     assert sent[0]["messages"][0]["images"] == sent[1]["messages"][0]["images"]
     evidence = json.loads(pixel_preview.with_suffix(".vision.json").read_text())
     assert json.loads(evidence["raw_blind_response"]) == blind
@@ -352,7 +412,7 @@ def test_title_bias_cannot_raise_score_above_blind_object_clarity(pixel_preview,
     assert evidence["blind_report"] == blind
     assert evidence["targeted_report"] == biased_target
     assert evidence["report"]["scores"] == result["scores"]
-    assert evidence["report"]["evaluation_protocol"] == "blind_then_targeted_min_v2"
+    assert evidence["report"]["evaluation_protocol"] == "blind_then_targeted_min_v3"
 
 
 def test_failed_second_pass_retains_first_pass_without_claiming_final_review(pixel_preview, monkeypatch):

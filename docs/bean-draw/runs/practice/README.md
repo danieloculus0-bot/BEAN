@@ -305,3 +305,79 @@ BEAN_OLLAMA_URL=http://127.0.0.1:11435 \
   --vision-model gemma3:4b --backend stdlib \
   --asset-base https://danieloculus0-bot.github.io/BEAN/bean-draw/
 ```
+
+## 9 December, 07:13 UTC: sunflower continuation
+
+[Original run receipt](bean-draw-practice-v1-6c42398f4a13434d9c5aa2a765bbde1b/run.json),
+[byte/pixel audit](audit-2026-12-09-sunflower-0706.json),
+[host image observations](host-review-2026-12-09-sunflower-0706.json) and
+[public scope review](scope-review-2026-12-09-sunflower-0706.json).
+Run `e4ea5cfb-bcc8-48b9-b5f9-0ae5b3bc6fa1` executed 07:13–07:30 UTC in Cloud
+at clean source `aa8f5909b6b75d50cfb92a84146ba8202f199d41`, using the same real
+Qwen/Gemma digests listed above. The owner supplied the sunflower subject;
+Qwen supplied all geometry. Both original SVG/PNG drafts rendered.
+
+| Attempt | Original artifacts | Gemma scores: coherence / recognition / composition | Actual observations |
+| --- | --- | --- | --- |
+| 1 | [PNG](bean-draw-practice-v1-6c42398f4a13434d9c5aa2a765bbde1b/attempt_01.png), [SVG](bean-draw-practice-v1-6c42398f4a13434d9c5aa2a765bbde1b/attempt_01.svg) | 2 / 0 / 3 | Diagonal short strokes and four large overlapping circles; no sunflower field established in host-model review. |
+| 2 | [PNG](bean-draw-practice-v1-6c42398f4a13434d9c5aa2a765bbde1b/attempt_02.png), [SVG](bean-draw-practice-v1-6c42398f4a13434d9c5aa2a765bbde1b/attempt_02.svg) | 3 / 0 / 3 | Same circle coordinates and a shorter sequence of earlier strokes; intended subject still not established. |
+
+The first plan lists 30 primitives, including two circles that would exceed
+the right edge if rendered literally. Its actual geometry reply contains 24
+valid primitives. The second reply contains 16 unchanged-coordinate primitives
+from the first: 12 earlier diagonal strokes and the same four circles. Eight
+strokes were removed; no new coordinates or subject features were added.
+Its own five-component revised plan is not faithfully implemented either.
+Both original plans and geometry replies remain unchanged.
+
+Both actual Gemma reviews have `matches_subject=false`, forcing normalized
+recognition zero under v2. The first labels the image a spiral staircase;
+even its target-aware feedback discusses staircase function instead of
+sunflower evidence. The second labels it stacked concentric circles and
+explicitly rejects the sunflower claim, despite raw targeted recognition 4.
+These labels and scores are fallible model judgments. The actual circles have
+equal radii and offset centers, not increasing radii or a shared center.
+
+Both textual critics report `satisfied=false` with empty `changes`. The artist
+selected attempt 2, claiming increasing circle sizes, seeds, stems and breeze
+details unsupported by the geometry and host image review. All seven original
+artist replies, both image reports and selection are retained. No human or
+independently authenticated visual evaluation occurred. The one-point model
+coherence increase does not establish artistic improvement.
+
+Four prior sunflower trials were available; the bounded context retained the
+two newest in 2398 of 2400 characters. The latest feedback was shortened from
+409 to 400 characters, and the older from 331 to 200; both retain structured
+`matches_subject=false` and recognition zero. The complete 3036-character
+current correction reached both revision prompts. This verifies delivery,
+not helpful use, retained learning or generalization. No model weights changed
+and no matched held-out controls ran in this pass.
+
+A separate future repair removes the blind review's hypothesis and scores
+from the target-aware request. Earlier target replies sometimes evaluated
+their own blind label instead of the requested subject. The new conditioning
+is labeled `blind_then_targeted_min_v3`; it retains both actual PNG requests,
+minimum score aggregation and false-match recognition zero. Historical v1/v2
+receipts remain unchanged and readable; mixed protocol comparisons remain
+ineligible. This addresses an avoidable anchoring risk, not a proven causal
+explanation or demonstrated review-quality improvement. These frozen-source
+drafts and their v2 reviews do **not** exercise the future v3 repair.
+
+The dedicated journal reached 55 verified ART events. Its private checkpoint
+passed exact remote-byte, compressed/decompressed hash and actual SQLite
+ART-only restore checks. No database or machine-resource receipt is exported.
+Rotation next selects mountains.
+
+Exact command used, from the recorded clean source:
+
+```bash
+BEAN_REASONING_PROVIDER=ollama \
+BEAN_OLLAMA_MODEL=qwen2.5:3b \
+BEAN_OLLAMA_URL=http://127.0.0.1:11435 \
+/workspace/.venv/bin/python /workspace/BEAN-current-draw-source/scripts/run_bean_draw_practice.py \
+  --db /workspace/bean-evidence/practice.sqlite3 \
+  --out-root /workspace/bean-evidence/live-practice \
+  --site /workspace/BEAN-sunflower-publish-20261209-0706/docs/bean-draw \
+  --vision-model gemma3:4b --backend stdlib \
+  --asset-base https://danieloculus0-bot.github.io/BEAN/bean-draw/
+```

@@ -269,14 +269,15 @@ def _validate_vision_receipt(row, folder, requested_vision_model=None):
         if any(decoded.get(key) != report.get(key) for key in
                 ("recognized_subject", "observations", "feedback", "scores")):
             raise ValueError("Raw visual model response does not match retained review")
-    elif protocol_name in ("blind_then_targeted_min_v1", "blind_then_targeted_min_v2"):
+    elif protocol_name in ("blind_then_targeted_min_v1", "blind_then_targeted_min_v2",
+                          "blind_then_targeted_min_v3"):
         blind = read_response("raw_blind_response")
         targeted = read_response("raw_response")
         if blind != record.get("blind_report") or targeted != record.get("targeted_report"):
             raise ValueError("Raw and retained blind/targeted model reports disagree")
         final_scores = {key: min(blind["scores"][key], targeted["scores"][key]) for key in METRICS}
         score_rule = "minimum_of_blind_object_clarity_and_targeted_scores_not_authenticated_truth"
-        if protocol_name == "blind_then_targeted_min_v2":
+        if protocol_name in ("blind_then_targeted_min_v2", "blind_then_targeted_min_v3"):
             if (type(targeted.get("matches_subject")) is not bool
                     or report.get("matches_subject") is not targeted["matches_subject"]
                     or feedback.get("matches_subject") is not targeted["matches_subject"]):
