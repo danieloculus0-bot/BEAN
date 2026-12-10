@@ -7,15 +7,15 @@
 | Latest milestone | Verified record | What remains open |
 | --- | --- | --- |
 | **Dedicated cloud Python Core** | Six-vCPU Linux VPS, 12 GB RAM, 10/10 boot-readiness checks and active, enabled service. [Deployment record](docs/CLOUD_CORE_DEPLOYMENT_2026-11-24.md). | Live database progress, integrated cognition, model providers and client links remain unverified. |
-| **Real BEAN Draw attempts** | Local Qwen2.5:3b Ollama sessions produced original model-chosen geometry, SVG/PNG outputs, raw responses and retained failure receipts. The [gallery](docs/bean-draw/index.html) separates **four live-model artifacts from two synthetic fixtures**. [Evidence](docs/bean-draw/PROOF.md) and [merge #442](https://github.com/danieloculus0-bot/BEAN/pull/442). | Drawing quality is weak and genuine artistic improvement has not been demonstrated. |
+| **Real BEAN Draw attempts** | Local Qwen2.5:3b Ollama sessions produced original model-chosen geometry, SVG/PNG outputs, raw responses and retained failure receipts. The gallery separates **four live-model artifacts from two synthetic fixtures**. [Evidence](docs/bean-draw/PROOF.md) and [merge #442](https://github.com/danieloculus0-bot/BEAN/pull/442). | Drawing quality is weak and genuine artistic improvement has not been demonstrated. |
 | **Persistent ordered cognitive plans** | [Merge #440](https://github.com/danieloculus0-bot/BEAN/pull/440) adds restartable, dependency-aware steps and a synthetic interruption/resumption experiment. [Plan contract](docs/PERSISTENT_GOAL_PLANS.md). | A host authors the plan. Independent plan invention, wide transfer and automatic failure repair remain unproven. |
 | **Physical local inference** | Jetson Orin Nano Super executed local Qwen inference, logged cognition and recovered SQLite journal state. [On-device evidence](docs/JETSON_DEPLOYMENT_MILESTONE_2026-11-01.md). | The integrated vision, speech, face and motion system is not yet demonstrated end to end. |
 | **Reasoning quality controls** | Current main includes stricter fact-checking on real-model CPU smoke tests and a local [challenge preflight](docs/BEAN_CHALLENGE_PREFLIGHT.md) with persistent objections/overrides. | A test harness is not an independent reality checker; the challenge CLI is not universal host-enforced gating. |
 | **Persistent learning experiments** | Source contains tabular Q-learning, measured signed feedback, skill incubation, evidence-backed reasoning and frozen holdouts. [Learning guide](docs/BEAN_LEARNING_CORE_INTEGRATION_2026-10-22.md). | Bounded task performance is not demonstrated continual open-world learning or model-weight retraining. |
 
-**BEAN 3D Studio (experimental):** [Browser generator](docs/bean-3d/index.html) makes real parametric mesh STL/OBJ exports without paid services or GPUs. An optional [local TripoSR adapter](docs/bean-3d/README.md) provides image-to-3D on compatible hardware; GPU inference is not verified by CI and is not hosted on GitHub Pages.
+**BEAN 3D Studio (experimental):** The browser generator makes real parametric mesh STL/OBJ exports without paid services or GPUs. An optional [local TripoSR adapter](docs/bean-3d/README.md) provides image-to-3D on compatible hardware; GPU inference is not verified by CI and is not hosted on GitHub Pages.
 
-**Explore:** [Current public status](https://danieloculus0-bot.github.io/BEAN/status.html) · [Research lab](https://danieloculus0-bot.github.io/BEAN/research-lab.html) · [BEAN Draw](https://danieloculus0-bot.github.io/BEAN/bean-draw/) · [Python quickstart](docs/GETTING_STARTED.md) · [Workshop](https://danieloculus0-bot.github.io/BEAN/portfolio/).
+**Getting started:** [Python quickstart](docs/GETTING_STARTED.md).
 
 **Runtime separation matters:** The dedicated cloud Python Core is now the primary host. The Jetson/local Python Core, the hosted JavaScript BEAN notes companion, the independent Perplexity evidence MCP, Axiom, and AIscend are distinct environments. None is implicitly connected to the home Jetson, each other, or private Core memory. Date-stamped sections later in this README preserve the original technical history and should be read as milestones, not a fresh deployment check.
 
@@ -33,7 +33,7 @@
 
 **Original research mission:** BEAN is a body-optional, model-independent continuity-based brain. It learns through measurable **digital as well as physical** environments, retains development and evidence across sessions, and investigates whether broader intelligence or consciousness could emerge without claiming either has been established. [Canonical origin record](memory/identity/origin_record.json) and [GitHub continuity audit](docs/BEAN_GITHUB_MEMORY_CONTINUITY_AUDIT_2026-11-06.md) distinguish durable, delayed public-safe GitHub handoffs from private live Core memory. These are longstanding requirements, not a newly proposed direction.
 
-**Find BEAN:** [Official project website](https://danieloculus0-bot.github.io/BEAN/) · [Developer overview](https://danieloculus0-bot.github.io/BEAN/for-ai-developers.html) · [Research and experiment evidence](https://danieloculus0-bot.github.io/BEAN/research-lab.html) · [BEAN Draw](https://danieloculus0-bot.github.io/BEAN/bean-draw/) · [Try BEAN Core demo](https://danieloculus0-bot.github.io/BEAN/bean-demo/) · [Reproducible getting-started guide](docs/GETTING_STARTED.md).
+**Getting started:** [Reproducible getting-started guide](docs/GETTING_STARTED.md).
 
 BEAN (Behavior Enabled Avatar Node) is a distinct experimental AI memory and learning project, not the similarly named bean libraries, consumer products or autonomous-agent frameworks. Claims about its capabilities are tied to source, tests and documented limitations. In particular, the [skill-incubation experiment](docs/BEAN_SKILL_INCUBATION.md) uses frozen independent checks; it has not demonstrated continuous autonomous skill acquisition in a live model.
 
@@ -45,11 +45,10 @@ BEAN (Behavior Enabled Avatar Node) is a distinct experimental AI memory and lea
 
 **Evidence status:** The owner has observed a Render `Live` deployment and Perplexity reaching a bearer-protected endpoint. GitHub CI exercises handshake, tool discovery and calls against a local authenticated server; it does not establish a successful real Perplexity `tools/list` or live authorized tool call. Free-tier spin-down may delay initial requests. The Render deployment can lag current repository source, and the remote MCP code is on its own unmerged feature branch; check [current deployments](https://dashboard.render.com/web/srv-dbpk4pmi0phs73ae0t2g), PR head and exact-head CI before quoting a revision or declaring full connectivity. This is **not** a hosted, persistent general-purpose BEAN brain.
 
-[**BEAN technical overview and research collaboration**](https://danieloculus0-bot.github.io/BEAN/for-ai-developers.html) · [**Project website**](https://danieloculus0-bot.github.io/BEAN/) · [**Source tests and CI**](https://github.com/danieloculus0-bot/BEAN/actions)
+**BEAN technical overview and research collaboration** · **Project website** · [**Source tests and CI**](https://github.com/danieloculus0-bot/BEAN/actions)
 
 **Collaboration and licensing inquiries:** [open a GitHub issue](https://github.com/danieloculus0-bot/BEAN/issues/new). Source availability is not an open-source grant: this repository currently has no declared software license. Confirm permissions with the owner before reuse, redistribution or commercial integration.
 
-**[BEAN Workshop — Projects and demonstrations](https://danieloculus0-bot.github.io/BEAN/portfolio/)** · Browse 19 catalogued projects and nine featured browser experiences, with published source code, development status and available test evidence.
 
 Persistent reasoning and evidence infrastructure. BEAN Core maintains SQLite-backed observations, source-aware claims, revision history, recovery and repeatable research tests.
 
@@ -85,7 +84,7 @@ The **actual existing BEAN SpongeTD** learner received 300 outcome updates from 
 
 ## Featured application: EZ-Office (October 22, 2026)
 
-**[Launch the EZ-Office suite in the Workshop](https://danieloculus0-bot.github.io/BEAN/portfolio/ez-office/)** · [Standalone source and automated tests](https://github.com/danieloculus0-bot/EZ-Office)
+[Standalone source and automated tests](https://github.com/danieloculus0-bot/EZ-Office)
 
 EZ-Office is a **working offline-first HTML/JavaScript productivity suite**. Writer formats text and exports actual DOCX, HTML, or TXT; Sheets recalculates formulas and exports XLSX/CSV; Slides adds images, audio, video, themes and PPTX/native multimedia output; Media saves original files or PNG frames; Mail handles EML drafts and optional Google Gmail / Microsoft Outlook provider connections. Documents and presentations can use browser Print / Save as PDF. Five tools share one interface with on-demand loading and cleanup when switching.
 
@@ -149,7 +148,6 @@ The integration passed [Windows/Ubuntu learning CI](https://github.com/danielocu
 
 ## BEAN-native reasoning and measured intuition (October 21, 2026)
 
-- **[Workshop learning-results page](https://danieloculus0-bot.github.io/BEAN/portfolio/bean-learning/)**: mobile-friendly walkthrough of what was actually tested, with direct links to code, CI and evidence.
 - **[Lab026 original research PR #144](https://github.com/danieloculus0-bot/BEAN/pull/144)**: retained for historical development evidence; its reusable source-linked recall, error reflection, procedures and strategy selection have now been **promoted into Core main** via [PR #170](https://github.com/danieloculus0-bot/BEAN/pull/170).
 - **[Lab027 reinforcement-learning evaluation (draft PR #149)](https://github.com/danieloculus0-bot/BEAN/pull/149)**: real original SpongeTD Q-learning on 3,000 synthetic training puzzles, a separate 180-map tuning set, and **240 untouched holdout layouts**. Trained Q-learning with the same loop-avoidance controller solved 237/240 maps versus 232/240 for cold Q; mean moves were 21.7 versus 69.0. Exact Q-values survived checkpoint/restart.
 - **[Verified Lab027 GitHub CI run](https://github.com/danieloculus0-bot/BEAN/actions/runs/39550106061)**: both Windows and Ubuntu succeeded on evaluated code revision `4d969b0e`, with inspectable compressed event-ledger artifacts.
@@ -170,7 +168,7 @@ These experiments demonstrate task-family learning and reusable mechanisms, **no
 - [**BEAN Bridge Lab009**](https://github.com/danieloculus0-bot/BEAN-AI-Bridge-/pull/46): revised frozen-replay versus online-acquisition scoring (0/3 baseline, 2/3 after restart without new evidence, 3/3 after new synthetic research).
 - [**BEAN-readable scoreboard and reward**](https://github.com/danieloculus0-bot/BEAN/pull/141): experimental JSON scoreboard context, signed reward for matched improvement/regression, and duplicate evaluation-credit detection. Not yet consumed automatically by the hosted BEAN connector or neural DQN.
 
-Some assets above remain **distinct research branches and draft PRs**; SpongeTD and its local runtime now exist in Core `main`. Consult [the public learning page](https://danieloculus0-bot.github.io/BEAN/#learning) and exact linked test receipts. All neural claims remain limited to controlled synthetic experiments.
+Some assets above remain **distinct research branches and draft PRs**; SpongeTD and its local runtime now exist in Core `main`. Consult the public learning page and exact linked test receipts. All neural claims remain limited to controlled synthetic experiments.
 
 ## Current build state
 
@@ -188,7 +186,7 @@ Some assets above remain **distinct research branches and draft PRs**; SpongeTD 
 - Persistent memory, source/contradiction tracking and offline replay backed by runnable Core code.
 - Local Python Q-learning and reward feedback with explicit checkpoint persistence through the runtime inbox.
 - Experimental local model/Ollama and voice integrations, with host-neutral reasoning interfaces.
-- Public [BEAN laboratory](https://danieloculus0-bot.github.io/BEAN/) and the shared charcoal/electric-lime interface.
+- Public BEAN laboratory and the shared charcoal/electric-lime interface.
 
 ## Verify BEAN Core locally
 
@@ -212,7 +210,6 @@ Connect real host evidence and reviewer authentication to Core judgments, measur
 
 ## Documentation
 
-- [BEAN site](https://danieloculus0-bot.github.io/BEAN/)
 - [Research and verification docs](docs/experimental-research-index-2026-10.md)
 - [Local Q-learning integration contract](docs/BEAN_LEARNING_CORE_INTEGRATION_2026-10-22.md)
 - [**Complete prior README, including history and detailed instructions**](docs/archive/README_2026-10-20_before_refresh.md)
