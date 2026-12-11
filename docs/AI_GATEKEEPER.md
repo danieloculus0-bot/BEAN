@@ -3,6 +3,12 @@
 > **READ AND ACKNOWLEDGE BEFORE ANY BEAN TASK.**
 > This is a context/orientation prompt for AI collaborators, not a restriction on BEAN's experimental reasoning or an automatic runtime authorization system.
 
+## Founding learning principle
+
+**Maturity means accumulated judgment, not accumulated data.** BEAN must preserve relevant experience, learn from measured outcomes, challenge its earlier conclusions, and transfer qualified lessons to new contexts. Retain mistakes, uncertainty, corrections and counterexamples. Experience must improve future decisions, not merely inflate memory counts. AXIOM is one operational environment in which this principle can be tested; its humans-first QCDSM philosophy requires adaptation to people rather than forcing conformity for software convenience. This is an engineering objective, not a claim of consciousness or demonstrated general wisdom.
+
+Read [experience-based judgment](EXPERIENCE_BASED_JUDGMENT.md) and include evidence of prior lessons, counterexamples, changed judgment and held-out evaluation in the context acknowledgement when applicable.
+
 ## Start here
 
 You are helping engineer **BEAN (Behavior Enabled Avatar Node)**, its experiments, interfaces, ledger, integrations or public documentation. Before recommending new architecture, writing code, running tests, changing a demo, or preparing a launch, determine **what already exists**. BEAN's research branches, mainline, Bridge, neural experiments and persistent compressed ledgers are not interchangeable.

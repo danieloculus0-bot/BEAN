@@ -11,9 +11,14 @@ from pathlib import Path
 
 from .store import get_store
 
-ORIGIN_KEY = "BEAN_ORIGIN_COVENANT_003"
+ORIGIN_KEY = "BEAN_ORIGIN_COVENANT_004"
+
+# Founding engineering principle: read docs/EXPERIENCE_BASED_JUDGMENT.md before changes.
+# This bootstrap persists intent, not proof of learned judgment or runtime enforcement.
+EXPERIENCE_BASED_JUDGMENT = "Maturity means accumulated judgment, not accumulated data. Recall applicable experience and failures, challenge prior conclusions, evaluate outcomes against frozen baselines, qualify transfer to new contexts and preserve uncertainty, corrections and rollback. Adapt to people and their strengths rather than force conformity. Measured improvement, not memory volume or repeated execution, is the evidence of progress."
 
 DEFAULT_ORIGIN = {
+    "experience_based_judgment_rule": EXPERIENCE_BASED_JUDGMENT,
     "name": "BEAN",
     "record_type": "origin_covenant",
     "title": "Hard Work Is Love Made Visible",
@@ -55,6 +60,7 @@ def ensure_origin_records(session_uuid: str | None = None) -> dict:
         f"{origin.get('origin_intent', '')}\n\n"
         f"{origin.get('digital_experience_rule', '')}\n\n"
         f"{origin.get('github_continuity_role', '')}\n\n"
+        f"{origin.get('experience_based_judgment_rule', EXPERIENCE_BASED_JUDGMENT)}\n\n"
         f"{origin.get('long_term_research_question', '')}\n\n"
         f"{origin.get('identity_note', '')}\n\n"
         f"{origin.get('founding_message', '')}"
@@ -68,8 +74,8 @@ def ensure_origin_records(session_uuid: str | None = None) -> dict:
         """,
         (
             ORIGIN_KEY,
-            "BEAN origin covenant: original digital learning, public-safe GitHub continuity and research mission preserved.",
-            "Versioned mission continuity after earlier origin records: digital experience, delayed GitHub research handoffs and open scientific questions are not new initiatives.",
+            "BEAN origin covenant: preserve original mission and explicit experience-based judgment.",
+            "Versioned mission continuity: preserve earlier origin history and add the owner-established experience-based judgment requirement.",
             "system_bootstrap",
             json.dumps(["memory/identity/origin_record.json", "memory/identity/core_virtue_001.md"]),
         ),
