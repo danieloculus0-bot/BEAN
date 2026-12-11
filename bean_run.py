@@ -326,6 +326,9 @@ def main():
             elif provider == "ollama":
                 from bean.reasoning.ollama_provider import OllamaProvider
                 model = OllamaProvider()
+            elif provider == "lmstudio":
+                from bean.reasoning.lmstudio_provider import LMStudioProvider
+                model = LMStudioProvider()
             elif provider:
                 raise ValueError("Unknown BEAN reasoning provider: " + provider)
             native_reasoning_service = NativeReasoningService(

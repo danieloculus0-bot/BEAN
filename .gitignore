@@ -10,3 +10,6 @@ bean/logs/
 *.db
 *.sqlite
 *.sqlite3
+
+# Local LM Studio API key (never commit)
+lmstudio_key.txt

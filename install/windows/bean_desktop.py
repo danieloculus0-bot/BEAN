@@ -47,6 +47,7 @@ import psutil  # noqa: F401 - Core runtime dependency
 # never scanned and produces broken frozen builds (e.g. missing stdlib uuid).
 from examples.capability_proof import run_proof
 from bean.voice.ollama import OllamaClient
+from bean.voice.lmstudio import DEFAULT_URL as LMSTUDIO_URL, LMStudioClient
 from bean.voice.chat import BeanConversation
 from bean.voice.persona import system_prompt
 from bean.voice.desktop_memory import DesktopMemory
@@ -153,34 +154,37 @@ class Desktop(tk.Tk):
         bar = tk.Frame(self, bg=bg)
         bar.pack(fill="x", padx=20)
         ttk.Button(bar, text="Verify BEAN Core", command=self.verify).pack(side="left", padx=(0, 8))
-        ttk.Button(bar, text="Connect local Ollama", command=self.connect).pack(side="left")
+        ttk.Button(bar, text="Connect local Ollama", command=self.connect).pack(side="left", padx=(0, 8))
+        ttk.Button(bar, text="Connect LM Studio", command=self.connect_lmstudio).pack(side="left")
         note_bar = tk.Frame(self, bg=bg)
         note_bar.pack(fill="x", padx=20, pady=(8, 0))
         ttk.Button(note_bar, text="Remember note", command=self.remember).pack(side="left", padx=(0, 8))
         ttk.Button(note_bar, text="Recall notes", command=self.recall).pack(side="left", padx=(0, 8))
         ttk.Checkbutton(note_bar, text="Include matching notes in local chat",
                         variable=self.include_saved_notes).pack(side="left")
-        self.status = tk.StringVar(value="Ready. Offline core verification works without Ollama.")
+        self.status = tk.StringVar(value="Ready. Offline core verification works without a local model.")
         tk.Label(self, textvariable=self.status, bg=bg, fg=green,
                  anchor="w", wraplength=735).pack(fill="x", padx=22, pady=8)
-        self.transcript = scrolledtext.ScrolledText(self, bg="#1e2b28", fg=fg,
-                insertbackground=fg, font=("Consolas", 10), wrap="word")
-        self.transcript.pack(fill="both", expand=True, padx=20, pady=(0, 8))
-        self.transcript.insert("end", "BEAN technical beta installed. The offline Core test "
-                               "uses fictional fixtures, not a trained model.\n"
-                               "Optional Ollama chat uses an already-running model on this PC. "
-                               "Chat turns are NOT saved automatically. Type a note and press "
-                               "Remember note; Recall notes survives restarts.\n"
-                               "Matching notes reach local Ollama ONLY when opted in. "
-                               "Saved notes are unverified submissions, not trained model weights.\n\n"
-                               "No cloud sign-in or trading/hardware permissions are enabled.\n")
-        self.transcript.configure(state="disabled")
+        # Reserve the bottom edge for the input row BEFORE the transcript, so a
+        # small window shrinks the transcript instead of hiding the chat box.
         input_row = tk.Frame(self, bg=bg)
-        input_row.pack(fill="x", padx=20, pady=(0, 16))
+        input_row.pack(side="bottom", fill="x", padx=20, pady=(0, 16))
         self.entry = ttk.Entry(input_row)
         self.entry.pack(side="left", expand=True, fill="x", padx=(0, 8))
         self.entry.bind("<Return>", lambda _: self.send())
         ttk.Button(input_row, text="Send", command=self.send).pack(side="left")
+        self.transcript = scrolledtext.ScrolledText(self, bg="#1e2b28", fg=fg,
+                insertbackground=fg, font=("Consolas", 10), wrap="word", height=12)
+        self.transcript.pack(fill="both", expand=True, padx=20, pady=(0, 8))
+        self.transcript.insert("end", "BEAN technical beta installed. The offline Core test "
+                               "uses fictional fixtures, not a trained model.\n"
+                               "Optional Ollama or LM Studio chat uses an already-running model on this PC. "
+                               "Chat turns are NOT saved automatically. Type a note and press "
+                               "Remember note; Recall notes survives restarts.\n"
+                               "Matching notes reach the local model ONLY when opted in. "
+                               "Saved notes are unverified submissions, not trained model weights.\n\n"
+                               "No cloud sign-in or trading/hardware permissions are enabled.\n")
+        self.transcript.configure(state="disabled")
 
     def append(self, text):
         self.transcript.configure(state="normal")
@@ -239,16 +243,23 @@ class Desktop(tk.Tk):
         self.background(lambda: self.memory.recall(query), done)
 
     def connect(self):
-        self.status.set("Connecting to local Ollama...")
+        self._connect("Ollama", lambda: OllamaClient("http://127.0.0.1:11434"))
+
+    def connect_lmstudio(self):
+        self._connect("LM Studio", lambda: LMStudioClient(
+            os.environ.get("BEAN_LMSTUDIO_URL", LMSTUDIO_URL)))
+
+    def _connect(self, server, make_client):
+        self.status.set(f"Connecting to local {server}...")
         def load():
-            client = OllamaClient("http://127.0.0.1:11434")
+            client = make_client()
             model = client.select_model(os.environ.get("BEAN_CHAT_MODEL") or None)
             prompt, _ = system_prompt(self.memory.path)
             return model, BeanConversation(client, model, prompt)
         def ready(result):
             model, self.conversation = result
             self.status.set(f"Connected to local model: {model}")
-            self.append(f"Connected to Ollama: {model}\n")
+            self.append(f"Connected to {server}: {model}\n")
         self.background(load, ready)
 
     def send(self):
@@ -256,7 +267,7 @@ class Desktop(tk.Tk):
         if not text:
             return
         if self.conversation is None:
-            self.fail("Connect a locally running Ollama model before chatting.")
+            self.fail("Connect a locally running Ollama or LM Studio model before chatting.")
             return
         self.entry.delete(0, "end")
         self.append("You: " + text)

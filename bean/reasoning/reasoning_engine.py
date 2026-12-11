@@ -21,6 +21,9 @@ def adapter_from_name(name: str | None):
         return OpenAIProvider()
     if name == "ollama":
         return OllamaProvider()
+    if name == "lmstudio":
+        from .lmstudio_provider import LMStudioProvider
+        return LMStudioProvider()
     if name in ("local_llamacpp", "llamacpp"):
         return LocalLlamaCppProvider()
     if name == "openrouter":
@@ -41,7 +44,7 @@ class ReasoningEngine:
         packet = build_reasoning_context(session_uuid, source_event_id, request_type, self.conn)
         adapter = self.adapter or adapter_from_name(adapter_name)
         prompt = (build_ollama_prompt(packet["context"], request_type)
-                  if adapter.adapter_name == "ollama"
+                  if adapter.adapter_name in ("ollama", "lmstudio")
                   else build_prompt(packet["context"], request_type))
         request_id = create_request(session_uuid, packet["packet_id"], request_type, prompt, adapter.adapter_name, model_name or adapter.model_name, self.conn)
         completion = adapter.complete(prompt, packet["context"])

@@ -1,9 +1,10 @@
-"""Chat with BEAN through local Ollama, optionally using Windows speech.
+"""Chat with BEAN through local Ollama or LM Studio, optionally using Windows speech.
 
 Usage from the BEAN repo root:
     python -m bean.voice --talk        # speak/listen using Windows speech
     python -m bean.voice               # type responses (no speech dependencies)
     python -m bean.voice --model MODEL  # pick a model already in ollama list
+    python -m bean.voice --backend lmstudio   # use the model loaded in LM Studio
 
 No motors, autonomous tools, cloud speech, or silent microphone monitoring.
 """
@@ -14,6 +15,7 @@ import os
 from collections.abc import Callable
 from pathlib import Path
 
+from .lmstudio import DEFAULT_URL as LMSTUDIO_URL, LMStudioClient
 from .ollama import OllamaClient, OllamaError
 from .persona import system_prompt
 from .windows_speech import SpeechError, WindowsSpeech
@@ -115,13 +117,19 @@ def run_console(conversation: BeanConversation, *, voice: WindowsSpeech | None,
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="Talk to BEAN using local Ollama")
+    parser = argparse.ArgumentParser(description="Talk to BEAN using local Ollama or LM Studio")
     parser.add_argument("--talk", action="store_true",
                         help="Windows offline microphone and speech output (Enter to listen)")
+    parser.add_argument("--backend", choices=("ollama", "lmstudio"),
+                        default=os.environ.get("BEAN_CHAT_BACKEND", "ollama"),
+                        help="local model server (default ollama, or set BEAN_CHAT_BACKEND)")
     parser.add_argument("--model", default=None,
-                        help="Ollama model already installed on this computer")
+                        help="model already installed on this computer "
+                             "(LM Studio: default is the loaded model)")
     parser.add_argument("--ollama-url", default="http://127.0.0.1:11434",
                         help="local-only Ollama endpoint, default localhost:11434")
+    parser.add_argument("--lmstudio-url", default=os.environ.get("BEAN_LMSTUDIO_URL", LMSTUDIO_URL),
+                        help="local-only LM Studio endpoint, default localhost:1234")
     parser.add_argument("--brain-db", type=Path, default=None,
                         help="optional BEAN core SQLite DB read-only for verified identity context")
     parser.add_argument("--voice-name", default=None,
@@ -130,14 +138,16 @@ def main(argv: list[str] | None = None) -> int:
                         help="Windows speech rate (-10 through +10)")
     opts = parser.parse_args(argv)
     try:
-        client = OllamaClient(opts.ollama_url)
+        client = (LMStudioClient(opts.lmstudio_url) if opts.backend == "lmstudio"
+                  else OllamaClient(opts.ollama_url))
         model = client.select_model(opts.model or os.environ.get("BEAN_CHAT_MODEL"))
     except (OllamaError, ValueError) as exc:
         print("BEAN startup: " + str(exc))
         return 1
     prompt, loaded_brain = system_prompt(opts.brain_db)
     conversation = BeanConversation(client, model, prompt)
-    print("BEAN's voice/chat interface | local Ollama model: " + model)
+    server = "LM Studio" if opts.backend == "lmstudio" else "Ollama"
+    print(f"BEAN's voice/chat interface | local {server} model: " + model)
     print("Identity context: " +
           ("verified BEAN database (read only)" if loaded_brain
            else "BEAN Core's declared identity; no local memory DB found"))
