@@ -1,0 +1,31 @@
+diff --git a/install/windows/bean_desktop.py b/install/windows/bean_desktop.py
+index 2fa01cb..4a264c0 100644
+--- a/install/windows/bean_desktop.py
++++ b/install/windows/bean_desktop.py
+@@ -166,6 +166,14 @@ class Desktop(tk.Tk):
+         tk.Label(self, textvariable=self.status, bg=bg, fg=green,
+                  anchor="w", wraplength=735).pack(fill="x", padx=22, pady=8)
++        # Reserve the bottom edge for the input row BEFORE the transcript, so a
++        # small window shrinks the transcript instead of hiding the chat box.
++        input_row = tk.Frame(self, bg=bg)
++        input_row.pack(side="bottom", fill="x", padx=20, pady=(0, 16))
++        self.entry = ttk.Entry(input_row)
++        self.entry.pack(side="left", expand=True, fill="x", padx=(0, 8))
++        self.entry.bind("<Return>", lambda _: self.send())
++        ttk.Button(input_row, text="Send", command=self.send).pack(side="left")
+         self.transcript = scrolledtext.ScrolledText(self, bg="#1e2b28", fg=fg,
+-                insertbackground=fg, font=("Consolas", 10), wrap="word")
++                insertbackground=fg, font=("Consolas", 10), wrap="word", height=12)
+         self.transcript.pack(fill="both", expand=True, padx=20, pady=(0, 8))
+         self.transcript.insert("end", "BEAN technical beta installed. The offline Core test "
+@@ -178,10 +186,4 @@ class Desktop(tk.Tk):
+                                "No cloud sign-in or trading/hardware permissions are enabled.\n")
+         self.transcript.configure(state="disabled")
+-        input_row = tk.Frame(self, bg=bg)
+-        input_row.pack(fill="x", padx=20, pady=(0, 16))
+-        self.entry = ttk.Entry(input_row)
+-        self.entry.pack(side="left", expand=True, fill="x", padx=(0, 8))
+-        self.entry.bind("<Return>", lambda _: self.send())
+-        ttk.Button(input_row, text="Send", command=self.send).pack(side="left")
+ 
+     def append(self, text):

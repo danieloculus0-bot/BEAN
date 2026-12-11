@@ -1,0 +1,639 @@
+diff --git a/.gitignore b/.gitignore
+index 9afc60c5..7bfd9ec3 100644
+--- a/.gitignore
++++ b/.gitignore
+@@ -11,2 +11,5 @@ bean/logs/
+ *.sqlite
+ *.sqlite3
++
++# Local LM Studio API key (never commit)
++lmstudio_key.txt
+diff --git a/bean/reasoning/lmstudio_provider.py b/bean/reasoning/lmstudio_provider.py
+new file mode 100644
+index 00000000..337271c6
+--- /dev/null
++++ b/bean/reasoning/lmstudio_provider.py
+@@ -0,0 +1,67 @@
++"""Opt-in local LM Studio reasoning provider for BEAN.
++
++Mirrors ``OllamaProvider``: a proposal-only LLM adapter, not an action
++executor. Uses the loopback-only ``LMStudioClient`` transport and the same
++structured response schema as the Ollama path.
++
++Environment:
++  BEAN_LMSTUDIO_URL    default http://127.0.0.1:1234
++  BEAN_LMSTUDIO_MODEL  default: whichever chat model is loaded in LM Studio
++  BEAN_LMSTUDIO_API_KEY (or lmstudio_key.txt) only if LM Studio requires a key
++"""
++from __future__ import annotations
++
++import os
++
++from ..voice.lmstudio import DEFAULT_URL, LMStudioClient
++from .llm_adapter import LLMAdapterBase
++from .prompt_builder import OLLAMA_RESPONSE_SCHEMA
++
++
++class LMStudioProvider(LLMAdapterBase):
++    adapter_name = "lmstudio"
++
++    def __init__(self, model_name: str | None = None, client=None, timeout_seconds: int = 300):
++        self.client = client if client is not None else LMStudioClient(
++            base_url=os.environ.get("BEAN_LMSTUDIO_URL", DEFAULT_URL),
++            timeout=timeout_seconds,
++        )
++        # Resolved lazily so constructing the provider never needs LM Studio running.
++        self._requested = model_name or os.environ.get("BEAN_LMSTUDIO_MODEL") or None
++        self.model_name = self._requested or "lmstudio-loaded-model"
++
++    def _model(self) -> str:
++        if self._requested:
++            return self._requested
++        self.model_name = self.client.select_model(None)
++        return self.model_name
++
++    def complete(self, prompt: str, context: dict | None = None) -> dict:
++        try:
++            model = self._model()
++            raw_text = self.client.chat_json(
++                model,
++                [{"role": "user", "content": prompt}],
++                schema=OLLAMA_RESPONSE_SCHEMA,
++            )
++            if not raw_text:
++                raise ValueError("LM Studio returned an empty structured reply")
++            return {
++                "ok": True,
++                "raw_text": raw_text,
++                "adapter_name": self.adapter_name,
++                "model_name": model,
++                "local_inference": True,
++                "external_cost_usd": 0,
++            }
++        except Exception as exc:
++            # Same contract as OllamaProvider: record an unavailable-provider
++            # proposal instead of accepting a missing model response as fact.
++            return {
++                "ok": False,
++                "error": f"{type(exc).__name__}: {exc}",
++                "adapter_name": self.adapter_name,
++                "model_name": self.model_name,
++                "local_inference": True,
++                "external_cost_usd": 0,
++            }
+diff --git a/bean/reasoning/reasoning_engine.py b/bean/reasoning/reasoning_engine.py
+index 6f821117..8ae441f0 100644
+--- a/bean/reasoning/reasoning_engine.py
++++ b/bean/reasoning/reasoning_engine.py
+@@ -22,4 +22,7 @@ def adapter_from_name(name: str | None):
+     if name == "ollama":
+         return OllamaProvider()
++    if name == "lmstudio":
++        from .lmstudio_provider import LMStudioProvider
++        return LMStudioProvider()
+     if name in ("local_llamacpp", "llamacpp"):
+         return LocalLlamaCppProvider()
+@@ -42,5 +45,5 @@ class ReasoningEngine:
+         adapter = self.adapter or adapter_from_name(adapter_name)
+         prompt = (build_ollama_prompt(packet["context"], request_type)
+-                  if adapter.adapter_name == "ollama"
++                  if adapter.adapter_name in ("ollama", "lmstudio")
+                   else build_prompt(packet["context"], request_type))
+         request_id = create_request(session_uuid, packet["packet_id"], request_type, prompt, adapter.adapter_name, model_name or adapter.model_name, self.conn)
+diff --git a/bean/tests/test_lmstudio_provider.py b/bean/tests/test_lmstudio_provider.py
+new file mode 100644
+index 00000000..25576038
+--- /dev/null
++++ b/bean/tests/test_lmstudio_provider.py
+@@ -0,0 +1,174 @@
++"""Offline contract tests for the opt-in local LM Studio transport and provider."""
++from __future__ import annotations
++
++import io
++import json
++from urllib.error import HTTPError
++
++import pytest
++
++from bean.reasoning.lmstudio_provider import LMStudioProvider
++from bean.reasoning.prompt_builder import OLLAMA_RESPONSE_SCHEMA
++from bean.reasoning.reasoning_engine import adapter_from_name
++from bean.voice.lmstudio import LMStudioClient, LMStudioError
++from bean.voice.ollama import OllamaError
++
++REPLY = json.dumps({
++    "summary": "Validate the next change against held-out tests.",
++    "observations": ["A local experiment was requested."],
++    "interpretations": [], "assumptions": [],
++    "uncertainties": ["Success has not been verified."],
++    "evidence_refs": [], "candidate_steps": ["Run tests in an isolated workspace."],
++    "risk_flags": [], "confidence": 0.55,
++})
++
++MODELS = {"data": [{"id": "qwen/qwen3.8-27b"}, {"id": "google/gemma-4-26b-a4b-qat"},
++                   {"id": "text-embedding-nomic-embed-text-v1.5"}]}
++STATE = {"data": [
++    {"id": "qwen/qwen3.8-27b", "type": "vlm", "state": "not-loaded"},
++    {"id": "google/gemma-4-26b-a4b-qat", "type": "vlm", "state": "loaded"},
++    {"id": "text-embedding-nomic-embed-text-v1.5", "type": "embeddings", "state": "loaded"},
++]}
++
++
++class FakeResponse:
++    def __init__(self, body):
++        self.body = json.dumps(body).encode("utf-8")
++
++    def __enter__(self):
++        return self
++
++    def __exit__(self, *_):
++        pass
++
++    def read(self, *_):
++        return self.body
++
++
++class FakeServer:
++    """Answers like LM Studio; records every request."""
++
++    def __init__(self, routes=None, status=None):
++        self.routes = {"/v1/models": MODELS, "/api/v0/models": STATE,
++                       "/v1/chat/completions": {"model": "x", "choices": [
++                           {"message": {"content": "Hi, BEAN here."}}]}}
++        self.routes.update(routes or {})
++        self.status = status
++        self.requests = []
++
++    def __call__(self, request, timeout=None):
++        route = request.full_url.split("1234", 1)[1]
++        body = json.loads(request.data) if request.data else None
++        self.requests.append((route, dict(request.header_items()), body))
++        if self.status:
++            raise HTTPError(request.full_url, self.status, "err", {}, io.BytesIO(b""))
++        if route not in self.routes:
++            raise HTTPError(request.full_url, 404, "missing", {}, io.BytesIO(b""))
++        return FakeResponse(self.routes[route])
++
++
++def client(server, key=None):
++    return LMStudioClient("http://127.0.0.1:1234", api_key=key, opener=server)
++
++
++def test_refuses_remote_endpoints():
++    with pytest.raises(ValueError, match="local LM Studio"):
++        LMStudioClient("https://example.com:1234")
++
++
++def test_lists_chat_models_without_embeddings():
++    assert client(FakeServer()).models() == ["qwen/qwen3.8-27b", "google/gemma-4-26b-a4b-qat"]
++
++
++def test_defaults_to_the_loaded_model():
++    assert client(FakeServer()).select_model() == "google/gemma-4-26b-a4b-qat"
++
++
++def test_explicit_model_must_be_downloaded():
++    c = client(FakeServer())
++    assert c.select_model("qwen/qwen3.8-27b") == "qwen/qwen3.8-27b"
++    with pytest.raises(LMStudioError, match="isn't downloaded"):
++        c.select_model("missing/model")
++
++
++def test_nothing_loaded_does_not_pick_a_large_model_by_surprise():
++    state = {"data": [dict(m, state="not-loaded") for m in STATE["data"]]}
++    with pytest.raises(LMStudioError, match="No model is loaded"):
++        client(FakeServer({"/api/v0/models": state})).select_model()
++
++
++def test_falls_back_to_newer_api_listing():
++    server = FakeServer({"/api/v1/models": {"models": [
++        {"key": "qwen/qwen3.8-27b", "loaded_instances": [{"id": "qwen/qwen3.8-27b"}]}]}})
++    del server.routes["/api/v0/models"]
++    assert client(server).select_model() == "qwen/qwen3.8-27b"
++
++
++def test_chat_sends_api_key_and_returns_reply():
++    server = FakeServer()
++    reply = client(server, key="secret").chat("m", [{"role": "user", "content": "hi"}])
++    assert reply == "Hi, BEAN here."
++    route, headers, body = server.requests[-1]
++    assert route == "/v1/chat/completions"
++    assert headers.get("Authorization") == "Bearer secret"
++    assert body["stream"] is False and body["model"] == "m"
++
++
++def test_no_key_means_no_authorization_header(monkeypatch, tmp_path):
++    monkeypatch.delenv("BEAN_LMSTUDIO_API_KEY", raising=False)
++    monkeypatch.setattr("bean.voice.lmstudio.KEY_FILE", tmp_path / "absent.txt")
++    server = FakeServer()
++    client(server).chat("m", [{"role": "user", "content": "hi"}])
++    assert "Authorization" not in server.requests[-1][1]
++
++
++def test_key_file_is_read(monkeypatch, tmp_path):
++    monkeypatch.delenv("BEAN_LMSTUDIO_API_KEY", raising=False)
++    key = tmp_path / "lmstudio_key.txt"
++    key.write_text("from-file\n", encoding="utf-8")
++    monkeypatch.setattr("bean.voice.lmstudio.KEY_FILE", key)
++    assert LMStudioClient().api_key == "from-file"
++
++
++def test_thinking_is_stripped_from_reply():
++    server = FakeServer({"/v1/chat/completions": {"choices": [{"message": {
++        "content": "<think>planning...</think>Final answer."}}]}})
++    assert client(server).chat("m", [{"role": "user", "content": "hi"}]) == "Final answer."
++
++
++def test_unfinished_thinking_is_an_error_not_an_answer():
++    server = FakeServer({"/v1/chat/completions": {"choices": [{"message": {
++        "content": "<think>still going"}}]}})
++    with pytest.raises(LMStudioError, match="empty"):
++        client(server).chat("m", [{"role": "user", "content": "hi"}])
++
++
++def test_missing_key_gives_a_helpful_error_and_is_an_ollama_error():
++    with pytest.raises(OllamaError, match="API key"):
++        client(FakeServer(status=401)).chat("m", [{"role": "user", "content": "hi"}])
++
++
++def test_structured_call_uses_json_schema():
++    server = FakeServer({"/v1/chat/completions": {"choices": [{"message": {"content": REPLY}}]}})
++    out = client(server).chat_json("m", [{"role": "user", "content": "x"}], OLLAMA_RESPONSE_SCHEMA)
++    assert json.loads(out)["confidence"] == 0.55
++    fmt = server.requests[-1][2]["response_format"]
++    assert fmt["type"] == "json_schema"
++    assert fmt["json_schema"]["schema"] == OLLAMA_RESPONSE_SCHEMA
++
++
++def test_provider_is_selectable_and_reports_receipt():
++    assert adapter_from_name("lmstudio").adapter_name == "lmstudio"
++    server = FakeServer({"/v1/chat/completions": {"choices": [{"message": {"content": REPLY}}]}})
++    provider = LMStudioProvider(client=client(server))
++    result = provider.complete("reason about this observation")
++    assert result["ok"] is True
++    assert result["adapter_name"] == "lmstudio"
++    assert result["model_name"] == "google/gemma-4-26b-a4b-qat"   # the loaded one
++    assert json.loads(result["raw_text"])["confidence"] == 0.55
++
++
++def test_provider_failure_is_a_receipt_not_a_crash():
++    provider = LMStudioProvider(model_name="m", client=client(FakeServer(status=500)))
++    result = provider.complete("x")
++    assert result["ok"] is False and "HTTP 500" in result["error"]
+diff --git a/bean/voice/chat.py b/bean/voice/chat.py
+index 37dafa57..e27bb02e 100644
+--- a/bean/voice/chat.py
++++ b/bean/voice/chat.py
+@@ -1,3 +1,3 @@
+-"""Chat with BEAN through local Ollama, optionally using Windows speech.
++"""Chat with BEAN through local Ollama or LM Studio, optionally using Windows speech.
+ 
+ Usage from the BEAN repo root:
+@@ -5,4 +5,5 @@ Usage from the BEAN repo root:
+     python -m bean.voice               # type responses (no speech dependencies)
+     python -m bean.voice --model MODEL  # pick a model already in ollama list
++    python -m bean.voice --backend lmstudio   # use the model loaded in LM Studio
+ 
+ No motors, autonomous tools, cloud speech, or silent microphone monitoring.
+@@ -15,4 +16,5 @@ from collections.abc import Callable
+ from pathlib import Path
+ 
++from .lmstudio import DEFAULT_URL as LMSTUDIO_URL, LMStudioClient
+ from .ollama import OllamaClient, OllamaError
+ from .persona import system_prompt
+@@ -116,11 +118,17 @@ def run_console(conversation: BeanConversation, *, voice: WindowsSpeech | None,
+ 
+ def main(argv: list[str] | None = None) -> int:
+-    parser = argparse.ArgumentParser(description="Talk to BEAN using local Ollama")
++    parser = argparse.ArgumentParser(description="Talk to BEAN using local Ollama or LM Studio")
+     parser.add_argument("--talk", action="store_true",
+                         help="Windows offline microphone and speech output (Enter to listen)")
++    parser.add_argument("--backend", choices=("ollama", "lmstudio"),
++                        default=os.environ.get("BEAN_CHAT_BACKEND", "ollama"),
++                        help="local model server (default ollama, or set BEAN_CHAT_BACKEND)")
+     parser.add_argument("--model", default=None,
+-                        help="Ollama model already installed on this computer")
++                        help="model already installed on this computer "
++                             "(LM Studio: default is the loaded model)")
+     parser.add_argument("--ollama-url", default="http://127.0.0.1:11434",
+                         help="local-only Ollama endpoint, default localhost:11434")
++    parser.add_argument("--lmstudio-url", default=os.environ.get("BEAN_LMSTUDIO_URL", LMSTUDIO_URL),
++                        help="local-only LM Studio endpoint, default localhost:1234")
+     parser.add_argument("--brain-db", type=Path, default=None,
+                         help="optional BEAN core SQLite DB read-only for verified identity context")
+@@ -131,5 +139,6 @@ def main(argv: list[str] | None = None) -> int:
+     opts = parser.parse_args(argv)
+     try:
+-        client = OllamaClient(opts.ollama_url)
++        client = (LMStudioClient(opts.lmstudio_url) if opts.backend == "lmstudio"
++                  else OllamaClient(opts.ollama_url))
+         model = client.select_model(opts.model or os.environ.get("BEAN_CHAT_MODEL"))
+     except (OllamaError, ValueError) as exc:
+@@ -138,5 +147,6 @@ def main(argv: list[str] | None = None) -> int:
+     prompt, loaded_brain = system_prompt(opts.brain_db)
+     conversation = BeanConversation(client, model, prompt)
+-    print("BEAN's voice/chat interface | local Ollama model: " + model)
++    server = "LM Studio" if opts.backend == "lmstudio" else "Ollama"
++    print(f"BEAN's voice/chat interface | local {server} model: " + model)
+     print("Identity context: " +
+           ("verified BEAN database (read only)" if loaded_brain
+diff --git a/bean/voice/lmstudio.py b/bean/voice/lmstudio.py
+new file mode 100644
+index 00000000..bc34f6e1
+--- /dev/null
++++ b/bean/voice/lmstudio.py
+@@ -0,0 +1,215 @@
++"""Local-only LM Studio conversation transport for BEAN.
++
++A drop-in alternative to ``OllamaClient``: the same ``models()``,
++``select_model()``, ``chat()`` and ``chat_json()`` methods, talking to LM
++Studio's OpenAI-compatible server (default http://127.0.0.1:1234).
++
++Same boundaries as the Ollama transport: loopback addresses only, workstation
++HTTP proxies bypassed, bounded responses, no tools, no code execution, and no
++automatic model downloads. Errors subclass ``OllamaError`` so every existing
++``except OllamaError`` in BEAN handles LM Studio failures unchanged.
++
++API key (only needed when LM Studio's "Require API key" setting is on), first
++match wins:
++  1. the ``api_key`` argument
++  2. the ``BEAN_LMSTUDIO_API_KEY`` environment variable
++  3. a file named ``lmstudio_key.txt`` in the repository root (git-ignored)
++"""
++from __future__ import annotations
++
++import json
++import os
++import re
++from pathlib import Path
++from urllib.error import HTTPError, URLError
++from urllib.request import ProxyHandler, Request, build_opener
++
++from .ollama import OllamaError, validated_local_url
++
++DEFAULT_URL = "http://127.0.0.1:1234"
++KEY_FILE = Path(__file__).resolve().parents[2] / "lmstudio_key.txt"
++_THINK = re.compile(r"<think>.*?</think>", re.DOTALL)
++
++
++class LMStudioError(OllamaError):
++    """A clear, user-facing LM Studio connection or reply failure."""
++
++
++def validated_lmstudio_url(value: str) -> str:
++    try:
++        return validated_local_url(value)
++    except ValueError:
++        raise ValueError(
++            "BEAN accepts only a local LM Studio HTTP address, such as http://127.0.0.1:1234"
++        ) from None
++
++
++def resolve_api_key(explicit: str | None = None) -> str | None:
++    if explicit:
++        return explicit.strip() or None
++    env = os.environ.get("BEAN_LMSTUDIO_API_KEY", "").strip()
++    if env:
++        return env
++    try:
++        text = KEY_FILE.read_text(encoding="utf-8").strip()
++    except OSError:
++        return None
++    return text.splitlines()[0].strip() if text else None
++
++
++def _final_text(message) -> str:
++    """The user-facing answer, without any inline <think> block."""
++    if not isinstance(message, dict) or not isinstance(message.get("content"), str):
++        return ""
++    text = message["content"]
++    if "<think>" in text:
++        text = _THINK.sub("", text)
++        if "<think>" in text:          # reasoning ran out of room before an answer
++            return ""
++    return text.strip()
++
++
++class LMStudioClient:
++    def __init__(self, base_url: str = DEFAULT_URL, api_key: str | None = None,
++                 timeout: int = 300, opener=None):
++        self.base_url = validated_lmstudio_url(base_url)
++        self.api_key = resolve_api_key(api_key)
++        self.timeout = timeout
++        # Do not use workstation HTTP proxy settings for local conversations.
++        self._open = opener or build_opener(ProxyHandler({})).open
++
++    # -- transport ---------------------------------------------------------
++    def _json(self, route: str, body: dict | None = None, timeout: int | None = None) -> dict:
++        payload = None if body is None else json.dumps(body, ensure_ascii=False).encode("utf-8")
++        headers = {"Content-Type": "application/json", "Accept": "application/json"}
++        if self.api_key:
++            headers["Authorization"] = "Bearer " + self.api_key
++        req = Request(self.base_url + route, data=payload,
++                      method="GET" if payload is None else "POST", headers=headers)
++        try:
++            with self._open(req, timeout=timeout or self.timeout) as response:
++                data = response.read(2_000_001)
++        except HTTPError as exc:
++            if exc.code == 401:
++                raise LMStudioError(
++                    "LM Studio asked for an API key. Put it in lmstudio_key.txt in the BEAN "
++                    "folder (or set BEAN_LMSTUDIO_API_KEY), or turn off 'Require API key' "
++                    "in LM Studio's server settings.") from None
++            raise LMStudioError(f"LM Studio HTTP {exc.code}; check that the model is available") from None
++        except (URLError, OSError, TimeoutError) as exc:
++            raise LMStudioError(
++                "Cannot reach LM Studio. Start its local server (Developer tab) on "
++                + self.base_url + "."
++            ) from exc
++        if len(data) > 2_000_000:
++            raise LMStudioError("LM Studio response exceeded the local size limit")
++        try:
++            result = json.loads(data)
++        except (UnicodeDecodeError, json.JSONDecodeError) as exc:
++            raise LMStudioError("LM Studio returned invalid JSON") from exc
++        if not isinstance(result, dict):
++            raise LMStudioError("LM Studio returned an invalid response object")
++        if result.get("error"):
++            err = result["error"]
++            msg = err.get("message") if isinstance(err, dict) else err
++            raise LMStudioError("LM Studio reported: " + str(msg)[:250])
++        return result
++
++    # -- models ------------------------------------------------------------
++    def models(self) -> list[str]:
++        """Model ids LM Studio can serve (downloaded), excluding embedding models."""
++        entries = self._json("/v1/models", timeout=15).get("data", [])
++        if not isinstance(entries, list):
++            raise LMStudioError("LM Studio model list has an unexpected format")
++        names = []
++        for m in entries:
++            name = m.get("id") if isinstance(m, dict) else None
++            if isinstance(name, str) and name.strip() and "embed" not in name.lower():
++                names.append(name.strip())
++        return names
++
++    def loaded_models(self) -> list[str] | None:
++        """Chat models currently loaded in memory, or None if LM Studio doesn't say."""
++        for route in ("/api/v0/models", "/api/v1/models"):
++            try:
++                result = self._json(route, timeout=15)
++            except LMStudioError:
++                continue
++            entries = result.get("data") or result.get("models")
++            if not isinstance(entries, list):
++                continue
++            loaded = []
++            for m in entries:
++                if not isinstance(m, dict) or m.get("type") == "embeddings":
++                    continue
++                name = m.get("id") or m.get("key")
++                if (isinstance(name, str) and "embed" not in name.lower()
++                        and (m.get("state") == "loaded" or m.get("loaded_instances"))):
++                    loaded.append(name)
++            return loaded
++        return None
++
++    def select_model(self, requested: str | None = None) -> str:
++        """An explicit choice if available; otherwise the model already loaded in
++        LM Studio, so BEAN never makes it load a second large model."""
++        names = self.models()
++        if requested:
++            if requested not in names:
++                raise LMStudioError(
++                    f"Model {requested!r} isn't downloaded in LM Studio. "
++                    "Check the model id in LM Studio's Developer tab.")
++            return requested
++        loaded = self.loaded_models() or []
++        for name in loaded:
++            if name in names or not names:
++                return name
++        if not names:
++            raise LMStudioError("LM Studio has no chat model downloaded yet.")
++        if len(names) == 1:
++            return names[0]
++        raise LMStudioError(
++            "No model is loaded in LM Studio. Load one there first (or set "
++            "BEAN_CHAT_MODEL to a model id) so BEAN doesn't pick a large one by surprise.")
++
++    # -- chat --------------------------------------------------------------
++    def chat(self, model: str, messages: list[dict]) -> str:
++        if not model or not messages:
++            raise ValueError("Model and conversation are required")
++        result = self._json("/v1/chat/completions", {
++            "model": model,
++            "messages": messages,
++            "stream": False,
++            "temperature": 0.55,
++            # Ollama's num_predict=220 cap is too tight for models that think
++            # first; LM Studio counts reasoning tokens toward max_tokens.
++            "max_tokens": 1500,
++        })
++        reply = _final_text(((result.get("choices") or [{}])[0]).get("message"))
++        if not reply:
++            raise LMStudioError("LM Studio supplied an empty conversational reply "
++                                "(if the model 'thinks', try turning thinking off)")
++        return reply[:6000]
++
++    def chat_json(self, model: str, messages: list[dict], schema: dict | None = None) -> str:
++        """Constrained JSON output for BEAN's structured reasoning layer."""
++        if not model or not messages:
++            raise ValueError("Model and conversation are required")
++        result = self._json("/v1/chat/completions", {
++            "model": model,
++            "messages": messages,
++            "stream": False,
++            "temperature": 0.0,
++            "max_tokens": 2048,
++            "response_format": {
++                "type": "json_schema",
++                "json_schema": {"name": "bean_reply", "strict": True,
++                                "schema": schema if schema is not None else {"type": "object"}},
++            },
++        })
++        reply = _final_text(((result.get("choices") or [{}])[0]).get("message"))
++        if not reply:
++            raise LMStudioError("LM Studio supplied an empty structured reply")
++        # Do not silently truncate JSON: keep the full response for parse-failure receipts.
++        if len(reply) > 20000:
++            raise LMStudioError("LM Studio structured reply exceeded size limit")
++        return reply
+diff --git a/bean_run.py b/bean_run.py
+index 8390197e..7b06b1b7 100644
+--- a/bean_run.py
++++ b/bean_run.py
+@@ -327,4 +327,7 @@ def main():
+                 from bean.reasoning.ollama_provider import OllamaProvider
+                 model = OllamaProvider()
++            elif provider == "lmstudio":
++                from bean.reasoning.lmstudio_provider import LMStudioProvider
++                model = LMStudioProvider()
+             elif provider:
+                 raise ValueError("Unknown BEAN reasoning provider: " + provider)
+diff --git a/install/windows/bean_desktop.py b/install/windows/bean_desktop.py
+index 0d0d33c3..2fa01cbb 100644
+--- a/install/windows/bean_desktop.py
++++ b/install/windows/bean_desktop.py
+@@ -48,4 +48,5 @@ import psutil  # noqa: F401 - Core runtime dependency
+ from examples.capability_proof import run_proof
+ from bean.voice.ollama import OllamaClient
++from bean.voice.lmstudio import DEFAULT_URL as LMSTUDIO_URL, LMStudioClient
+ from bean.voice.chat import BeanConversation
+ from bean.voice.persona import system_prompt
+@@ -154,5 +155,6 @@ class Desktop(tk.Tk):
+         bar.pack(fill="x", padx=20)
+         ttk.Button(bar, text="Verify BEAN Core", command=self.verify).pack(side="left", padx=(0, 8))
+-        ttk.Button(bar, text="Connect local Ollama", command=self.connect).pack(side="left")
++        ttk.Button(bar, text="Connect local Ollama", command=self.connect).pack(side="left", padx=(0, 8))
++        ttk.Button(bar, text="Connect LM Studio", command=self.connect_lmstudio).pack(side="left")
+         note_bar = tk.Frame(self, bg=bg)
+         note_bar.pack(fill="x", padx=20, pady=(8, 0))
+@@ -161,5 +163,5 @@ class Desktop(tk.Tk):
+         ttk.Checkbutton(note_bar, text="Include matching notes in local chat",
+                         variable=self.include_saved_notes).pack(side="left")
+-        self.status = tk.StringVar(value="Ready. Offline core verification works without Ollama.")
++        self.status = tk.StringVar(value="Ready. Offline core verification works without a local model.")
+         tk.Label(self, textvariable=self.status, bg=bg, fg=green,
+                  anchor="w", wraplength=735).pack(fill="x", padx=22, pady=8)
+@@ -169,8 +171,8 @@ class Desktop(tk.Tk):
+         self.transcript.insert("end", "BEAN technical beta installed. The offline Core test "
+                                "uses fictional fixtures, not a trained model.\n"
+-                               "Optional Ollama chat uses an already-running model on this PC. "
++                               "Optional Ollama or LM Studio chat uses an already-running model on this PC. "
+                                "Chat turns are NOT saved automatically. Type a note and press "
+                                "Remember note; Recall notes survives restarts.\n"
+-                               "Matching notes reach local Ollama ONLY when opted in. "
++                               "Matching notes reach the local model ONLY when opted in. "
+                                "Saved notes are unverified submissions, not trained model weights.\n\n"
+                                "No cloud sign-in or trading/hardware permissions are enabled.\n")
+@@ -240,7 +242,14 @@ class Desktop(tk.Tk):
+ 
+     def connect(self):
+-        self.status.set("Connecting to local Ollama...")
++        self._connect("Ollama", lambda: OllamaClient("http://127.0.0.1:11434"))
++
++    def connect_lmstudio(self):
++        self._connect("LM Studio", lambda: LMStudioClient(
++            os.environ.get("BEAN_LMSTUDIO_URL", LMSTUDIO_URL)))
++
++    def _connect(self, server, make_client):
++        self.status.set(f"Connecting to local {server}...")
+         def load():
+-            client = OllamaClient("http://127.0.0.1:11434")
++            client = make_client()
+             model = client.select_model(os.environ.get("BEAN_CHAT_MODEL") or None)
+             prompt, _ = system_prompt(self.memory.path)
+@@ -249,5 +258,5 @@ class Desktop(tk.Tk):
+             model, self.conversation = result
+             self.status.set(f"Connected to local model: {model}")
+-            self.append(f"Connected to Ollama: {model}\n")
++            self.append(f"Connected to {server}: {model}\n")
+         self.background(load, ready)
+ 
+@@ -257,5 +266,5 @@ class Desktop(tk.Tk):
+             return
+         if self.conversation is None:
+-            self.fail("Connect a locally running Ollama model before chatting.")
++            self.fail("Connect a locally running Ollama or LM Studio model before chatting.")
+             return
+         self.entry.delete(0, "end")
