@@ -452,3 +452,89 @@ BEAN_OLLAMA_URL=http://127.0.0.1:11435 \
   --vision-model gemma3:4b --backend stdlib \
   --asset-base https://danieloculus0-bot.github.io/BEAN/bean-draw/
 ```
+
+## 12 December, 19:09 UTC: dragon failure retained, no new images
+
+[Unchanged run receipt](bean-draw-practice-v1-fd162de8f3e54bc39ede55e1e297e011/run.json),
+[first attempt and bounds error](bean-draw-practice-v1-fd162de8f3e54bc39ede55e1e297e011/attempt_01.json),
+[first original replies](bean-draw-practice-v1-fd162de8f3e54bc39ede55e1e297e011/attempt_01.raw.json),
+[second failed attempt](bean-draw-practice-v1-fd162de8f3e54bc39ede55e1e297e011/attempt_02.json),
+[partial public inventory](bean-draw-practice-v1-fd162de8f3e54bc39ede55e1e297e011/withheld-files.json),
+[evidence audit](audit-2026-12-12-dragon-1906.json),
+[host evidence observations](host-review-2026-12-12-dragon-1906.json) and
+[scope review](scope-review-2026-12-12-dragon-1906.json).
+
+Run `0a7c41f6-381f-431a-91e2-dcea7a3471c1` genuinely executed 19:09:22–19:23:32 UTC
+in Cloud at clean source `114da03ab21a675b6097fbecc21d8455e27c5fce`. The owner
+selected dragon; Qwen generated all instructions and geometry. Artist
+`qwen2.5:3b` digest `357c53fb659c5076de1d65ccb0b397446227b71a42be9d1603d46168015c9e4b`
+was verified before execution. Gemma3:4b was configured and its identity verified,
+but no rendered image reached it. **This pass produced zero SVGs and zero PNGs.**
+The gallery retains its previous 26 live drafts and two separate fixtures.
+No placeholder, clipped geometry or synthetic preview was substituted.
+
+| Attempt | Actual outcome | Retained evidence |
+| --- | --- | --- |
+| 1 | Bounds validation failed before rendering. | Original plan, 22-primitive geometry reply, exact error, sidecar and hashes. |
+| 2 | The planning request returned no usable reply after 600 seconds; no geometry call followed. | Original failed provider response, sidecar, model-call hash and run receipt. |
+
+The first plan lists 24 repetitive line/circle components and describes dragon
+features that its numbers do not establish. Actual geometry contains 22
+primitives. Its fourth primitive is a circle whose right bound is 382 on a
+256-wide canvas; the recorded error includes the legal center intervals for
+its chosen radius. The validator rejected it without moving or resizing it.
+
+All three model calls are retained: two successful replies and one failed
+response. There were no textual critic, selector or pixel-review calls.
+Their scores and visual quality are unavailable, not zero. The old transport
+message conflates several failures and mentions a default endpoint rather
+than the configured one. Elapsed time, an active-worker observation and local
+service-log timing are consistent with a timeout, but the original exception
+class was discarded by that wrapper and cannot be independently recovered.
+Original responses and errors remain unchanged; no completed revision or
+precise historical timeout classification is invented.
+
+Six prior dragon trials were stored. The exact two-newest 2220-character
+context reaches first planning and geometry, and second planning. Older four
+bounds failures remain stored but do not fit this effective context. The
+complete 2056-character first-error/previous-response correction reaches
+second planning intact. No second geometry request occurred, so delivery to
+that stage is not claimed. Earlier bicycle judgments remain fallible prior
+image reports, not reviews of this failed run. No artistic improvement,
+retained learning, generalization, weight update or matched control is shown.
+
+Both old sidecars incorrectly say no pixel evaluator was configured, although
+Gemma was configured and no PNG was available. A bounded **future-only** repair
+now distinguishes absent verified previews, unfinished reviews and unusable
+reviewer reports. A separate future transport diagnostic repair distinguishes
+typed timeouts from other errors without inventing a default endpoint.
+Request budgets, endpoint validation, model options and geometry are unchanged.
+Synthetic regression tests exercise those repairs; this frozen-source run
+exercises neither. Both original misleading diagnostics remain preserved.
+
+The existing generic-text scope check rejects endpoint-like diagnostic text
+in two raw files. All eight original files, including those two files and the
+operational record, are retained verbatim in the owner-authorized
+[private drawing archive](https://github.com/danieloculus0-bot/Proprietary-and-Confidential/blob/main/bean-draw-state/failed-practice/bean-draw-practice-v1-fd162de8f3e54bc39ede55e1e297e011.json)
+(owner authentication required). Five public-safe originals are copied here
+unchanged, with a hash-only inventory identifying withheld outputs. No raw
+file was redacted or rewritten. Exact remote bytes, compression hashes and
+restored eight-file contents were verified. This conservative scope rejection
+does not establish a secret or privacy incident. No database or runtime/service
+log is exported. The dedicated ART journal reached 67 verified events and its
+separate approved private checkpoint passed exact remote/hash/SQLite restore
+checks. Rotation next selects sunflower.
+
+Exact command used from the recorded frozen execution source:
+
+```bash
+BEAN_REASONING_PROVIDER=ollama \
+BEAN_OLLAMA_MODEL=qwen2.5:3b \
+BEAN_OLLAMA_URL=http://127.0.0.1:11435 \
+/workspace/.venv/bin/python /workspace/BEAN-current-draw-source/scripts/run_bean_draw_practice.py \
+  --db /workspace/bean-evidence/practice.sqlite3 \
+  --out-root /workspace/bean-evidence/live-practice \
+  --site /workspace/BEAN-dragon-publish-20261212-1906/docs/bean-draw \
+  --vision-model gemma3:4b --backend stdlib \
+  --asset-base https://danieloculus0-bot.github.io/BEAN/bean-draw/
+```

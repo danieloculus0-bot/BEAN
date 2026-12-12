@@ -13,6 +13,7 @@ import unittest
 from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import patch
+from urllib.error import HTTPError, URLError
 
 from bean.voice import chat, ollama, persona, windows_speech
 
@@ -96,6 +97,67 @@ class OllamaLocalTests(unittest.TestCase):
             opener=lambda *_args, **_kw: FakeHttpResponse({"models":[]}))
         with self.assertRaisesRegex(ollama.OllamaError,"No Ollama chat model"):
             client.select_model()
+
+    def test_configured_transport_timeout_is_distinct_without_endpoint_disclosure(self):
+        for failure in (TimeoutError("synthetic private timeout detail"),
+                        URLError(TimeoutError("synthetic private timeout detail"))):
+            for stage in ("open", "read"):
+                with self.subTest(failure=type(failure).__name__, stage=stage):
+                    calls = []
+
+                    class FailedRead(FakeHttpResponse):
+                        def read(self, *args):
+                            raise failure
+
+                    def fake(request, timeout):
+                        calls.append((request.full_url, timeout, json.loads(request.data)))
+                        if stage == "open":
+                            raise failure
+                        return FailedRead({})
+
+                    client = ollama.OllamaClient(
+                        base_url="http://127.0.0.1:11435", timeout=600, opener=fake)
+                    with self.assertRaisesRegex(
+                            ollama.OllamaError,
+                            "request timed out at the configured endpoint") as caught:
+                        client.chat_json("model", [{"role": "user", "content": "test"}],
+                                         options={"num_predict": 3})
+                    self.assertIs(caught.exception.__cause__, failure)
+                    self.assertEqual(calls[0][:2], ("http://127.0.0.1:11435/api/chat", 600))
+                    self.assertFalse(calls[0][2]["stream"])
+                    self.assertEqual(calls[0][2]["options"]["num_predict"], 3)
+                    for private_detail in ("127.0.0.1", "11434", "11435", "synthetic private"):
+                        self.assertNotIn(private_detail, str(caught.exception))
+
+    def test_other_transport_errors_do_not_invent_timeout_or_default_endpoint(self):
+        for failure in (ConnectionRefusedError("synthetic private connection detail"),
+                        URLError(ConnectionRefusedError("synthetic private connection detail")),
+                        OSError("synthetic private I/O detail"), URLError("timed out")):
+            with self.subTest(failure=type(failure).__name__):
+                calls = []
+
+                def fake(request, timeout):
+                    calls.append((request.full_url, timeout))
+                    raise failure
+
+                client = ollama.OllamaClient(
+                    base_url="http://127.0.0.1:11435", timeout=600, opener=fake)
+                with self.assertRaises(ollama.OllamaError) as caught:
+                    client.models()
+                self.assertEqual(str(caught.exception),
+                                 "Local Ollama request failed at the configured endpoint; "
+                                 "check the local service and connection.")
+                self.assertIs(caught.exception.__cause__, failure)
+                self.assertEqual(calls, [("http://127.0.0.1:11435/api/tags", 600)])
+
+    def test_http_failure_keeps_its_existing_status_diagnostic(self):
+        def fake(request, timeout):
+            raise HTTPError(request.full_url, 503, "synthetic detail", {}, None)
+
+        client = ollama.OllamaClient(
+            base_url="http://127.0.0.1:11435", timeout=600, opener=fake)
+        with self.assertRaisesRegex(ollama.OllamaError, "Ollama HTTP 503"):
+            client.models()
 
 
 class BeanIdentityAndChatTests(unittest.TestCase):

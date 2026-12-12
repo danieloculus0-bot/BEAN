@@ -1,0 +1,31 @@
+{
+  "authenticated_policy_read": true,
+  "automated_assistance": "The authoritative private policy was authenticated and read in ephemeral data without printing or copying its restricted list; existing generic-text and NoDB checks assist contextual review.",
+  "files_sha256": {
+    "attempt_01.json": "d86c239192fe5d6e37038e6e55407c8249daa7955426fdd3a243d3cd90151787",
+    "attempt_01.raw.json": "cc5aceef1e12a8263a738f6876bcf87d09120f38a403f5d64400ff9f779862d2",
+    "attempt_02.json": "a769a3ef7c7bf39add3fbd991a895d3625648e301aae3c426868e50347888860",
+    "progress.json": "1fc76d6ae1a52abdb223881cb414f2e7ea2acafb5895fcb24a50cc55e9bc9076",
+    "run.json": "d71038a04f91bda23d93ddb9b4db30948427820f922fc4a8580339ef0f7fb2d7"
+  },
+  "full_private_retention_exact_remote_roundtrip_verified": true,
+  "full_private_retention_file_count": 8,
+  "human_review": false,
+  "limitations": "Host-model scope review, not human approval or authenticated visual truth.",
+  "original_pngs_directly_viewed": 0,
+  "public_original_files_reviewed": 5,
+  "public_safe_for_scoped_generic_drawing_export": true,
+  "public_subset_is_complete_original_run": false,
+  "repository_visibility_verified": "private",
+  "review_scope": "All seven original SketchLab JSON files and the operational record were inspected. Five original generic receipts/replies are publicly retained unchanged. Two raw-output files rejected by existing generic-text scope assistance, plus the operational record, are only in the owner-authorized private exact-original bundle. No SVG/PNG exists.",
+  "reviewed_at_utc": "2026-12-12T19:31:30.397996+00:00",
+  "reviewer": "Codex host-model artifact scope review",
+  "schema": "bean.draw.host_scope_review.v1",
+  "scope_checks": "The public subset contains only generic drawing prompts, model geometry, bounds errors, unchanged failure receipts and provenance. No primary Core history, employer/client/personnel material, credentials, machine configuration, database or runtime/service log is exported. No blocked raw file was redacted or altered.",
+  "text_files_inspected": 8,
+  "withheld_original_files_sha256": {
+    "attempt_02.raw.json": "81827a7107e6f5cbe8f4922ecd7fc95d4425058a93db4b7a4232cd55619dad93",
+    "model_calls.json": "1b2be3432980cecd82b3f9f9b5b2bb9b3013726beadb2f7b8de86f8579c36673"
+  },
+  "withholding_reason": "Existing generic-text assistance rejects endpoint-like transport diagnostic text. The complete eight-file source is preserved byte-for-byte in approved private drawing retention. This conservative check does not establish a secret or privacy incident."
+}

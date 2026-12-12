@@ -145,6 +145,7 @@ def test_real_png_bytes_and_all_recorded_artifact_hashes(tmp_path):
         assert row["created_at_utc"] and row["source_git_sha"]
         assert row["verification_state"] == "artifacts_verified"
         assert row["external_feedback"]["state"] == "unavailable"
+        assert row["external_feedback"]["reason"] == "No pixel evaluator configured"
         for path, expected in ((history["svg"], row["svg_sha256"]),
                                (history["png"], row["png_sha256"]),
                                (history["metadata"], history["metadata_sha256"]),
@@ -175,6 +176,125 @@ def test_preview_failure_retains_svg_without_inventing_preview(tmp_path, monkeyp
         assert "synthetic rasterizer failure" in row["preview_error"]
         assert row["verification_state"] == "incomplete"
         assert not list((tmp_path / "out").glob("*.png"))
+    finally:
+        core.close()
+
+
+@pytest.mark.parametrize("failure", ["bounds", "partial_preview"])
+def test_configured_reviewer_without_verified_preview_is_not_called(tmp_path, monkeypatch, failure):
+    seen = []
+    def judge(*args):
+        seen.append(args)
+        raise AssertionError("Unverified images must not reach the configured reviewer")
+    if failure == "bounds":
+        replies = [json.dumps({"description": "synthetic invalid bounds fixture",
+                               "shapes": [{"type": "circle", "cx": 255, "cy": 128, "r": 127}]})]
+    else:
+        replies = [drawing(), review()]
+        def partial_preview(svg, png):
+            Path(png).write_bytes(b"synthetic incomplete preview")
+            raise RuntimeError("synthetic rasterizer failure after partial output")
+        monkeypatch.setattr("bean.creativity.sketch_lab.rasterize", partial_preview)
+    core = NativeReasoningService(tmp_path / "core.db", model=FakeModel(replies))
+    try:
+        result = SketchLab(core, visual_judge=judge).run(
+            task_ref="synthetic-configured-review-without-preview",
+            output_dir=tmp_path / "out", subject="synthetic fixture",
+            max_attempts=1, backend="stdlib")
+        row = read_json(result["history"][0]["metadata"])
+        assert seen == []
+        assert row["png_file"] is None
+        assert row["verification_state"] == "incomplete"
+        assert row["external_feedback"] == {
+            "state": "unavailable", "reason": "No verified PNG available for pixel review"}
+        trials = [event["data"] for event in core.bank.journal.events()
+                  if event["data"].get("experiment") == "bean_sketch_v1"]
+        assert trials[0]["external_feedback"] == row["external_feedback"]
+        if failure == "bounds":
+            assert row["status"] == "attempt_failed_ValueError"
+            assert "circle extends outside" in row["error"]
+            assert row["svg_file"] is None
+        else:
+            assert row["svg_file"] == "attempt_01.svg"
+            assert "synthetic rasterizer failure" in row["preview_error"]
+            assert (tmp_path / "out" / "attempt_01.png").is_file()
+    finally:
+        core.close()
+
+
+def test_configured_review_not_reached_after_verified_preview(tmp_path):
+    require_png_renderer()
+    seen = []
+    def judge(*args):
+        seen.append(args)
+        raise AssertionError("Pixel review was not reached")
+    class FailedTextCritic(FakeModel):
+        def complete(self, query, context):
+            if query.startswith("Critique YOUR drawing plan"):
+                raise TypeError("synthetic text critic failure")
+            return super().complete(query, context)
+    core = NativeReasoningService(tmp_path / "core.db", model=FailedTextCritic([drawing()]))
+    try:
+        result = SketchLab(core, visual_judge=judge).run(
+            task_ref="synthetic-review-not-reached", output_dir=tmp_path / "out",
+            subject="synthetic fixture", max_attempts=1, backend="stdlib")
+        row = read_json(result["history"][0]["metadata"])
+        assert seen == []
+        assert row["status"] == "attempt_failed_TypeError"
+        assert "synthetic text critic failure" in row["error"]
+        assert row["verification_state"] == "artifacts_verified"
+        assert row["external_feedback"] == {
+            "state": "unavailable", "reason": "Pixel review not completed"}
+    finally:
+        core.close()
+
+
+@pytest.mark.parametrize("failure", ["raises", "invalid_report", "wrong_hash"])
+def test_configured_reviewer_failure_retains_unavailable_reason_and_error(tmp_path, failure):
+    require_png_renderer()
+    seen = []
+    def judge(png, subject):
+        seen.append(file_hash(png))
+        if failure == "raises":
+            raise RuntimeError("synthetic evaluator failure")
+        if failure == "invalid_report":
+            return {"unexpected": "synthetic invalid evaluator report"}
+        return {"image_sha256": "0" * 64, "kind": "vision_model",
+                "evaluator": "synthetic-test-evaluator", "satisfactory": False,
+                "feedback": "synthetic wrong-image report"}
+    core = NativeReasoningService(tmp_path / "core.db", model=FakeModel([drawing(), review()]))
+    try:
+        result = SketchLab(core, visual_judge=judge).run(
+            task_ref="synthetic-configured-review-failure", output_dir=tmp_path / "out",
+            subject="synthetic fixture", max_attempts=1, backend="stdlib")
+        row = read_json(result["history"][0]["metadata"])
+        assert seen == [row["png_sha256"]]
+        assert row["status"].startswith("attempt_failed_")
+        assert row["error"]
+        assert row["verification_state"] == "artifacts_verified"
+        assert row["external_feedback"] == {
+            "state": "unavailable", "reason": "Pixel evaluator did not provide a usable report"}
+        assert row["visual_evidence_independently_verified"] is False
+    finally:
+        core.close()
+
+
+def test_configured_reviewer_preserves_its_unavailable_reason(tmp_path):
+    require_png_renderer()
+    seen = []
+    def judge(png, subject):
+        seen.append(file_hash(png))
+        return {"state": "unavailable", "reason": "synthetic provider not available"}
+    core = NativeReasoningService(tmp_path / "core.db", model=FakeModel([drawing(), review()]))
+    try:
+        result = SketchLab(core, visual_judge=judge).run(
+            task_ref="synthetic-configured-review-unavailable", output_dir=tmp_path / "out",
+            subject="synthetic fixture", max_attempts=1, backend="stdlib")
+        row = read_json(result["history"][0]["metadata"])
+        assert seen == [row["png_sha256"]]
+        assert row["external_feedback"] == {
+            "state": "unavailable", "reason": "synthetic provider not available"}
+        assert row["error"] is None
     finally:
         core.close()
 
