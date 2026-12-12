@@ -61,19 +61,26 @@ def test_office_demo_is_locally_complete_and_in_menu():
         assert f'EZOffice.register("{tool}"' in script.read_text(encoding="utf-8")
 
 
-def test_workshop_and_bean_home_link_working_suite():
+def test_workshop_and_readme_link_office_source_without_retired_demo_routes():
     workshop = (PAGES / "portfolio" / "index.html").read_text(encoding="utf-8")
     homepage = (PAGES / "index.html").read_text(encoding="utf-8")
     projects = ProjectCards()
     projects.feed(workshop)
     assert projects.count > 0
-    assert workshop.count('href="ez-office/"') >= 3
+    source = "https://github.com/danieloculus0-bot/EZ-Office"
+    retired_demo = "https://danieloculus0-bot.github.io/BEAN/portfolio/ez-office/"
+    # The owner retired public commercial demo links while retaining source/CI.
+    assert f'href="{source}"' in workshop
+    assert "Repository &amp; CI" in workshop
+    assert 'href="ez-office/"' not in workshop
+    assert retired_demo not in workshop
     assert "EZ-Office" in workshop
     assert f'<strong id="catalog-total">{projects.count}</strong><span>Catalogued projects</span>' in workshop
     assert "n===cards.length?" in workshop
     assert f'Showing all {projects.count} projects' in workshop
     assert "data-category=\"platform\" data-search=\"ez office" in workshop
-    assert 'href="./portfolio/"' in homepage  # Suite linked from Workshop
+    assert 'href="./portfolio/"' in homepage  # Workshop navigation remains available
     readme = (ROOT / "README.md").read_text(encoding="utf-8")
-    assert "https://danieloculus0-bot.github.io/BEAN/portfolio/ez-office/" in readme
+    assert source in readme
+    assert retired_demo not in readme
     assert "DOCX/XLSX/PPTX" in readme

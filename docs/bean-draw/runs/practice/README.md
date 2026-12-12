@@ -381,3 +381,74 @@ BEAN_OLLAMA_URL=http://127.0.0.1:11435 \
   --vision-model gemma3:4b --backend stdlib \
   --asset-base https://danieloculus0-bot.github.io/BEAN/bean-draw/
 ```
+
+## 12 December, 13:14 UTC: mountains continuation
+
+[Original run receipt](bean-draw-practice-v1-fe5dcf95102f4e3cbfaac8dae9b9b437/run.json),
+[byte/pixel audit](audit-2026-12-12-mountains.json),
+[host image observations](host-review-2026-12-12-mountains.json) and
+[public scope review](scope-review-2026-12-12-mountains.json).
+Run `4897b8a9-e4a2-4c25-9dcb-8b8c1e018dbf` executed 13:14–13:25 UTC in Cloud
+at clean source `c4496703ed19df3bcdce80bccf30a6299b3f9425`. The owner supplied
+the mountain subject; real Qwen supplied every coordinate. Artist
+`qwen2.5:3b` digest `357c53fb659c5076de1d65ccb0b397446227b71a42be9d1603d46168015c9e4b`
+and actual PNG evaluator `gemma3:4b` digest
+`68ceab7e468a31c988b44d5a4984a0e21f58c4f7158c6ce29c1804babac38df7`
+were verified before execution. Both drafts fit bounds and rendered.
+
+| Attempt | Original artifacts | Gemma coherence / recognition / composition | Direct host-model observations |
+| --- | --- | --- | --- |
+| 1 | [PNG](bean-draw-practice-v1-fe5dcf95102f4e3cbfaac8dae9b9b437/attempt_01.png), [SVG](bean-draw-practice-v1-fe5dcf95102f4e3cbfaac8dae9b9b437/attempt_01.svg) | 1 / 0 / 1 | Two separated circles above a horizontal line; no mountain range established. |
+| 2 | [PNG](bean-draw-practice-v1-fe5dcf95102f4e3cbfaac8dae9b9b437/attempt_02.png), [SVG](bean-draw-practice-v1-fe5dcf95102f4e3cbfaac8dae9b9b437/attempt_02.svg) | 0 / 0 / 0 | The same motif shifted upward, with a shorter collinear stroke hidden by the long line; no mountain range established. |
+
+The second geometry changes three primitives to four. Both circles and the
+horizontal line move upward; the right circle also moves left. The added
+short line overdraws part of the existing horizontal line. The revised plan
+had repeated the first geometry, while the actual geometry changed positions.
+No hand-supplied or repaired coordinates were substituted.
+
+Both actual-image reports genuinely use `blind_then_targeted_min_v3`: each
+receives the original PNG; the separate target request receives the mountain
+claim without the blind label, observations or scores. Both targeted replies
+explicitly reject the mountain claim with `matches_subject=false`. Both blind
+replies instead rate simple circles 4/4/4 despite the concrete-subject rubric,
+and misstate their relation to the line. Those fallible judgments are retained,
+not promoted into visual truth. This exercises the earlier v3 repair; it does
+not establish improved evaluator accuracy or a causal explanation of failure.
+
+All seven artist replies are retained. Both coordinate-only critics report
+`satisfied=false` with empty changes. The artist selects attempt 2, claiming
+that two circles and a horizontal line better depict snow-covered mountains.
+The actual pixels and both target-image reports contradict that claim. No
+human or independently authenticated visual evaluation occurred.
+
+Four earlier mountain trials were available; the two newest complete summaries
+occupy 2376 of 2400 characters. Exact recall reaches planning and geometry,
+including the earlier negative brick-wall report and unchanged false-positive
+triangle judgment. The complete 1532-character current correction reaches both
+revision prompts. Delivery is proven; useful subject correction is not.
+No artistic improvement, retained-learning benefit, generalization or weight
+update is established. No matched frozen/no-memory held-out controls ran in
+this pass, and V2/V3 scores are not treated as matched learning evidence.
+There is no demonstrated feedback-delivery defect to repair in this run.
+
+Both original SVGs replay exactly, and their PNGs match safe canonical Cairo
+rasterization pixel-for-pixel. Original files and receipts remain unchanged.
+The dedicated journal reached 61 verified ART events; its approved private
+checkpoint passed exact remote-byte/Git-blob, gzip/base64/hash and temporary
+SQLite ART-only restore checks. No database, service log or machine-resource
+receipt is exported. Rotation next selects dragon.
+
+Exact command used from the clean execution source:
+
+```bash
+BEAN_REASONING_PROVIDER=ollama \
+BEAN_OLLAMA_MODEL=qwen2.5:3b \
+BEAN_OLLAMA_URL=http://127.0.0.1:11435 \
+/workspace/.venv/bin/python /workspace/BEAN-current-draw-source/scripts/run_bean_draw_practice.py \
+  --db /workspace/bean-evidence/practice.sqlite3 \
+  --out-root /workspace/bean-evidence/live-practice \
+  --site /workspace/BEAN-mountains-publish-20261212/docs/bean-draw \
+  --vision-model gemma3:4b --backend stdlib \
+  --asset-base https://danieloculus0-bot.github.io/BEAN/bean-draw/
+```
