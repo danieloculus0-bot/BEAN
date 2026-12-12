@@ -1,0 +1,119 @@
+{
+  "attempts": 2,
+  "completed_at_utc": "2026-12-12T13:25:21.853141+00:00",
+  "created_at_utc": "2026-12-12T13:14:07.140002+00:00",
+  "error": null,
+  "execution_mode": "live_model",
+  "history": [
+    {
+      "attempt": 1,
+      "description": "A simple depiction of a snow-covered mountain range using black lines. The composition features two large, overlapping circles representing mountains and connecting lines to suggest valleys.",
+      "journal_tip": "98e157dd2d8ccdfe03a850906425b038dddc6bbbf953af00d26a610809185057",
+      "metadata": "bean-draw-practice-v1-fe5dcf95102f4e3cbfaac8dae9b9b437/attempt_01.json",
+      "metadata_sha256": "0acef152eb815d628dbe572f262830fba6eb69ef04b812108813d07645f71c90",
+      "png": "bean-draw-practice-v1-fe5dcf95102f4e3cbfaac8dae9b9b437/attempt_01.png",
+      "png_sha256": "c3cc94be0260b2b77f6a07e6ef72673ff2f96b1ce6bd9934ae368cb9fac44149",
+      "sha256": "63ce63f305a5d62b08b6ff9a6d242d71c5c9af561eccd8236037d8c0e51d8449",
+      "status": "host_reported_not_satisfactory",
+      "svg": "bean-draw-practice-v1-fe5dcf95102f4e3cbfaac8dae9b9b437/attempt_01.svg"
+    },
+    {
+      "attempt": 2,
+      "description": "A composition of a snow-covered mountain range with two-tiered peaks represented by circular outlines and a connecting line representing the valley.",
+      "journal_tip": "8d74ac964c91ce12848047ec88ad69295703768535c2961fe8f8a3c9ea100b9f",
+      "metadata": "bean-draw-practice-v1-fe5dcf95102f4e3cbfaac8dae9b9b437/attempt_02.json",
+      "metadata_sha256": "e1c1f4de79c3cd3ebc29c0c55583498e8b22b9c9e493e1901aedbd670927db8a",
+      "png": "bean-draw-practice-v1-fe5dcf95102f4e3cbfaac8dae9b9b437/attempt_02.png",
+      "png_sha256": "79129d7d6bbc3661a93b5d3698b569cb8feba45350784c4f32095bf87c7126fe",
+      "sha256": "8e376fcc2935f2320ebfcbcefeb5f820ecde12f8d14710577c4902340e5c042a",
+      "status": "host_reported_not_satisfactory",
+      "svg": "bean-draw-practice-v1-fe5dcf95102f4e3cbfaac8dae9b9b437/attempt_02.svg"
+    }
+  ],
+  "independent_visual_verification": false,
+  "journal_tip": "4c280eb1a99aef3117b98fa9ccd12c78b6f65a2d419daac722c9d9f302067df3",
+  "learning_improvement_verified": false,
+  "memory_context_records": [
+    {
+      "attempt": 2,
+      "error": null,
+      "external_feedback": {
+        "evaluation_protocol": "blind_then_targeted_min_v2",
+        "evaluator": "Ollama vision reviewer: gemma3:4b",
+        "feedback": "Title-blind review: The scene is relatively clear, though the arrangement of the circles is somewhat arbitrary and doesn't strongly suggest a realistic architectural detail. Target-aware review: While the image presents a brick-like structure, it does not depict a snow-covered mountain range as claimed, highlighting a significant mismatch between the visual content and the subject description.",
+        "image_sha256": "ea58a0f0ed1761edcd86e9be5a0fc278e7b2a888494a077968734fe3ac6df00c",
+        "matches_subject": false,
+        "model_digest": "68ceab7e468a31c988b44d5a4984a0e21f58c4f7158c6ce29c1804babac38df7",
+        "model_id": "gemma3:4b",
+        "observations": "The image depicts a section of a brick wall with several rectangular blocks representing individual bricks, and circles placed on the wall to suggest possible w",
+        "recognized_subject": "A brick wall",
+        "scores": {
+          "composition": 3,
+          "spatial_coherence": 3,
+          "subject_recognition": 0
+        }
+      },
+      "self_review": {
+        "changes": "",
+        "satisfied": false
+      },
+      "status": "host_reported_not_satisfactory",
+      "subject": "A magnificent snow-covered mountain range",
+      "summarized": true,
+      "task_ref": "bean-draw-practice-v1-578e1932ae644c50932a0272e1bd4630"
+    },
+    {
+      "attempt": 1,
+      "error": null,
+      "external_feedback": {
+        "evaluation_protocol": "blind_then_targeted_min_v2",
+        "evaluator": "Ollama vision reviewer: gemma3:4b",
+        "feedback": "Title-blind review: The drawing is simple and clearly shows the geometric shapes, though it lacks detail or context. Target-aware review: The image accurately depicts the requested geometric shapes, p",
+        "image_sha256": "cd4751cb8f61e76b4fb55d8cc81522bb9372a685b3624cb5378a8b30f8d98396",
+        "matches_subject": true,
+        "model_digest": "68ceab7e468a31c988b44d5a4984a0e21f58c4f7158c6ce29c1804babac38df7",
+        "model_id": "gemma3:4b",
+        "observations": "The image depicts two identical triangles drawn with black lines, sharing a comm",
+        "recognized_subject": "Two triangles",
+        "scores": {
+          "composition": 3,
+          "spatial_coherence": 4,
+          "subject_recognition": 4
+        }
+      },
+      "self_review": {
+        "changes": "",
+        "satisfied": false
+      },
+      "status": "host_reported_satisfactory",
+      "subject": "A magnificent snow-covered mountain range",
+      "summarized": true,
+      "task_ref": "bean-draw-practice-v1-578e1932ae644c50932a0272e1bd4630"
+    }
+  ],
+  "memory_context_sha256": "4c8737a04fb5771df7f10976766439f5cf5f3a34b33a7ff3a119c8c7a1394c73",
+  "memory_mode": "adaptive",
+  "memory_scope": "same_normalized_subject",
+  "model_calls_sha256": "e017771c6c08fb056c8129408db31ed8f5acf3d144345d0e11d50af13929cfd2",
+  "model_digest": "357c53fb659c5076de1d65ccb0b397446227b71a42be9d1603d46168015c9e4b",
+  "model_id": "qwen2.5:3b",
+  "provider_kind": "ollama",
+  "run_id": "4897b8a9-e4a2-4c25-9dcb-8b8c1e018dbf",
+  "runtime_source_sha256": {
+    "bean/creativity/artifacts.py": "1758c8be5520e69d3dec893c1e7ca73df2aa57eeddf277d64696e73df432d3cf",
+    "bean/creativity/sketch_lab.py": "ca2ce45698cfa000a7921bcd804b6c1da4b02fc84c47dd7cec74ff043784f30e",
+    "bean/voice/ollama.py": "3f852e850e998767f43bd1c0842852c3562aecfce5152d8b8081e8a6ac8d19ee",
+    "scripts/build_bean_draw_gallery.py": "34528fefada9bf6e87784cc7563cd7170f20cd7b91ea0d44c9e38ac25d340d03"
+  },
+  "schema": "bean.draw.run.v1",
+  "seed": null,
+  "selected_attempt": 2,
+  "selection_reason": "The second attempt is more aligned with depicting the subject 'A magnificent snow-covered mountain range'. It correctly represents two circles on either side of a horizontal line, suggesting a basic geometric arrangement, which matches the expected depiction of a snow-covered mountain range better than the first attempt. Additionally, it prioritizes actual observations over textual feedback in its revision reason.",
+  "selection_state": "model_selected_from_recorded_evidence",
+  "source_git_sha": "c4496703ed19df3bcdce80bccf30a6299b3f9425",
+  "state": "host_reported_not_satisfactory",
+  "subject": "A magnificent snow-covered mountain range",
+  "subject_source": "human",
+  "task_ref": "bean-draw-practice-v1-fe5dcf95102f4e3cbfaac8dae9b9b437",
+  "weights_updated": false
+}

@@ -1,0 +1,83 @@
+{
+  "attempt": 2,
+  "created_at_utc": "2026-12-12T13:23:35.370679+00:00",
+  "description": "A composition of a snow-covered mountain range with two-tiered peaks represented by circular outlines and a connecting line representing the valley.",
+  "domain": "sketch",
+  "drawing_instructions": {
+    "components": [
+      "line(0,192,256,192)",
+      "circle(32,128,16)",
+      "circle(224,128,16)"
+    ],
+    "composition": "The composition features a two-tiered mountain range with the top tier consisting of two circles representing snow-covered peaks and the bottom tier represented by a line. The circles are placed horizontally to suggest depth and height variation within the mountain range.",
+    "intent": "Plan an original line drawing of the subject A magnificent snow-covered mountain range. Use 256x256 black outlines on a white canvas without fills or shading. Prioritize the actual image observations over textual self-confidence or numeric scores, and redesign if there is no previous feedback.",
+    "revision_reason": "The previous attempt failed in accurately depicting the subject, hence this new plan prioritizes actual observations over textual feedback."
+  },
+  "error": null,
+  "execution_mode": "live_model",
+  "experiment": "bean_sketch_v1",
+  "external_feedback": {
+    "blind_observations": "The image depicts two simple circles positioned on either side of a horizontal line, suggesting a basic geometric arrangement.",
+    "blind_recognized_subject": "Two circles separated by a horizontal line.",
+    "created_at_utc": "2026-12-12T13:23:35.366232+00:00",
+    "evaluation_protocol": "blind_then_targeted_min_v3",
+    "evaluator": "Ollama vision reviewer: gemma3:4b",
+    "feedback": "Title-blind review: The composition is straightforward and easily understood, presenting a clear visual representation of the provided shapes. Target-aware review: The image does not depict the claimed subject, and the composition lacks any relevant features.",
+    "image_sha256": "79129d7d6bbc3661a93b5d3698b569cb8feba45350784c4f32095bf87c7126fe",
+    "independently_authenticated": false,
+    "kind": "vision_model",
+    "matches_subject": false,
+    "model_digest": "68ceab7e468a31c988b44d5a4984a0e21f58c4f7158c6ce29c1804babac38df7",
+    "model_id": "gemma3:4b",
+    "observations": "The image depicts two simple circles positioned on either side of a horizontal line, suggesting a basic geometric arrangement.",
+    "provider_kind": "ollama",
+    "recognized_subject": "Two circles separated by a horizontal line.",
+    "review_file": "attempt_02.vision.json",
+    "review_sha256": "9a199c71d0a98532f8e9b30710e31678456e9fa986f03b1705248978afaf48b5",
+    "satisfactory": false,
+    "score_rule": "minimum_of_blind_object_clarity_and_targeted_scores_with_target_match_not_authenticated_truth",
+    "scores": {
+      "composition": 0,
+      "spatial_coherence": 0,
+      "subject_recognition": 0
+    },
+    "state": "host_reported_pixel_review"
+  },
+  "independent_visual_verification": false,
+  "journal_tip": "8d74ac964c91ce12848047ec88ad69295703768535c2961fe8f8a3c9ea100b9f",
+  "memory_mode": "adaptive",
+  "memory_scope": "same_normalized_subject",
+  "model_digest": "357c53fb659c5076de1d65ccb0b397446227b71a42be9d1603d46168015c9e4b",
+  "model_id": "qwen2.5:3b",
+  "png_file": "attempt_02.png",
+  "png_sha256": "79129d7d6bbc3661a93b5d3698b569cb8feba45350784c4f32095bf87c7126fe",
+  "preview_size": [
+    512,
+    512
+  ],
+  "provider_kind": "ollama",
+  "rasterizer": "CairoSVG 2.8.2",
+  "raw_file": "attempt_02.raw.json",
+  "raw_sha256": "f53f2f51b2c302ded6f0140b3e0d865efdf8a0c3d6eefd69197e7e8f607f6d70",
+  "reference_urls": [],
+  "research_status": "not_requested",
+  "run_id": "4897b8a9-e4a2-4c25-9dcb-8b8c1e018dbf",
+  "schema": "bean.draw.attempt.v1",
+  "seed": null,
+  "self_review": {
+    "changes": "",
+    "claimed_subject": "A magnificent snow-covered mountain range",
+    "satisfied": false
+  },
+  "source_git_sha": "c4496703ed19df3bcdce80bccf30a6299b3f9425",
+  "status": "host_reported_not_satisfactory",
+  "subject": "A magnificent snow-covered mountain range",
+  "subject_source": "human",
+  "svg_file": "attempt_02.svg",
+  "svg_sha256": "8e376fcc2935f2320ebfcbcefeb5f820ecde12f8d14710577c4902340e5c042a",
+  "task_ref": "bean-draw-practice-v1-fe5dcf95102f4e3cbfaac8dae9b9b437",
+  "verification_state": "artifacts_verified",
+  "visual_evidence_independently_verified": false,
+  "visual_feedback": "Title-blind review: The composition is straightforward and easily understood, presenting a clear visual representation of the provided shapes. Target-aware review: The image does not depict the claimed subject, and the composition lacks any relevant features.",
+  "weights_updated": false
+}
