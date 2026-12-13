@@ -127,6 +127,18 @@ The pluggable `visual_judge(png_path, subject)` callback receives the rendered
 PNG. A legitimate evaluator must inspect those pixels; comparing the subject
 with the model's own description is not visual evaluation.
 
+Unavailable-review reasons distinguish an unconfigured evaluator, a missing
+verified PNG, an unfinished review and a configured evaluator that failed to
+provide a usable report. The original drawing or review error remains separate.
+Historical receipts keep their original reasons; this does not add a pixel
+review to an earlier failed attempt.
+
+Transport diagnostics identify typed timeouts separately from other local
+request failures and avoid inventing a default endpoint. An error already
+wrapped by older source cannot recover its original exception class. These
+diagnostic repairs preserve the configured request budget, endpoint and model
+options; they do not establish a successful drawing or improved model behavior.
+
 The CLI supports a separate evaluator through a local folder:
 
 ```bash

@@ -1,0 +1,31 @@
+{
+  "complete_originals_privately_retained": true,
+  "human_review": false,
+  "learning_improvement_verified": false,
+  "limitations": "Partial public failure archive. All public originals are unchanged; full original files are privately retained. No art entry or preview is created.",
+  "operational_record_excluded": true,
+  "png_count": 0,
+  "private_bundle_commit": "dc073c9d0c3d36f69b4763ecbc6025f8561b8225",
+  "private_bundle_file_sha256": "1c593d0e4e8d0004928b6508cecf3c6c3ddfd249e7f27bb1f9c50f98f71547ba",
+  "private_original_count": 8,
+  "public_original_files_sha256": {
+    "attempt_01.json": "d86c239192fe5d6e37038e6e55407c8249daa7955426fdd3a243d3cd90151787",
+    "attempt_01.raw.json": "cc5aceef1e12a8263a738f6876bcf87d09120f38a403f5d64400ff9f779862d2",
+    "attempt_02.json": "a769a3ef7c7bf39add3fbd991a895d3625648e301aae3c426868e50347888860",
+    "progress.json": "1fc76d6ae1a52abdb223881cb414f2e7ea2acafb5895fcb24a50cc55e9bc9076",
+    "run.json": "d71038a04f91bda23d93ddb9b4db30948427820f922fc4a8580339ef0f7fb2d7"
+  },
+  "public_subset_complete": false,
+  "reviewed_at_utc": "2026-12-12T19:31:30.397996+00:00",
+  "reviewer": "Codex host-model generic failure scope review",
+  "run_id": "0a7c41f6-381f-431a-91e2-dcea7a3471c1",
+  "schema": "bean.draw.partial_public_failure_review.v1",
+  "source_git_sha": "114da03ab21a675b6097fbecc21d8455e27c5fce",
+  "svg_count": 0,
+  "task_ref": "bean-draw-practice-v1-fd162de8f3e54bc39ede55e1e297e011",
+  "visual_evaluation_available": false,
+  "withheld_original_files_sha256": {
+    "attempt_02.raw.json": "81827a7107e6f5cbe8f4922ecd7fc95d4425058a93db4b7a4232cd55619dad93",
+    "model_calls.json": "1b2be3432980cecd82b3f9f9b5b2bb9b3013726beadb2f7b8de86f8579c36673"
+  }
+}

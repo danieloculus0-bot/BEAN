@@ -1,0 +1,22 @@
+{
+  "current_visual_scores": null,
+  "feedback_delivery_observation": "Six prior dragon trials yield exactly two newest reviews in2220characters. This context reaches first planning/geometry and second planning. The complete2056-character first-error plus previous-response correction reaches second planning intact. It never reaches second geometry because that call did not occur. Prior four bounds failures remain stored but are omitted from the effective budgeted context.",
+  "generation_observation": "The first model plan lists24 repetitive primitives, including circles outside bounds if followed literally. Actual geometry contains22 primitives and fails circle validation. No host coordinate adjustment or preview was substituted. The next planning request returned no usable model reply after600seconds; no second geometry call occurred.",
+  "human_review": false,
+  "images": [],
+  "independently_authenticated": false,
+  "limitations": "No image or model response was invented. No artistic improvement, retained learning, generalization, matched-control result, human evaluation or authenticated visual verification is established.",
+  "new_visual_evaluation_performed": false,
+  "observations": "Both attempts failed before a rendered image was available. No current SVG, PNG, textual self-critique, pixel-review call or final selection exists. Visual quality and recognition scores are unavailable, not zero.",
+  "observed_at_utc": "2026-12-12T19:31:30.397996+00:00",
+  "original_pngs_available": 0,
+  "prior_image_comparison": "The two most recent earlier original dragon PNGs were directly viewed again and show three circles with a few strokes, not an established flying dragon. They are previous evidence, not substitutes for this run.",
+  "prior_image_sha256s": [
+    "722abc7a831243faacbac71beb91ba0aad35cc612a5d7e4ba21e16132a9e8d4b",
+    "4b41bd120cc7d3d8e93a66016688432446b1d9c68109595c436c7e00d37b53a1"
+  ],
+  "provenance_contradiction": "Both original receipts say no pixel evaluator configured. The wrapper did configure Gemma; validation/provider failure prevented any PNG or image review. Original messages remain unchanged; a future-only reason repair is separate.",
+  "reviewer": "Codex host evidence review; no new rendered image exists",
+  "schema": "bean.draw.host_visual_observations.v1",
+  "transport_diagnostic_limit": "The original client collapsed several failure types into one misleading endpoint diagnostic. Elapsed600seconds, active-worker observations and local service-log timing do not independently recover the original exception type. No new inference exercised the diagnostic repairs."
+}

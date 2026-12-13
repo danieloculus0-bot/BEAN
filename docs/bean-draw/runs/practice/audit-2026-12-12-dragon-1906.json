@@ -1,0 +1,262 @@
+{
+  "all_successful_text_calls_identity_bound": true,
+  "all_text_calls_succeeded": false,
+  "attempt_raw_calls_match_model_calls_prefix": true,
+  "attempts": [
+    {
+      "attempt": 1,
+      "configured_wrapper_judge_not_invoked_without_png": true,
+      "error": "ValueError: Drawing primitive 3 circle extends outside 0..256 canvas; bounds (left,top,right,bottom)=(128, 1, 382, 255); legal intervals for your chosen r=127: 127 <= cx <= 129 and 127 <= cy <= 129",
+      "external_feedback_as_recorded": {
+        "reason": "No pixel evaluator configured",
+        "state": "unavailable"
+      },
+      "independent_visual_verification": false,
+      "no_original_artifact_exists": true,
+      "original_raw_and_sidecar_hashes_bound": true,
+      "plan_equals_original_model_reply": true,
+      "prior_session_memory_delivered_to_geometry": true,
+      "prior_session_memory_delivered_to_planning": true,
+      "renderer_capability_constraints_delivered_to_planning": true,
+      "status": "attempt_failed_ValueError",
+      "textual_self_review_as_recorded": {},
+      "unavailable_reason_contradicts_configured_wrapper_judge": true,
+      "validation_error_reproduced": "ValueError: Drawing primitive 3 circle extends outside 0..256 canvas; bounds (left,top,right,bottom)=(128, 1, 382, 255); legal intervals for your chosen r=127: 127 <= cx <= 129 and 127 <= cy <= 129",
+      "vision_receipt_file_exists": false
+    },
+    {
+      "attempt": 2,
+      "configured_wrapper_judge_not_invoked_without_png": true,
+      "error": "RuntimeError: Reasoning provider unavailable or produced invalid output",
+      "external_feedback_as_recorded": {
+        "reason": "No pixel evaluator configured",
+        "state": "unavailable"
+      },
+      "first_error_correction_characters": 2056,
+      "first_error_correction_sha256": "36f0607c200bbe5f92b6f21480d1ec8d084befe560e740528288097e58b827e6",
+      "first_error_delivered_to_second_geometry": false,
+      "first_error_delivered_to_second_plan": true,
+      "first_error_delivered_to_second_plan_and_geometry": false,
+      "full_error_and_previous_response_correction_not_truncated": true,
+      "independent_visual_verification": false,
+      "no_original_artifact_exists": true,
+      "original_raw_and_sidecar_hashes_bound": true,
+      "prior_session_memory_delivered_to_geometry": false,
+      "prior_session_memory_delivered_to_planning": true,
+      "renderer_capability_constraints_delivered_to_planning": true,
+      "same_error_correction_delivered_to_second_geometry": false,
+      "status": "attempt_failed_RuntimeError",
+      "textual_self_review_as_recorded": {},
+      "unavailable_reason_contradicts_configured_wrapper_judge": true,
+      "vision_receipt_file_exists": false
+    }
+  ],
+  "audit_completion": "mechanical_host_and_scope_present",
+  "audit_generic_scope_assistance_passed": true,
+  "automated_public_review_availability": "unavailable_scope_rejected_endpoint_like_raw_text_and_zero_artifacts",
+  "automated_public_review_inventory_and_hashes_verified": null,
+  "execution_host": "Authorized Cloud workspace; not Contabo",
+  "execution_mode": "live_model",
+  "expected_public_original_subset": [
+    "run.json",
+    "progress.json",
+    "attempt_01.json",
+    "attempt_01.raw.json",
+    "attempt_02.json"
+  ],
+  "failed_call_configured_provider_identity_bound": true,
+  "failed_text_call_count": 1,
+  "files_sha256": {
+    "attempt_01.json": "d86c239192fe5d6e37038e6e55407c8249daa7955426fdd3a243d3cd90151787",
+    "attempt_01.raw.json": "cc5aceef1e12a8263a738f6876bcf87d09120f38a403f5d64400ff9f779862d2",
+    "attempt_02.json": "a769a3ef7c7bf39add3fbd991a895d3625648e301aae3c426868e50347888860",
+    "attempt_02.raw.json": "81827a7107e6f5cbe8f4922ecd7fc95d4425058a93db4b7a4232cd55619dad93",
+    "model_calls.json": "1b2be3432980cecd82b3f9f9b5b2bb9b3013726beadb2f7b8de86f8579c36673",
+    "progress.json": "1fc76d6ae1a52abdb223881cb414f2e7ea2acafb5895fcb24a50cc55e9bc9076",
+    "run.json": "d71038a04f91bda23d93ddb9b4db30948427820f922fc4a8580339ef0f7fb2d7"
+  },
+  "full_original_evidence_requires_approved_private_retention": true,
+  "full_original_files_sha256_including_operational_record": {
+    "attempt_01.json": "d86c239192fe5d6e37038e6e55407c8249daa7955426fdd3a243d3cd90151787",
+    "attempt_01.raw.json": "cc5aceef1e12a8263a738f6876bcf87d09120f38a403f5d64400ff9f779862d2",
+    "attempt_02.json": "a769a3ef7c7bf39add3fbd991a895d3625648e301aae3c426868e50347888860",
+    "attempt_02.raw.json": "81827a7107e6f5cbe8f4922ecd7fc95d4425058a93db4b7a4232cd55619dad93",
+    "model_calls.json": "1b2be3432980cecd82b3f9f9b5b2bb9b3013726beadb2f7b8de86f8579c36673",
+    "practice.json": "9cdacbdbd0d76501666065fcc6446638408495e1b302243c7a48623d96486f69",
+    "progress.json": "1fc76d6ae1a52abdb223881cb414f2e7ea2acafb5895fcb24a50cc55e9bc9076",
+    "run.json": "d71038a04f91bda23d93ddb9b4db30948427820f922fc4a8580339ef0f7fb2d7"
+  },
+  "host_visual_review": {
+    "current_visual_scores": null,
+    "feedback_delivery_observation": "Six prior dragon trials yield exactly two newest reviews in2220characters. This context reaches first planning/geometry and second planning. The complete2056-character first-error plus previous-response correction reaches second planning intact. It never reaches second geometry because that call did not occur. Prior four bounds failures remain stored but are omitted from the effective budgeted context.",
+    "generation_observation": "The first model plan lists24 repetitive primitives, including circles outside bounds if followed literally. Actual geometry contains22 primitives and fails circle validation. No host coordinate adjustment or preview was substituted. The next planning request returned no usable model reply after600seconds; no second geometry call occurred.",
+    "human_review": false,
+    "images": [],
+    "independently_authenticated": false,
+    "limitations": "No image or model response was invented. No artistic improvement, retained learning, generalization, matched-control result, human evaluation or authenticated visual verification is established.",
+    "new_visual_evaluation_performed": false,
+    "observations": "Both attempts failed before a rendered image was available. No current SVG, PNG, textual self-critique, pixel-review call or final selection exists. Visual quality and recognition scores are unavailable, not zero.",
+    "observed_at_utc": "2026-12-12T19:31:30.397996+00:00",
+    "original_pngs_available": 0,
+    "prior_image_comparison": "The two most recent earlier original dragon PNGs were directly viewed again and show three circles with a few strokes, not an established flying dragon. They are previous evidence, not substitutes for this run.",
+    "prior_image_sha256s": [
+      "722abc7a831243faacbac71beb91ba0aad35cc612a5d7e4ba21e16132a9e8d4b",
+      "4b41bd120cc7d3d8e93a66016688432446b1d9c68109595c436c7e00d37b53a1"
+    ],
+    "provenance_contradiction": "Both original receipts say no pixel evaluator configured. The wrapper did configure Gemma; validation/provider failure prevented any PNG or image review. Original messages remain unchanged; a future-only reason repair is separate.",
+    "reviewer": "Codex host evidence review; no new rendered image exists",
+    "schema": "bean.draw.host_visual_observations.v1",
+    "transport_diagnostic_limit": "The original client collapsed several failure types into one misleading endpoint diagnostic. Elapsed600seconds, active-worker observations and local service-log timing do not independently recover the original exception type. No new inference exercised the diagnostic repairs."
+  },
+  "independent_visual_verification": false,
+  "learning_improvement_verified": false,
+  "limitations": "Separate host-model mechanical audit of unchanged bytes, not an independent execution environment, human evaluation or authenticated visual ground truth. Original model confidence and vision-model scores remain fallible. This replay script reads original files and recorded source only; preflight separately inspected the ART-only journal and model metadata. No original mutations, matched controls or retained-learning claim.",
+  "memory": {
+    "characters": 2220,
+    "error_cap_at_execution": 400,
+    "exact_from_prior_public_dragon_receipts": true,
+    "feedback_cap_at_execution": 400,
+    "prior_trial_count": 6,
+    "records": [
+      {
+        "attempt": 2,
+        "error": null,
+        "external_feedback": {
+          "evaluation_protocol": "blind_then_targeted_min_v2",
+          "evaluator": "Ollama vision reviewer: gemma3:4b",
+          "feedback": "Title-blind review: The drawing effectively conveys the basic form of a bicycle, though it lacks detail and realism. Target-aware review: Despite the title suggesting a dragon, the drawing clearly depicts a bicycle, making it an inaccurate representation of the claimed subject.",
+          "image_sha256": "4b41bd120cc7d3d8e93a66016688432446b1d9c68109595c436c7e00d37b53a1",
+          "matches_subject": false,
+          "model_digest": "68ceab7e468a31c988b44d5a4984a0e21f58c4f7158c6ce29c1804babac38df7",
+          "model_id": "gemma3:4b",
+          "observations": "The image depicts a simple line drawing of a bicycle with three circles representing the wheels and a single circle for the rider; spatial coherence is moderate",
+          "recognized_subject": "bicycle",
+          "scores": {
+            "composition": 3,
+            "spatial_coherence": 3,
+            "subject_recognition": 0
+          }
+        },
+        "self_review": {
+          "changes": "",
+          "satisfied": false
+        },
+        "status": "host_reported_not_satisfactory",
+        "subject": "A whimsical flying dragon",
+        "summarized": true,
+        "task_ref": "bean-draw-practice-v1-32941e17e74748cab2e46b6387aecffb"
+      },
+      {
+        "attempt": 1,
+        "error": null,
+        "external_feedback": {
+          "evaluation_protocol": "blind_then_targeted_min_v2",
+          "evaluator": "Ollama vision reviewer: gemma3:4b",
+          "feedback": "Title-blind review: The drawing is stylized and lacks detail, focusing on the basic components of a bicycle. Further refinement would improve clarity and realism. Target-aware review: Despite the titl",
+          "image_sha256": "722abc7a831243faacbac71beb91ba0aad35cc612a5d7e4ba21e16132a9e8d4b",
+          "matches_subject": false,
+          "model_digest": "68ceab7e468a31c988b44d5a4984a0e21f58c4f7158c6ce29c1804babac38df7",
+          "model_id": "gemma3:4b",
+          "observations": "The image depicts a simple line drawing of a bicycle with three wheels and a fra",
+          "recognized_subject": "bicycle",
+          "scores": {
+            "composition": 2,
+            "spatial_coherence": 2,
+            "subject_recognition": 0
+          }
+        },
+        "self_review": {
+          "changes": "",
+          "satisfied": false
+        },
+        "status": "host_reported_not_satisfactory",
+        "subject": "A whimsical flying dragon",
+        "summarized": true,
+        "task_ref": "bean-draw-practice-v1-32941e17e74748cab2e46b6387aecffb"
+      }
+    ],
+    "retained_trial_count": 2,
+    "sha256": "f4c50238713ba00ab2be80d37b88b3034839b0a945cdd7f13b2a7d967ed5be62",
+    "shared_context_budget": 2400
+  },
+  "model_digest": "357c53fb659c5076de1d65ccb0b397446227b71a42be9d1603d46168015c9e4b",
+  "model_id": "qwen2.5:3b",
+  "observed_at_utc": "2026-12-12T19:32:41.508276+00:00",
+  "operational_publication_state": "publication_failed",
+  "original_generic_scope_assistance_by_file": {
+    "attempt_01.json": "passed_existing_generic_text_assistance",
+    "attempt_01.raw.json": "passed_existing_generic_text_assistance",
+    "attempt_02.json": "passed_existing_generic_text_assistance",
+    "attempt_02.raw.json": "rejected_by_existing_generic_text_assistance",
+    "model_calls.json": "rejected_by_existing_generic_text_assistance",
+    "progress.json": "passed_existing_generic_text_assistance",
+    "run.json": "passed_existing_generic_text_assistance"
+  },
+  "progress_history_exact": true,
+  "public_scope_review": {
+    "authenticated_policy_read": true,
+    "automated_assistance": "The authoritative private policy was authenticated and read in ephemeral data without printing or copying its restricted list; existing generic-text and NoDB checks assist contextual review.",
+    "files_sha256": {
+      "attempt_01.json": "d86c239192fe5d6e37038e6e55407c8249daa7955426fdd3a243d3cd90151787",
+      "attempt_01.raw.json": "cc5aceef1e12a8263a738f6876bcf87d09120f38a403f5d64400ff9f779862d2",
+      "attempt_02.json": "a769a3ef7c7bf39add3fbd991a895d3625648e301aae3c426868e50347888860",
+      "progress.json": "1fc76d6ae1a52abdb223881cb414f2e7ea2acafb5895fcb24a50cc55e9bc9076",
+      "run.json": "d71038a04f91bda23d93ddb9b4db30948427820f922fc4a8580339ef0f7fb2d7"
+    },
+    "full_private_retention_exact_remote_roundtrip_verified": true,
+    "full_private_retention_file_count": 8,
+    "human_review": false,
+    "limitations": "Host-model scope review, not human approval or authenticated visual truth.",
+    "original_pngs_directly_viewed": 0,
+    "public_original_files_reviewed": 5,
+    "public_safe_for_scoped_generic_drawing_export": true,
+    "public_subset_is_complete_original_run": false,
+    "repository_visibility_verified": "private",
+    "review_scope": "All seven original SketchLab JSON files and the operational record were inspected. Five original generic receipts/replies are publicly retained unchanged. Two raw-output files rejected by existing generic-text scope assistance, plus the operational record, are only in the owner-authorized private exact-original bundle. No SVG/PNG exists.",
+    "reviewed_at_utc": "2026-12-12T19:31:30.397996+00:00",
+    "reviewer": "Codex host-model artifact scope review",
+    "schema": "bean.draw.host_scope_review.v1",
+    "scope_checks": "The public subset contains only generic drawing prompts, model geometry, bounds errors, unchanged failure receipts and provenance. No primary Core history, employer/client/personnel material, credentials, machine configuration, database or runtime/service log is exported. No blocked raw file was redacted or altered.",
+    "text_files_inspected": 8,
+    "withheld_original_files_sha256": {
+      "attempt_02.raw.json": "81827a7107e6f5cbe8f4922ecd7fc95d4425058a93db4b7a4232cd55619dad93",
+      "model_calls.json": "1b2be3432980cecd82b3f9f9b5b2bb9b3013726beadb2f7b8de86f8579c36673"
+    },
+    "withholding_reason": "Existing generic-text assistance rejects endpoint-like transport diagnostic text. The complete eight-file source is preserved byte-for-byte in approved private drawing retention. This conservative check does not establish a secret or privacy incident."
+  },
+  "raw_call_count": 3,
+  "raw_geometry_comparison": null,
+  "raw_transport_reason_not_exported_publicly": true,
+  "renderer": {
+    "Cairo": "1.18.4",
+    "CairoSVG": "2.8.2"
+  },
+  "run_id": "0a7c41f6-381f-431a-91e2-dcea7a3471c1",
+  "run_model_calls_hash_bound": true,
+  "schema": "bean.draw.host_evidence_audit.v1",
+  "selection": {
+    "reason_as_recorded": null,
+    "selected_attempt": null,
+    "selector_inspected_pixels": false,
+    "state": "unavailable"
+  },
+  "source_checkout_clean": true,
+  "source_files_sha256": {
+    "bean/creativity/artifacts.py": "1758c8be5520e69d3dec893c1e7ca73df2aa57eeddf277d64696e73df432d3cf",
+    "bean/creativity/sketch_lab.py": "ca2ce45698cfa000a7921bcd804b6c1da4b02fc84c47dd7cec74ff043784f30e",
+    "bean/voice/ollama.py": "3f852e850e998767f43bd1c0842852c3562aecfce5152d8b8081e8a6ac8d19ee",
+    "scripts/build_bean_draw_gallery.py": "34528fefada9bf6e87784cc7563cd7170f20cd7b91ea0d44c9e38ac25d340d03"
+  },
+  "source_git_sha": "114da03ab21a675b6097fbecc21d8455e27c5fce",
+  "source_hashes_verified": true,
+  "state": "attempt_failed_RuntimeError",
+  "subject": "A whimsical flying dragon",
+  "subject_source": "human",
+  "successful_text_call_count": 2,
+  "task_ref": "bean-draw-practice-v1-fd162de8f3e54bc39ede55e1e297e011",
+  "transport_exception_type_not_recoverable_from_mapped_reply": true,
+  "unverified_image_model_score_last_minus_first": null,
+  "weights_updated": false,
+  "wrapper_hash_verified": true,
+  "wrapper_source_sha256": "07f964953139520210474048e2fe3b1a4d663e1d83297ab5f8fad6a7c3c22a55"
+}
