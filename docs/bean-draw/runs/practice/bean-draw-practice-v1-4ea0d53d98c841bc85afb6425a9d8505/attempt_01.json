@@ -1,0 +1,50 @@
+{
+  "attempt": 1,
+  "created_at_utc": "2026-12-13T19:25:07.654922+00:00",
+  "description": "A magnificent snow-covered mountain range is depicted as two vertical lines representing the horizon, with a single horizontal line for the ground. Two snow-capped mountain peaks are shown above these lines, each composed of a series of interconnected line segments to mimic the appearance of mountains covered in snow.",
+  "domain": "sketch",
+  "drawing_instructions": {
+    "components": [
+      "line(0,0,256,256)",
+      "circle(128,0,128)",
+      "circle(128,256,128)"
+    ],
+    "composition": "The composition consists of two horizontal lines positioned at the top and bottom edges of the canvas. Between these lines are two circles representing mountains. The circles are approximately 128 units in diameter, centered horizontally across the canvas.",
+    "intent": "Create a line drawing of a magnificent snow-covered mountain range using 256x256 black outlines on a white canvas. Use 1-24 primitives.",
+    "revision_reason": "The previous attempt did not depict the subject correctly and lacked spatial coherence. This new plan introduces a clear composition with two mountain peaks (represented by circles) aligned vertically on either side of the canvas to symbolize the snow-covered mountain range."
+  },
+  "error": "ValueError: Drawing primitive 2 circle extends outside 0..256 canvas; bounds (left,top,right,bottom)=(96, -32, 160, 32); legal intervals for your chosen r=32: 32 <= cx <= 224 and 32 <= cy <= 224",
+  "execution_mode": "live_model",
+  "experiment": "bean_sketch_v1",
+  "external_feedback": {
+    "reason": "No verified PNG available for pixel review",
+    "state": "unavailable"
+  },
+  "independent_visual_verification": false,
+  "journal_tip": "ebad723be94a54a8d29abe869fe96ecef0fdf62576d84d3921499c3451d6d97e",
+  "memory_mode": "adaptive",
+  "memory_scope": "same_normalized_subject",
+  "model_digest": "357c53fb659c5076de1d65ccb0b397446227b71a42be9d1603d46168015c9e4b",
+  "model_id": "qwen2.5:3b",
+  "png_file": null,
+  "provider_kind": "ollama",
+  "raw_file": "attempt_01.raw.json",
+  "raw_sha256": "5a20e3ff8c811d5fe18683a6b2ab4502cc01ab3381bdae402e8d2e35befa57d8",
+  "reference_urls": [],
+  "research_status": "not_requested",
+  "run_id": "03783a99-17ea-48c2-a78f-8c8b8c512144",
+  "schema": "bean.draw.attempt.v1",
+  "seed": null,
+  "self_review": {},
+  "source_git_sha": "7f1d66618e95616aa745a93e59e48137423285c3",
+  "status": "attempt_failed_ValueError",
+  "subject": "A magnificent snow-covered mountain range",
+  "subject_source": "human",
+  "svg_file": null,
+  "svg_sha256": null,
+  "task_ref": "bean-draw-practice-v1-4ea0d53d98c841bc85afb6425a9d8505",
+  "verification_state": "incomplete",
+  "visual_evidence_independently_verified": false,
+  "visual_feedback": null,
+  "weights_updated": false
+}
