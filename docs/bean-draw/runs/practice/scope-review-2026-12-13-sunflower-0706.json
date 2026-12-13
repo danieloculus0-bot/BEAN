@@ -1,0 +1,29 @@
+{
+  "authenticated_policy_read": true,
+  "automated_assistance": "The authoritative private policy was authenticated and read without printing or copying its restricted list. Existing automated checks assist review; they do not establish human approval, general confidentiality classification or independent visual truth.",
+  "files_sha256": {
+    "attempt_01.json": "adbf1cfcb4c39744bd0e4fe8f5386a6c8f2bd314160bb46f5b6401742c471141",
+    "attempt_01.raw.json": "786c74c1d7b2acc89a69aa14f2de4b42f401f2e545eba22aadfe50f756ecd40a",
+    "attempt_02.json": "aa8e43f1ad9015922a6453684fc24ec3b2e0c8936f58889d2b7a42e13205cbf4",
+    "attempt_02.png": "98c2d17b3c2610ce9d9bb4827e96d1c13077c5a759bf22f6fe43cfdcd5a116b3",
+    "attempt_02.raw.json": "db67ebe943267ae3e940cdf7931cdccb7fc53c17cb119d008b7362835d22f323",
+    "attempt_02.svg": "bf9b15efe1e5b6c366acbbe1f9fc0512a2d4ba26bf180dc760369b5668994a70",
+    "attempt_02.vision.json": "91d71d974eb683ce4820ea3c5db6ab962c633156665fc0a37332b48795db808f",
+    "model_calls.json": "8cf20ae440d924af09eb67f66ea0c49f894c2a66ee7f7428c5628bcb6bdedddb",
+    "progress.json": "ea9a691e65fcf8f427d6465b3fd612e9369607e81e172aec2c43966b7961dbe9",
+    "public-review.json": "512b0d80fdb78b1ba3875433dd950040847cc0a75539d6f86dc87642c6257b4f",
+    "run.json": "a1aa87bea0547095088cd2e7a0327abbec563af6009f925abc580662d16ba345"
+  },
+  "human_review": false,
+  "limitations": "Scoped host-model review of these actual generic outputs, not human approval or authenticated quality verification.",
+  "original_pngs_directly_viewed": 1,
+  "public_original_files_reviewed": 11,
+  "public_safe_for_scoped_generic_drawing_export": true,
+  "repository_visibility_verified": "private",
+  "review_scope": "All11exportable original JSON/SVG/PNG files, including six actual artist replies, the image evaluator reports, exact prompts and generic retained context, sidecars, selection, run/progress and automated review. One actual PNG directly viewed. First attempt has no SVG/PNG. Operational practice.json, database, runtime/resource/service log and helpers excluded.",
+  "reviewed_at_utc": "2026-12-13T07:24:21.831627+00:00",
+  "reviewer": "Codex host-model artifact scope review",
+  "schema": "bean.draw.host_scope_review.v1",
+  "scope_checks": "Only the fixed generic owner-selected sunflower challenge and original drawing instructions/geometry, errors and fallible reviews are exported. No online research, primary Core history, employer/client/personnel material, credentials or machine configuration. Existing generic-scope assistance, SVG security, PNG decoding, exact hashes and artifact binding support contextual review. Unsupported artist claims are retained as raw model statements and explicitly contradicted by observed pixels and flags.",
+  "text_files_inspected": 10
+}
