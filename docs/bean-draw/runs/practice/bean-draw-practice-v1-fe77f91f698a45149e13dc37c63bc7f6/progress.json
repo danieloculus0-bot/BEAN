@@ -1,0 +1,29 @@
+{
+  "history": [
+    {
+      "attempt": 1,
+      "description": "A vibrant sunflower field in a gentle breeze, represented through black outlines and geometric shapes.",
+      "journal_tip": "88e342ea273d9fbb9ec56831211055643e885aa0a3b28c5b6593055c15e7e1fb",
+      "metadata": "bean-draw-practice-v1-fe77f91f698a45149e13dc37c63bc7f6/attempt_01.json",
+      "metadata_sha256": "adbf1cfcb4c39744bd0e4fe8f5386a6c8f2bd314160bb46f5b6401742c471141",
+      "png": null,
+      "png_sha256": null,
+      "sha256": null,
+      "status": "attempt_failed_ValueError",
+      "svg": null
+    },
+    {
+      "attempt": 2,
+      "description": "A vibrant sunflower field in a gentle breeze, represented through black outlines and geometric shapes.",
+      "journal_tip": "64912c22a87f2aef7acdd5fa565b2ae8524d90e1e620d1086f9ebaa0a197bafb",
+      "metadata": "bean-draw-practice-v1-fe77f91f698a45149e13dc37c63bc7f6/attempt_02.json",
+      "metadata_sha256": "aa8e43f1ad9015922a6453684fc24ec3b2e0c8936f58889d2b7a42e13205cbf4",
+      "png": "bean-draw-practice-v1-fe77f91f698a45149e13dc37c63bc7f6/attempt_02.png",
+      "png_sha256": "98c2d17b3c2610ce9d9bb4827e96d1c13077c5a759bf22f6fe43cfdcd5a116b3",
+      "sha256": "bf9b15efe1e5b6c366acbbe1f9fc0512a2d4ba26bf180dc760369b5668994a70",
+      "status": "host_reported_not_satisfactory",
+      "svg": "bean-draw-practice-v1-fe77f91f698a45149e13dc37c63bc7f6/attempt_02.svg"
+    }
+  ],
+  "subject": "A vibrant sunflower field in a gentle breeze"
+}

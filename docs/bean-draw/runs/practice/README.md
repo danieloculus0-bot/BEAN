@@ -538,3 +538,96 @@ BEAN_OLLAMA_URL=http://127.0.0.1:11435 \
   --vision-model gemma3:4b --backend stdlib \
   --asset-base https://danieloculus0-bot.github.io/BEAN/bean-draw/
 ```
+
+## 13 December, 07:11 UTC: sunflower bounds correction, subject still rejected
+
+[Original run receipt](bean-draw-practice-v1-fe77f91f698a45149e13dc37c63bc7f6/run.json),
+[first failed attempt](bean-draw-practice-v1-fe77f91f698a45149e13dc37c63bc7f6/attempt_01.json),
+[original model calls](bean-draw-practice-v1-fe77f91f698a45149e13dc37c63bc7f6/model_calls.json),
+[byte/pixel audit](audit-2026-12-13-sunflower-0706.json),
+[host image observations](host-review-2026-12-13-sunflower-0706.json) and
+[public scope review](scope-review-2026-12-13-sunflower-0706.json).
+Run `b9daba90-72c3-4c00-b0b0-496de7c39dfc` genuinely executed 07:11:33–07:20:05 UTC
+in Cloud at clean source `c32a413696fe61d1071d97e0e64b79397a4abae9`. The owner
+supplied the sunflower subject; the configured real Qwen generated all geometry.
+Artist `qwen2.5:3b` digest
+`357c53fb659c5076de1d65ccb0b397446227b71a42be9d1603d46168015c9e4b`
+and PNG evaluator `gemma3:4b` digest
+`68ceab7e468a31c988b44d5a4984a0e21f58c4f7158c6ce29c1804babac38df7`
+were verified before execution.
+
+| Attempt | Original evidence | Actual outcome |
+| --- | --- | --- |
+| 1 | [Sidecar/error](bean-draw-practice-v1-fe77f91f698a45149e13dc37c63bc7f6/attempt_01.json), [raw replies](bean-draw-practice-v1-fe77f91f698a45149e13dc37c63bc7f6/attempt_01.raw.json) | Bounds failure before rendering; no SVG, PNG, critic or pixel review. Scores unavailable, not zero. |
+| 2 | [PNG](bean-draw-practice-v1-fe77f91f698a45149e13dc37c63bc7f6/attempt_02.png), [SVG](bean-draw-practice-v1-fe77f91f698a45149e13dc37c63bc7f6/attempt_02.svg), [vision receipt](bean-draw-practice-v1-fe77f91f698a45149e13dc37c63bc7f6/attempt_02.vision.json) | Valid circle, square and horizontal line; sunflower field not established in direct host-model review. Gemma normalized coherence/recognition/composition 3 / 0 / 3, matches_subject=false. |
+
+The first plan lists five components. Its actual four-primitive geometry has
+an offset circle extending to x=304 on the 256-wide canvas. The validator
+retains the exact error and legal center intervals for the chosen radius.
+The revision removes that fourth circle and retains the first three primitives
+with identical coordinates: one horizontal line, one centered large circle
+and one centered square. Bounds correction is observed, with no host coordinate
+repair. No first PNG exists for a visual before/after comparison. The resulting
+image does not establish flowers, a field or a breeze in host-model inspection.
+
+Six earlier sunflower trials were available. The two newest bounded summaries
+occupy 2310 of 2400 characters, SHA256
+`44808a3f6fe78b92742f4f4f940f568dd7c215c7ef7efc6fdb0e112a4f42d1a5`.
+The newest feedback and observations fit intact; the older retained feedback
+was shortened from 369 to 200 characters and observations from 180 to 80.
+This exact context reaches both plans and both geometry requests. The complete
+783-character first-error/previous-response correction reaches both revision
+prompts unchanged. The revised plan refers to reviewer recognition, but no
+reviewer saw the first current attempt because it never rendered. Older image
+reports are separate prior evidence. These checks prove delivery and a changed
+response to bounds failure; they do not establish a causal retained-learning
+benefit or useful subject correction.
+
+Only the second attempt has an actual Gemma V3 review. Both requests receive
+the original PNG; the target request contains the sunflower claim without the
+blind label or scores. The blind report recognizes a square inside a circle
+and scores 4/4/3 despite the concrete-subject rubric. The target explicitly
+rejects the sunflower field and breeze, with matches_subject=false and
+normalized 3/0/3. Its line description is incomplete relative to the observed
+full-width line. These remain fallible, unauthenticated model judgments.
+
+All six original artist replies are preserved. Only attempt 2 has a textual
+critic: satisfied=false with empty changes. The selector chooses the only
+valid attempt 2 but falsely says it was marked satisfactory by independent
+verification and that subject recognition aligns. Its complete actual input
+contains host_reported_not_satisfactory, satisfactory=false, matches_subject=false,
+recognition zero, independently_authenticated=false and independent_visual_verification=false.
+The selector cannot inspect pixels. Its claim is retained verbatim and is
+contradicted by the actual evidence; it is not a verification finding.
+
+This C32 run genuinely exercises PR600's missing-preview reason: attempt 1
+correctly records `No verified PNG available for pixel review` with a configured
+evaluator. All six text calls succeeded; no transport-timeout diagnostic path
+was exercised. No drawing prompt or source code changed for this pass. No
+human evaluation, independent visual authentication, model-weight update,
+artistic improvement, retained learning or generalization is established.
+No matched frozen/no-memory held-out controls ran here.
+
+One original SVG/PNG and all 11 exportable original files remain unchanged,
+including the first failure, raw replies, image report, selection and receipts.
+SVG byte replay and safe canonical Cairo PNG pixel replay pass. The gallery
+adds only the rendered attempt, taking live drafts from 26 to 27; two scripted
+fixtures stay separate. The dedicated ART journal reached 73 verified events;
+its approved private checkpoint passed exact remote/Git-blob, gzip/base64/hash
+and temporary SQLite ART-only restore checks. No database, operational
+practice record, machine-resource receipt, helper or service log is exported.
+Rotation next selects mountains.
+
+Exact command used from the recorded clean execution source:
+
+```bash
+BEAN_REASONING_PROVIDER=ollama \
+BEAN_OLLAMA_MODEL=qwen2.5:3b \
+BEAN_OLLAMA_URL=http://127.0.0.1:11435 \
+/workspace/.venv/bin/python /workspace/BEAN-current-draw-source/scripts/run_bean_draw_practice.py \
+  --db /workspace/bean-evidence/practice.sqlite3 \
+  --out-root /workspace/bean-evidence/live-practice \
+  --site /workspace/BEAN-sunflower-publish-20261213-0706/docs/bean-draw \
+  --vision-model gemma3:4b --backend stdlib \
+  --asset-base https://danieloculus0-bot.github.io/BEAN/bean-draw/
+```
