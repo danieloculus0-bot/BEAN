@@ -631,3 +631,105 @@ BEAN_OLLAMA_URL=http://127.0.0.1:11435 \
   --vision-model gemma3:4b --backend stdlib \
   --asset-base https://danieloculus0-bot.github.io/BEAN/bean-draw/
 ```
+
+## 13 December, 19:23 UTC: mountains bounds correction, circles still rejected
+
+[Original run receipt](bean-draw-practice-v1-4ea0d53d98c841bc85afb6425a9d8505/run.json),
+[first failed attempt](bean-draw-practice-v1-4ea0d53d98c841bc85afb6425a9d8505/attempt_01.json),
+[original model calls](bean-draw-practice-v1-4ea0d53d98c841bc85afb6425a9d8505/model_calls.json),
+[byte/pixel audit](audit-2026-12-13-mountains-1906.json),
+[host image observations](host-review-2026-12-13-mountains-1906.json) and
+[public scope review](scope-review-2026-12-13-mountains-1906.json).
+Run `03783a99-17ea-48c2-a78f-8c8b8c512144` genuinely executed
+19:23:06–19:31:27 UTC in Cloud at clean source
+`7f1d66618e95616aa745a93e59e48137423285c3`. The owner supplied the mountain
+subject; the configured real Qwen generated every component and coordinate.
+Artist `qwen2.5:3b` digest
+`357c53fb659c5076de1d65ccb0b397446227b71a42be9d1603d46168015c9e4b`
+and PNG evaluator `gemma3:4b` digest
+`68ceab7e468a31c988b44d5a4984a0e21f58c4f7158c6ce29c1804babac38df7`
+were verified before execution.
+
+| Attempt | Original evidence | Actual outcome |
+| --- | --- | --- |
+| 1 | [Sidecar/error](bean-draw-practice-v1-4ea0d53d98c841bc85afb6425a9d8505/attempt_01.json), [raw replies](bean-draw-practice-v1-4ea0d53d98c841bc85afb6425a9d8505/attempt_01.raw.json) | Bounds failure before rendering; no SVG, PNG, critic or pixel review. Scores unavailable, not zero. |
+| 2 | [PNG](bean-draw-practice-v1-4ea0d53d98c841bc85afb6425a9d8505/attempt_02.png), [SVG](bean-draw-practice-v1-4ea0d53d98c841bc85afb6425a9d8505/attempt_02.svg), [vision receipt](bean-draw-practice-v1-4ea0d53d98c841bc85afb6425a9d8505/attempt_02.vision.json) | Two vertically separated circles and a line at the bottom paper boundary; mountain range not established in direct host-model review. Gemma normalized coherence/recognition/composition 1 / 0 / 1, matches_subject=false. |
+
+The first plan has three components and explicitly describes circles as
+mountain peaks. Its actual four-primitive geometry contains horizontal lines
+at y=0 and y=256, plus radius-32 circles centered at (128,0) and (128,256).
+The validator reports primitive 2's bounds `(96,-32,160,32)` and the legal
+center intervals `32..224`. Both circles extend beyond the canvas.
+The revision removes the top boundary line and moves both circle centers
+inward, to (128,32) and (128,224), retaining the radius and bottom line.
+This corrects both bounds errors, although validation reported only the first.
+The original description remains identical across both geometry replies and
+claims interconnected snowy line segments unsupported by their actual shapes.
+
+The rendered PNG shows two separate circles with a large white gap. The
+bottom boundary line is not salient in a scaled view; pixel inspection finds
+all 512 pixels black on rows 510 and 511, while rows 255 and 256 are white.
+The SVG byte replay and canonical Cairo pixel replay match the original.
+No first PNG exists for a visual before/after comparison. The model's bounds
+correction is observed; useful subject correction remains unestablished.
+
+Six earlier mountain trials were available. The two newest bounded summaries
+occupy 2328 of 2400 characters, SHA256
+`acd0bad0e70b0a822ec83ac3c3ba0e218793c6488639d00a1a7028ff0841d2a9`.
+Both retained trials explicitly reject the mountain subject and have recognition
+zero. Their feedback lengths of 259 and 244 characters and observations of
+126 and 125 fit intact. The older four trials remain stored but are omitted
+from the effective context. Exact delivery to both planning and geometry
+requests is checked in the audit. The full current 980-character validation
+error/previous-response correction reaches both revision prompts unchanged,
+SHA256 `be045f1026010c028fc80460744ac4890dedeea72ca7dfdc48832034113f5ed6`.
+There was no first current PNG review to deliver. These checks establish
+delivery and a bounds response, without a matched causal memory comparison.
+
+Only attempt 2 has an actual Gemma V3 image report. Both image requests receive
+the original PNG; the target request uses the subject-only template without
+the blind label or scores. The blind report recognizes vertically stacked
+circles and scores 4/4/3 despite the concrete-subject rubric. The target
+explicitly rejects a mountain range, with matches_subject=false and normalized
+1/0/1. Its claim that one circle rests on the other is contradicted by the
+large pixel gap. The literal recognized_subject string `false` remains
+unchanged. These are fallible, unauthenticated model judgments.
+
+All six actual artist replies are retained. Only attempt 2 has a textual
+critic: satisfied=false with empty changes. The selector chooses the only
+rendered attempt 2 and claims it correctly depicts vertical mountain peaks
+and interconnected snow-covering lines. The actual primitives, direct pixel
+inspection and target image report do not support that claim. The selector
+cannot inspect pixels. Its original prose and the run state
+`host_reported_not_satisfactory` remain unchanged.
+
+The configured evaluator's first-attempt unavailable reason truthfully says
+`No verified PNG available for pixel review`. All six text calls succeeded;
+no transport timeout/failure diagnostic path was exercised. No drawing source,
+prompt or test changed in this pass. No human evaluation, independent visual
+authentication, model-weight update, artistic improvement, retained learning
+or generalization is established. No matched frozen/no-memory held-out
+controls ran here.
+
+One original SVG/PNG and all 11 exportable original files remain unchanged,
+including the first failure, raw replies, image report, selection and receipts.
+The gallery adds only the rendered attempt, taking live drafts from 27 to 28;
+two scripted fixtures stay separate. The dedicated ART journal reached 79
+verified events; its approved private checkpoint passed exact remote/Git-blob,
+gzip/base64/hash and temporary SQLite ART-only restore checks. No database,
+operational practice record, resource receipt, helper or service log is
+exported. Rotation next selects dragon.
+
+Exact command used from the recorded clean execution source:
+
+```bash
+BEAN_REASONING_PROVIDER=ollama \
+BEAN_OLLAMA_MODEL=qwen2.5:3b \
+BEAN_OLLAMA_URL=http://127.0.0.1:11435 \
+/workspace/.venv/bin/python /workspace/BEAN-current-draw-source/scripts/run_bean_draw_practice.py \
+  --db /workspace/bean-evidence/practice.sqlite3 \
+  --out-root /workspace/bean-evidence/live-practice \
+  --site /workspace/BEAN-mountains-publish-20261213-1906/docs/bean-draw \
+  --vision-model gemma3:4b --backend stdlib \
+  --asset-base https://danieloculus0-bot.github.io/BEAN/bean-draw/
+```

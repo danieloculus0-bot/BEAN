@@ -1,0 +1,64 @@
+{
+  "authenticated_policy_read": true,
+  "automated_assistance": "Existing generic-text, SVG-security, PNG/provenance and exact-byte checks assist this contextual review; they are not a human or independent confidentiality guarantee.",
+  "files_sha256": {
+    "attempt_01.json": "db8569aba10dff2972b44b80fdc7d413070ccea8d702b3620ae64990ddaf4e23",
+    "attempt_01.raw.json": "5a20e3ff8c811d5fe18683a6b2ab4502cc01ab3381bdae402e8d2e35befa57d8",
+    "attempt_02.json": "62a31b47ede467a108362872a7051b2ca053960cd929d1aa914f6e7a13504f91",
+    "attempt_02.png": "b3745abe06387a9b2d47f943fd3bbc0c0ff982f7f9d491b06e024b689183bf8c",
+    "attempt_02.raw.json": "0c0e3510025f68be19b66ee54398254f663ef3d935d55cbd2bb6277c610c54c2",
+    "attempt_02.svg": "d541662c72c72c961a0971440a7ea8b706a77946c30ce83a60416805470637af",
+    "attempt_02.vision.json": "b1324e46d123ccbb4564efb84fa7a84a517f8f7755a95b7799da3a79e47c922b",
+    "model_calls.json": "d20539e39d9458315b493635b0c600cd26d363a85c23c3ac2e27fb76e97f4495",
+    "progress.json": "aeb3c70f3822bd2ddc415237a419354f1fc6cdceba4865e4f39012f46fd9026b",
+    "public-review.json": "efb8c002d3cb4013cd95026b1a1309bc73a0f04ddaa92dd4682920b7bdb30484",
+    "run.json": "d9ca892983c20354b02b06e19a62f75206e70a3f042e3213a1eb9d91ce32b939"
+  },
+  "human_review": false,
+  "limitations": "Approval applies only to the bound original generic drawing files. It is separate from artistic quality, human evaluation, independent authentication and learning evidence.",
+  "original_pngs_directly_viewed": [
+    "attempt_02.png"
+  ],
+  "public_original_files_reviewed": [
+    "attempt_01.json",
+    "attempt_01.raw.json",
+    "attempt_02.json",
+    "attempt_02.png",
+    "attempt_02.raw.json",
+    "attempt_02.svg",
+    "attempt_02.vision.json",
+    "model_calls.json",
+    "progress.json",
+    "public-review.json",
+    "run.json"
+  ],
+  "public_safe_for_scoped_generic_drawing_export": true,
+  "repository_visibility_verified": true,
+  "review_scope": "All11exportable original JSON/SVG/PNG files, including six actual artist replies, both actual image evaluator replies, exact prompts and generic retained mountain context, sidecars, selection, run/progress and automated review. One actual PNG directly viewed. Only generic drawing evidence is approved for this export.",
+  "reviewed_at_utc": "2026-12-13T19:39:28.120233+00:00",
+  "reviewer": "Codex host-model artifact scope review",
+  "schema": "bean.draw.host_scope_review.v1",
+  "scope_checks": {
+    "all_new_artist_and_image_model_text_reviewed": true,
+    "generic_owner_selected_drawing_subject": true,
+    "no_database_or_operational_record_in_public_export": true,
+    "no_online_research_material": true,
+    "no_private_entity_or_identifying_operational_material": true,
+    "original_geometry_and_image_content_generic": true,
+    "prompts_bound_to_unchanged_public_templates_and_exact_prior_reviewed_context": true,
+    "raw_outputs_preserved_without_redaction": true,
+    "source_metadata_and_receipts_scoped_to_drawing_provenance": true
+  },
+  "text_files_inspected": [
+    "attempt_01.json",
+    "attempt_01.raw.json",
+    "attempt_02.json",
+    "attempt_02.raw.json",
+    "attempt_02.svg",
+    "attempt_02.vision.json",
+    "model_calls.json",
+    "progress.json",
+    "public-review.json",
+    "run.json"
+  ]
+}

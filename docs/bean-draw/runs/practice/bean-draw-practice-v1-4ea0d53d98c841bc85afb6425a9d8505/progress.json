@@ -1,0 +1,29 @@
+{
+  "history": [
+    {
+      "attempt": 1,
+      "description": "A magnificent snow-covered mountain range is depicted as two vertical lines representing the horizon, with a single horizontal line for the ground. Two snow-capped mountain peaks are shown above these lines, each composed of a series of interconnected line segments to mimic the appearance of mountains covered in snow.",
+      "journal_tip": "ebad723be94a54a8d29abe869fe96ecef0fdf62576d84d3921499c3451d6d97e",
+      "metadata": "bean-draw-practice-v1-4ea0d53d98c841bc85afb6425a9d8505/attempt_01.json",
+      "metadata_sha256": "db8569aba10dff2972b44b80fdc7d413070ccea8d702b3620ae64990ddaf4e23",
+      "png": null,
+      "png_sha256": null,
+      "sha256": null,
+      "status": "attempt_failed_ValueError",
+      "svg": null
+    },
+    {
+      "attempt": 2,
+      "description": "A magnificent snow-covered mountain range is depicted as two vertical lines representing the horizon, with a single horizontal line for the ground. Two snow-capped mountain peaks are shown above these lines, each composed of a series of interconnected line segments to mimic the appearance of mountains covered in snow.",
+      "journal_tip": "5d9df2ed1246113f8a239451ba129650b5644c7c458055360485492fb85133a1",
+      "metadata": "bean-draw-practice-v1-4ea0d53d98c841bc85afb6425a9d8505/attempt_02.json",
+      "metadata_sha256": "62a31b47ede467a108362872a7051b2ca053960cd929d1aa914f6e7a13504f91",
+      "png": "bean-draw-practice-v1-4ea0d53d98c841bc85afb6425a9d8505/attempt_02.png",
+      "png_sha256": "b3745abe06387a9b2d47f943fd3bbc0c0ff982f7f9d491b06e024b689183bf8c",
+      "sha256": "d541662c72c72c961a0971440a7ea8b706a77946c30ce83a60416805470637af",
+      "status": "host_reported_not_satisfactory",
+      "svg": "bean-draw-practice-v1-4ea0d53d98c841bc85afb6425a9d8505/attempt_02.svg"
+    }
+  ],
+  "subject": "A magnificent snow-covered mountain range"
+}
