@@ -39,6 +39,13 @@ def make_handlers(
             relationship_engine = RelationshipMaintenanceEngine()
         return relationship_engine
 
+    def attribute_speakers(msg: InboxMessage, session_uuid: str) -> dict:
+        """Common host-reported speaker attribution; no identity authentication."""
+        from ..speaker_attribution import attribute
+        args = msg.args or {}
+        return attribute(args["recording_id"], args["segments"],
+                         args["transcript"], backend=args["backend"])
+
     def status(msg: InboxMessage, session_uuid: str) -> dict:
         reading = monitor.read().to_dict() if monitor is not None else None
         loop_status = loop.status() if loop is not None else {}
@@ -414,6 +421,7 @@ def make_handlers(
 
     return {
         "status": status,
+        "attribute_speakers": attribute_speakers,
         "watcher_status": watcher_status,
         "watcher_recheck": watcher_recheck,
         "log_note": log_note,
