@@ -189,6 +189,9 @@ class NativeOrchestrator:
         # 2026-11-24: independently implemented portable data skills and registry search.
         from bean.runtime.portable_skills import register_portable_skills
         register_portable_skills(self)
+        # Local deterministic CAD is advertised only when installed.
+        from bean.runtime.cad_bridge import register_cad
+        register_cad(self)
         self.fallback = cycle.actions.get("run_experiment")
         cycle.actions["run_experiment"] = self.execute
 

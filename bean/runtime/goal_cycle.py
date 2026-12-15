@@ -55,11 +55,33 @@ class GoalCycle:
                                   for k, v in actions.items()):
             raise ValueError("GoalCycle needs registered named handlers")
         self.actions = dict(actions)
+        self.admission_filters = {}
+        self.admission_observations = {}
         self.store = get_store()
         ensure_goal_table()
         self.store._conn().executescript(SCHEMA)
         self.store.commit()
         self.event_sink = event_sink or (lambda event: None)
+
+    def register_admission(self, tool, callback):
+        if not isinstance(tool,str) or not tool or tool in self.admission_filters or not callable(callback):
+            raise ValueError('Invalid or duplicate admission filter')
+        self.admission_filters[tool] = callback
+
+    def _admit(self, detail, decisions):
+        tool = detail.get('tool') if isinstance(detail,dict) else None
+        if not isinstance(tool,str) or tool not in self.admission_filters:
+            return True
+        if tool not in decisions:
+            try:
+                verdict = self.admission_filters[tool]()
+                if not isinstance(verdict,dict) or type(verdict.get('allowed')) is not bool:
+                    raise ValueError('Invalid admission result')
+            except Exception:
+                verdict = {'allowed':False,'reason':'admission_error'}
+            decisions[tool] = verdict
+            self.admission_observations[tool] = verdict
+        return decisions[tool]['allowed']
 
     def recover_interrupted(self) -> int:
         """Unknown external outcomes must never be automatically replayed."""
@@ -99,6 +121,7 @@ class GoalCycle:
                 "ORDER BY priority,id", eligible_actions
             )
             candidates = []
+            admission_decisions = {}
             for row in rows:
                 action = row["action_type"]
                 if action not in self.actions:
@@ -117,6 +140,10 @@ class GoalCycle:
                 if detail is None and row["action_detail"] not in (None, "", "null"):
                     continue
                 if self._plan_wait(row["proposal_id"], detail) is not None:
+                    continue
+                # Defer before atomic claiming: no run receipt, failed attempt,
+                # or recovery-plan churn for resource pressure.
+                if not self._admit(detail, admission_decisions):
                     continue
                 plan = goal_plan(detail, row["proposal_id"])
                 context = detail.get("learning_context") if isinstance(detail, dict) else None
@@ -340,7 +367,8 @@ class GoalCycle:
         )
         return {"enabled": True, "pending_unresolved": pending["n"],
                 "recent": [dict(item) for item in recent],
-                "outcomes_are_execution_receipts": True}
+                "outcomes_are_execution_receipts": True,
+                "engineering_admission": dict(self.admission_observations)}
 
     def audit_receipts(self, limit: int = 100) -> list[dict]:
         """Verify persisted execution evidence without replaying any action.
