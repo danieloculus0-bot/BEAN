@@ -189,6 +189,8 @@ class NativeOrchestrator:
         # 2026-11-24: independently implemented portable data skills and registry search.
         from bean.runtime.portable_skills import register_portable_skills
         register_portable_skills(self)
+        from bean.runtime.axiom_capabilities import register_axiom_discovery
+        register_axiom_discovery(self)
         self.fallback = cycle.actions.get("run_experiment")
         cycle.actions["run_experiment"] = self.execute
 
