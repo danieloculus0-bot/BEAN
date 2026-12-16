@@ -60,6 +60,13 @@ MATRIX = (
      None, "no verified-outcome feedback into the cycle yet"),
     ("Drawing benchmark", "bean/creativity/drawing_benchmark.py", "drawing practice", DISCONNECTED,
      None, "has its own frozen protocol; not yet expressed as cycle tasks"),
+    ("Stdlib neural learning service", "bean/neural/service.py", "learn / consolidate / promote / verify",
+     PARTIAL, "bean_run.py", "opt-in via BEAN_NEURAL_DB: NeuralQ and learned recall with exactly-once credit, "
+     "provisional/consolidated/verified states, full-store promotion and live Q A/B; the cycle does not call it "
+     "directly; Lab033 uses NeuralQ as one selectable method"),
+    ("Method selector", "bean/learning/method_selection.py", "predict / select method / revise", RESEARCH,
+     None, "predicts success and utility of each method (SpongeTD lesson, NeuralQ, deterministic tools, ask) "
+     "before acting; journal-backed; Contradiction Court on broken trust; see Lab033"),
     ("Persistent research ledger", "research/learning_ledger.jsonl", "research history", RESEARCH,
      None, "the anticipatory persistent_ledger lives on experiment branches; its scoreboard itself says "
      "repeatability only, not independent learning progress"),

@@ -128,8 +128,55 @@ class LearnedRecall:
         self.pairs_seen += n
         return total / n if n else None
 
+    REPLAY_STRATEGIES = ("uniform", "prioritized", "failures", "uncertainty", "anchored")
+
+    def _event_stats(self, event):
+        """(RankNet loss, margin) of an event under the current model."""
+        good = [c for c in event["shown"] if c["memory_id"] in event["helpful"]]
+        bad = [c for c in event["shown"] if c["memory_id"] not in event["helpful"]]
+        sg = [self.score(event["query"], c["text"]) for c in good]
+        sb = [self.score(event["query"], c["text"]) for c in bad]
+        losses = [logistic_grad(g - b, 1)[0] for g in sg for b in sb]
+        return sum(losses) / max(1, len(losses)), min(sg) - max(sb)
+
+    def replay_pairs(self, events, strategy, *, seed, contradictions=frozenset(),
+                     usefulness=None):
+        """One epoch of replay pairs chosen by ``strategy`` (deterministic by seed).
+
+        uniform      every retained event once
+        prioritized  sample events with probability ~ (loss + eps)^0.6
+        failures     events the model currently gets wrong, and events whose
+                     label contradicts another event, twice; plus 25% of the rest
+        uncertainty  sample ~ exp(-margin) * (1 + log(1 + usefulness))
+        anchored     uniform (the anchor itself is set by ``fit``)
+        """
+        rng = random.Random(f"replay:{strategy}:{seed}")
+        events = list(events)
+        if strategy in ("uniform", "anchored") or not events:
+            chosen = events
+        else:
+            stats = [self._event_stats(e) for e in events]
+            if strategy == "prioritized":
+                weights = [(loss + 1e-3) ** 0.6 for loss, _ in stats]
+                chosen = rng.choices(events, weights=weights, k=len(events))
+            elif strategy == "failures":
+                key = [hashlib.sha256(repr((e["query"], e["helpful"])).encode()).hexdigest()
+                       for e in events]
+                hard = [e for e, (_, m), k in zip(events, stats, key) if m <= 0 or k in contradictions]
+                easy = [e for e, (_, m), k in zip(events, stats, key) if not (m <= 0 or k in contradictions)]
+                chosen = hard + hard + rng.sample(easy, len(easy) // 4)
+            elif strategy == "uncertainty":
+                use = usefulness or {}
+                weights = [math.exp(-max(-5.0, min(5.0, m))) *
+                           (1 + math.log1p(sum(use.get(str(h), 0) for h in e["helpful"])))
+                           for e, (_, m) in zip(events, stats)]
+                chosen = rng.choices(events, weights=weights, k=len(events))
+            else:
+                raise ValueError("unknown replay strategy")
+        return [x for e in chosen for x in self.pairs_from_feedback(e)]
+
     def fit(self, train_events, *, dev_events=None, corpus=None, max_epochs=6,
-            patience=2, validation_fraction=0.15, seed=0):
+            patience=2, validation_fraction=0.15, seed=0, strategy="uniform", anchor=0.0):
         """Replay training with early stopping; epoch 0 (no replay) counts.
 
         Validation uses ``dev_events`` ranked against the full ``corpus`` when
@@ -153,13 +200,28 @@ class LearnedRecall:
             def measure():
                 m = self.evaluate_full(self.score, val, corpus) if val else {"hit_at_1": 0.0, "mrr": 0.0}
                 return (m["hit_at_1"], m["mrr"])
-        pairs = [x for e in fit_on for x in self.pairs_from_feedback(e)]
-        if not pairs:
+        if strategy not in self.REPLAY_STRATEGIES:
+            raise ValueError("unknown replay strategy")
+        if not fit_on:
             return {"epochs_run": 0, "best_epoch": 0, "validation_events": len(val)}
+        # Contradictions: the same question labelled with different memories.
+        by_q = {}
+        for e in fit_on:
+            by_q.setdefault(e["query"].casefold().strip(), set()).add(tuple(map(str, e["helpful"])))
+        contradictions = {hashlib.sha256(repr((e["query"], e["helpful"])).encode()).hexdigest()
+                          for e in fit_on if len(by_q[e["query"].casefold().strip()]) > 1}
+        usefulness = {}
+        for e in fit_on:
+            for h in e["helpful"]:
+                usefulness[str(h)] = usefulness.get(str(h), 0) + 1
+        self.net.set_anchor(anchor if strategy == "anchored" else 0.0)
+        pairs = []
         best, best_state, best_epoch, waited, history = measure(), self.to_state(
             include_optimizer=True), 0, 0, []
         for epoch in range(1, max_epochs + 1):
-            loss = self.train_pairs(pairs, epochs=1, seed=f"fit:{seed}:{epoch}")
+            pairs = self.replay_pairs(fit_on, strategy, seed=f"{seed}:{epoch}",
+                                      contradictions=contradictions, usefulness=usefulness)
+            loss = self.train_pairs(pairs, epochs=1, seed=f"fit:{seed}:{epoch}") if pairs else None
             score = measure()
             history.append({"epoch": epoch, "loss": loss,
                             "validation_hit_at_1": score[0], "validation_mrr": score[1]})
@@ -170,10 +232,12 @@ class LearnedRecall:
                 waited += 1
                 if waited >= patience:
                     break
+        self.net.set_anchor(0.0)
         restored = LearnedRecall.from_state(best_state, seed=0)
         self.net, self.updates, self.pairs_seen = restored.net, restored.updates, restored.pairs_seen
         self.df, self.docs = restored.df, restored.docs
-        return {"epochs_run": len(history), "best_epoch": best_epoch,
+        return {"epochs_run": len(history), "best_epoch": best_epoch, "strategy": strategy,
+                "contradicting_events": len(contradictions),
                 "validation_events": len(val), "validation_scope":
                     "dev_split_full_corpus" if dev_events is not None else "train_slice_shown_lists",
                 "train_pairs": len(pairs), "history": history}

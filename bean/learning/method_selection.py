@@ -1,0 +1,232 @@
+"""Measured method selection: BEAN predicts which of its methods will work, acts, and learns.
+
+Neural networks are not automatically better than tabular learning, a
+deterministic algorithm, a direct tool call or asking for more information.
+``MethodSelector`` keeps an experience record per (method, context) and,
+before every action, predicts each method's probability of success, its
+uncertainty and its expected utility (the same correct/wrong reward scale as
+``ExperienceCycle``), including the option of not answering ("ask"). After
+the independently verified outcome it updates that record.
+
+* Prediction: Beta posterior per (method, context), with an empirical-Bayes
+  prior from the method's overall record, so an unseen context falls back to
+  what the method does in general (this is how selection transfers to a new
+  task family that produces familiar contexts).
+* Choice: Thompson sampling while learning; greedy expected utility when
+  frozen; "ask" when no method's expected utility beats not answering.
+* Memory: every trial is appended to the existing SHA-chained ``Journal``
+  (``bean.optimization.autodev``); a trial id can be credited only once, and
+  the whole record is rebuilt from the chain on restart (``digest`` proves it).
+* Revision: when a method keeps failing in a family where it was predicted to
+  succeed, a conflict is filed in the existing Contradiction Court.
+* Report: accuracy, reliability across families, cost, uncertainty, Brier
+  calibration, failure conditions and historical reward per method.
+
+Context features and outcomes are supplied by the host; BEAN does not verify
+that outcomes are true.
+"""
+from __future__ import annotations
+
+import hashlib
+import json
+import math
+import random
+
+from bean.optimization.autodev import Journal
+
+OBJECTIVE = "bean.method_selection.trial.v1"
+SCHEMA = "bean.method_selection.v1"
+ASK = "ask"
+
+
+def _key(context):
+    return json.dumps(context, sort_keys=True, separators=(",", ":"))
+
+
+class MethodSelector:
+    def __init__(self, path, *, correct=10.0, wrong=-20.0, prior_strength=2.0, seed=0,
+                 court=True, family_strength=6.0):
+        self.family_strength = float(family_strength)
+        self.journal = Journal(path)
+        self.correct, self.wrong = float(correct), float(wrong)
+        self.prior_strength = float(prior_strength)
+        self.rng = random.Random(f"method-selection:{seed}")
+        self.court = court
+        self._reset()
+        for event in self.journal.events(OBJECTIVE):
+            self._apply(event)
+
+    def _reset(self):
+        self.ctx = {}        # (method, context_key) -> [successes, failures]
+        self.ctxfam = {}     # (method, context_key, family) -> [successes, failures]
+        self.glob = {}       # method -> [successes, failures]
+        self.fam = {}        # (method, family) -> [successes, failures, sum predicted p]
+        self.cost = {}       # method -> [total cost, n]
+        self.reward = {}     # method -> [total reward, n]
+        self.brier = {}      # method -> [sum squared error, n]
+        self.trials = set()
+        self.conflicts = set()
+
+    # ------------------------------------------------------------- record
+    def _apply(self, e):
+        m, k, ok = e["method"], _key(e["context"]), e["correct"]
+        self.trials.add(e["trial_id"])
+        self.cost.setdefault(m, [0.0, 0])
+        self.cost[m][0] += e["cost"]
+        self.cost[m][1] += 1
+        self.reward.setdefault(m, [0.0, 0])
+        self.reward[m][0] += e["reward"]
+        self.reward[m][1] += 1
+        if m == ASK or ok is None:
+            return
+        self.ctx.setdefault((m, k), [0, 0])[0 if ok else 1] += 1
+        self.ctxfam.setdefault((m, k, e["family"]), [0, 0])[0 if ok else 1] += 1
+        self.glob.setdefault(m, [0, 0])[0 if ok else 1] += 1
+        f = self.fam.setdefault((m, e["family"]), [0, 0, 0.0])
+        f[0 if ok else 1] += 1
+        if e.get("predicted_p") is not None:
+            f[2] += e["predicted_p"]
+            b = self.brier.setdefault(m, [0.0, 0])
+            b[0] += (e["predicted_p"] - (1.0 if ok else 0.0)) ** 2
+            b[1] += 1
+        for c in e.get("conflicts_filed", []):
+            self.conflicts.add(tuple(c))
+
+    def digest(self):
+        body = {"ctx": sorted([list(k), v] for k, v in self.ctx.items()),
+                "ctxfam": sorted([list(k), v] for k, v in self.ctxfam.items()),
+                "glob": sorted(self.glob.items()), "trials": len(self.trials)}
+        return hashlib.sha256(json.dumps(body, sort_keys=True).encode()).hexdigest()
+
+    # ------------------------------------------------------------ predict
+    def posterior(self, method, context, family=None):
+        """Hierarchical Beta: method overall -> this context -> this context in this family.
+
+        A new family borrows what the method does in familiar contexts; its own
+        evidence then overrides that (``family_strength`` pseudo-trials).
+        """
+        k = _key(context)
+        s, f = self.ctx.get((method, k), (0, 0))
+        S, F = self.glob.get(method, (0, 0))
+        g = (S + 1.0) / (S + F + 2.0)
+        a, b = 1.0 + self.prior_strength * g, 1.0 + self.prior_strength * (1.0 - g)
+        A, B = s + a, f + b
+        fam_trials = 0
+        if family is not None:
+            sf, ff = self.ctxfam.get((method, k, family), (0, 0))
+            fam_trials = sf + ff
+            m1 = A / (A + B)
+            strength = min(A + B, self.family_strength)
+            A, B = sf + strength * m1, ff + strength * (1 - m1)
+        mean = A / (A + B)
+        sd = math.sqrt(A * B / ((A + B) ** 2 * (A + B + 1.0)))
+        return {"p_success": mean, "sd": sd, "context_trials": s + f, "family_context_trials": fam_trials,
+                "method_trials": S + F, "alpha": A, "beta": B}
+
+    def expected_cost(self, method, declared):
+        return declared if declared is not None else (
+            self.cost[method][0] / self.cost[method][1] if self.cost.get(method, [0, 0])[1] else 0.0)
+
+    def predict(self, context, methods, family=None):
+        """methods: {name: declared_cost or None}. Returns per-method predictions and the plan."""
+        out = {}
+        for m, c in methods.items():
+            if m == ASK:
+                out[m] = {"p_success": None, "expected_utility": 0.0, "cost": 0.0}
+                continue
+            post = self.posterior(m, context, family)
+            cost = self.expected_cost(m, c)
+            eu = post["p_success"] * self.correct + (1 - post["p_success"]) * self.wrong - cost
+            out[m] = {**post, "cost": cost, "expected_utility": eu}
+        best = max(out, key=lambda m: (out[m]["expected_utility"], -list(methods).index(m)))
+        return {"schema": SCHEMA, "context": context, "family": family, "methods": out, "best": best}
+
+    def choose(self, context, methods, *, family=None, explore=True):
+        plan = self.predict(context, methods, family)
+        if not explore:
+            return plan["best"], plan
+        sampled = {}
+        for m, info in plan["methods"].items():
+            if m == ASK:
+                sampled[m] = 0.0
+            else:
+                p = self.rng.betavariate(info["alpha"], info["beta"])
+                sampled[m] = p * self.correct + (1 - p) * self.wrong - info["cost"]
+        choice = max(sampled, key=lambda m: (sampled[m], -list(methods).index(m)))
+        plan["thompson"] = sampled
+        return choice, plan
+
+    def record(self, *, trial_id, context, method, family, correct, cost, reward, predicted=None):
+        if not isinstance(trial_id, str) or not trial_id:
+            raise ValueError("trial_id required")
+        if trial_id in self.trials:
+            return {"recorded": False, "duplicate": True}
+        if method != ASK and type(correct) is not bool:
+            raise ValueError("correct must be boolean for an answering method")
+        p = predicted["methods"][method]["p_success"] if predicted else None
+        event = {"objective": OBJECTIVE, "iteration": len(self.trials), "trial_id": trial_id,
+                 "context": context, "method": method, "family": family,
+                 "correct": None if method == ASK else correct, "cost": float(cost),
+                 "reward": float(reward), "predicted_p": p,
+                 "predicted_utility": predicted["methods"][method]["expected_utility"] if predicted else None,
+                 "conflicts_filed": []}
+        conflict = self._check_contradiction(method, family, correct, p)
+        if conflict:
+            event["conflicts_filed"].append(conflict)
+        tip = self.journal.append(event)
+        self._apply(event)
+        return {"recorded": True, "duplicate": False, "journal_tip": tip, "conflict": conflict}
+
+    def _check_contradiction(self, method, family, correct, p):
+        """A method predicted to succeed keeps failing in a family: file it once."""
+        if method == ASK or p is None:
+            return None
+        s, f, sp = self.fam.get((method, family), (0, 0, 0.0))
+        s, f, sp = s + (1 if correct else 0), f + (0 if correct else 1), sp + p
+        n = s + f
+        # A selector that learns stops using a failing method quickly, so trust is
+        # judged on few trials, with a wide required gap (prediction - observed >= 0.4).
+        if n < 4 or (method, family) in self.conflicts:
+            return None
+        if sp / n - s / n < 0.4:
+            return None
+        if self.court:
+            from bean.cognition.contradiction_court import ClaimConflict, ConflictType, ContradictionCourt
+            court = ContradictionCourt()
+            conflict = ClaimConflict(claim_a_key=f"method:{method}", claim_b_key=f"family:{family}",
+                                     conflict_type=ConflictType.OUTCOME_CONFLICT, severity=0.5,
+                                     summary=f"{method} predicted {sp / n:.2f} success in {family}, observed {s / n:.2f}")
+            court.persist_conflict(conflict)
+            court.persist_verdict(court.judge(conflict))
+        return (method, family)
+
+    # ------------------------------------------------------------- report
+    def report(self):
+        rows = {}
+        methods = set(self.cost)
+        for m in sorted(methods):
+            S, F = self.glob.get(m, (0, 0))
+            fams = {fam: v[0] / (v[0] + v[1]) for (mm, fam), v in self.fam.items() if mm == m and v[0] + v[1]}
+            # Failure conditions: contexts with >= 2 trials whose posterior success < 0.5
+            # (a learner stops using a failing method fast, so raw counts stay small).
+            failing = [json.loads(k) for (mm, k), (s, f) in self.ctx.items()
+                       if mm == m and s + f >= 2 and self.posterior(m, json.loads(k))["p_success"] < 0.5]
+            sds = [self.posterior(m, json.loads(k))["sd"] for (mm, k) in self.ctx if mm == m]
+            rows[m] = {
+                "trials": self.cost[m][1],
+                "accuracy": S / (S + F) if S + F else None,
+                "reliability_sd_across_families": (
+                    math.sqrt(sum((v - sum(fams.values()) / len(fams)) ** 2 for v in fams.values()) / len(fams))
+                    if len(fams) > 1 else None),
+                "accuracy_by_family": fams,
+                "mean_cost": self.cost[m][0] / self.cost[m][1],
+                "mean_reward": self.reward[m][0] / self.reward[m][1],
+                "brier": self.brier[m][0] / self.brier[m][1] if self.brier.get(m, [0, 0])[1] else None,
+                "mean_posterior_sd": sum(sds) / len(sds) if sds else None,
+                "failure_contexts": failing,
+            }
+        return {"schema": SCHEMA, "methods": rows, "conflicts": sorted(map(list, self.conflicts)),
+                "digest": self.digest()}
+
+    def close(self):
+        self.journal.close()

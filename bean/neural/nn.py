@@ -68,6 +68,7 @@ class SparseMLP:
         self.l2, self.clip = float(l2), float(clip)
         self.beta1, self.beta2, self.eps = beta1, beta2, eps
         self.t = 0  # Adam step count
+        self.anchor = None  # optional consolidation anchor (see set_anchor)
         h0 = hidden[0]
         self._row_scale = math.sqrt(2.0 / 16.0) if activation == "leaky_relu" else math.sqrt(1.0 / 16.0)
         self.rows = {}                    # first layer: index -> [h0]
@@ -202,10 +203,44 @@ class SparseMLP:
                         grow[j] += value * gj
         self.g_count += 1
 
+    def set_anchor(self, strength):
+        """Penalize movement away from the current weights (no-forgetting replay).
+
+        Adds strength * (w - w_anchor) to every gradient of a touched
+        parameter; rows created later anchor to their deterministic initial
+        values. ``strength=0`` removes the anchor.
+        """
+        if not strength:
+            self.anchor = None
+            return
+        self.anchor = {"strength": float(strength),
+                       "rows": {k: tuple(v) for k, v in self.rows.items()},
+                       "b0": tuple(self.b0), "W": [[tuple(r) for r in w] for w in self.W],
+                       "b": [tuple(x) for x in self.b]}
+
+    def _apply_anchor(self):
+        a, n = self.anchor, self.g_count
+        lam = a["strength"] * n
+        self.g_b0 = [g + lam * (w - w0) for g, w, w0 in zip(self.g_b0, self.b0, a["b0"])]
+        for layer, (W, gW, W0) in enumerate(zip(self.W, self.g_W, a["W"])):
+            for row, grow, row0 in zip(W, gW, W0):
+                for j in range(len(grow)):
+                    grow[j] += lam * (row[j] - row0[j])
+        for b, gb, b0 in zip(self.b, self.g_b, a["b"]):
+            for j in range(len(gb)):
+                gb[j] += lam * (b[j] - b0[j])
+        for index, grow in self.g_rows.items():
+            row = self._row(index)
+            row0 = a["rows"].get(index) or self._fresh_row(index)
+            for j in range(len(grow)):
+                grow[j] += lam * (row[j] - row0[j])
+
     def step(self):
         """Apply one Adam update with mean gradients; returns the grad norm."""
         if self.g_count == 0:
             return 0.0
+        if self.anchor is not None:
+            self._apply_anchor()
         scale = 1.0 / self.g_count
         sq = sum(v * v for r in self.g_rows.values() for v in r)
         sq += sum(v * v for v in self.g_b0)
