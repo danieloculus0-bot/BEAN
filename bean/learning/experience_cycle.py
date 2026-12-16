@@ -256,6 +256,15 @@ class ExperienceCycle:
                           "lower bound above zero" if self.strict_audit else "beat every control on held-out tasks")
             elif audit.get("bound_note"):
                 decision, reason = "inconclusive", audit["bound_note"]
+            elif self.strict_audit and self._constant_equivalent(audit):
+                # Not a learned distinction (it ties a family-wide constant action), but it beats
+                # every named control - the safe default included - with a paired bound, and no
+                # constant is demonstrably better. Refusing it would force the safe default, which
+                # is measurably worse (multi-tool lab: -23 vs +9.5). Use it; label it honestly.
+                tied = [k for k in audit["constants"] if audit["lower_95_bounds"][k] <= 0]
+                decision = "accepted_constant"
+                reason = (f"no better than {', '.join(tied)} on held-out tasks (a family-wide default, not a "
+                          "learned distinction); beats every named control incl. the safe default")
             else:
                 worse = [k for k, v in audit["advantages"].items() if v <= 0]
                 weak = [k for k, v in audit.get("lower_95_bounds", {}).items() if v <= 0 and k not in worse]
@@ -275,6 +284,13 @@ class ExperienceCycle:
                    "probe_advantage": selection["average_advantage"], "conflict_id": conflict}
         self.bank.record_transfer(receipt)
         return {**receipt, "selection": selection, "audit": audit}
+
+    @staticmethod
+    def _constant_equivalent(audit) -> bool:
+        lower, upper = audit["lower_95_bounds"], audit["upper_95_bounds"]
+        named = [k for k in CONTROLS]
+        return (all(lower[k] > audit["minimum_advantage"] for k in named)
+                and all(upper[k] >= 0 for k in audit["constants"]))
 
     def _contradiction(self, family: str, reason: str) -> str:
         from bean.cognition.contradiction_court import ClaimConflict, ConflictType, ContradictionCourt

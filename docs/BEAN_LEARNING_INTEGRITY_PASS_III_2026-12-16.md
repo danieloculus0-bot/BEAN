@@ -180,7 +180,18 @@ Pass II asked that earlier acceptances be re-run once a best-constant control ex
 (`bean.evaluation.universal_transfer_lab`, now with the real EZ-FEA solver) on seeds 7, 11, 13, 17, 19:
 math and FEA transfers **accepted on 5/5** with paired lower bounds against every constant action; the aliasing
 control **refused on 5/5**. Evidence: `experiments/learning_integrity/evidence/universal_transfer_strict/`.
-The multi-tool and state-discovery labs need EZ-FAIR and were **not** re-run.
+**Full-ecosystem re-run (after Axiom_Beta access was granted):** with AXIOM 5e5f3be, EZ-CAD, EZ-CAM, EZ-FEA,
+EZ-FAIR, EZstimate and PM Tracker at the commits the workflows pin, Python 3.12, all AXIOM cross-repo suites pass
+(experiential loop, universal walkthrough, Favorites connector, mounting-plate acceptance, multi-tool lab: 39 + 34
++ 6 tests). Regenerating Pass II's multi-tool seed-7 receipt under the strict audit first exposed a flaw in this
+pass: three acceptances Pass II itself had flagged as "behaves like always proceed" were rejected, and BEAN then
+fell back to the safe default ("clarify"), whose reward is −23 against +9.5. The audit now distinguishes them:
+a lesson that beats every named control (safe default included) with a positive paired bound, and that no
+constant action demonstrably beats, is **`accepted_constant`** — used, labelled a family-wide default, never
+exported to AXIOM as a lesson and never counted as a certified distinction. With that, every reward and action in
+the regenerated receipt equals the committed one; only those three labels change. State discovery seed 31 still
+certifies BEAN's self-found feature. Lab034 was re-run: nulls 0/20 under either label. The regenerated receipts
+sit beside the originals (`seed7_strict_audit.json`, `seed31_strict_audit.json`); the originals are kept.
 
 ## 8. Bugs found in my own work this pass (kept)
 
@@ -198,5 +209,6 @@ The multi-tool and state-discovery labs need EZ-FAIR and were **not** re-run.
   the method choice over them, not the abstractions.
 * Associative learning beyond word associations (structure, causality, analogy; brief §5) was **not attempted**
   in this pass.
-* Cross-repo tests that need AXIOM, EZ-FAIR, EZ-CAM, EZstimate or PM Tracker were skipped.
+* Axiom_Beta is now private. Public CI needs a read-only token secret (`AXIOM_READ_TOKEN`) to check it out;
+  the three affected workflows fail with an explicit message until it exists.
 * Exact-head CI has not run at the time of writing; see the PR.

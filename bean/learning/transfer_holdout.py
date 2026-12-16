@@ -80,13 +80,14 @@ def audit_transfer(*, selection, holdout_ids, reward, controls,
              for name in candidates}
     margins = {key: means[chosen] - means[controls[key]] for key in required}
     margins.update({key: means[chosen] - means[constants[key]] for key in sorted(constants)})
-    bounds, bound_note = {}, None
+    bounds, uppers, bound_note = {}, {}, None
     every = {**{k: controls[k] for k in required}, **constants}
     for key, other in every.items():
         diffs = [row["scores"][chosen] - row["scores"][other] for row in rows]
         mean = sum(diffs) / len(diffs)
         var = sum((d - mean) ** 2 for d in diffs) / (len(diffs) - 1)
         bounds[key] = mean - 1.6449 * math.sqrt(var / len(diffs))
+        uppers[key] = mean + 1.6449 * math.sqrt(var / len(diffs))
     if require_bound and len(rows) < min_bound_tasks:
         bound_note = f"insufficient_holdouts_for_bound ({len(rows)} < {min_bound_tasks})"
     mean_pass = all(value > minimum_advantage for value in margins.values())
@@ -98,7 +99,7 @@ def audit_transfer(*, selection, holdout_ids, reward, controls,
         "task_count": len(rows), "calls_per_candidate": len(rows),
         "means": means, "advantages": margins,
         "minimum_advantage": float(minimum_advantage),
-        "constants": constants, "lower_95_bounds": bounds,
+        "constants": constants, "lower_95_bounds": bounds, "upper_95_bounds": uppers,
         "strict": bool(require_bound), "bound_note": bound_note,
         "mean_rule_passed": mean_pass,
         "passed": passed,

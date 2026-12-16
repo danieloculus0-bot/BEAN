@@ -344,7 +344,7 @@ class ExperienceBank:
     def record_transfer(self, receipt):
         """A measured decision to apply (or refuse) a lesson in another domain."""
         if (not isinstance(receipt, dict) or receipt.get("schema") != "bean.experience_cycle.transfer.v1"
-                or receipt.get("decision") not in ("accepted", "rejected", "inconclusive")
+                or receipt.get("decision") not in ("accepted", "accepted_constant", "rejected", "inconclusive")
                 or not isinstance(receipt.get("target_family"), str)
                 or not isinstance(receipt.get("selection_sha256"), str)
                 or len(canonical(receipt)) > 18000):

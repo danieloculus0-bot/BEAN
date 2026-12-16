@@ -67,3 +67,26 @@ def test_strict_needs_thirty_holdouts():
                          (1.0 if n == "lesson" else 0.0) + 0.01 * (int(t[1:]) % 3),
                          controls=CONTROLS, require_bound=True)
     assert big["passed"]
+
+
+def test_lesson_tied_with_a_constant_is_used_but_labelled_a_default():
+    """Multi-tool lab, Pass III: a lesson that ties "always proceed" yet beats every named control
+    (the safe default included) is not a learned distinction, but refusing it would force the
+    safe default (-23 vs +9.5). ExperienceCycle labels it accepted_constant instead."""
+    from bean.learning.experience_cycle import ExperienceCycle
+
+    def reward(name, task):
+        if name in ("lesson", "always:proceed"):
+            return 9.5 + 0.01 * (int(task[1:]) % 3)
+        return -23.0 + 0.01 * (int(task[1:]) % 5)  # every named control behaves like the safe default
+
+    sel = _selection(reward)
+    audit = audit_transfer(selection=sel, holdout_ids=[f"h{i}" for i in range(40)], reward=reward,
+                           controls=CONTROLS, constants={"always:proceed": "always:proceed",
+                                                         "always:clarify": "always:clarify"},
+                           require_bound=True)
+    assert not audit["passed"]
+    assert ExperienceCycle._constant_equivalent(audit)
+    # ...but not when a constant is demonstrably better than the lesson.
+    worse = dict(audit, upper_95_bounds=dict(audit["upper_95_bounds"], **{"always:proceed": -0.5}))
+    assert not ExperienceCycle._constant_equivalent(worse)

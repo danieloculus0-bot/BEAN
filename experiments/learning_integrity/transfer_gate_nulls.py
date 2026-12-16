@@ -109,7 +109,7 @@ def main(argv=None):
     summary = {}
     for fam in results[1]:
         summary[fam] = {mode: {d: sum(1 for r in results.values() if r[fam][mode]["decision"] == d)
-                               for d in ("accepted", "rejected", "inconclusive")}
+                               for d in ("accepted", "accepted_constant", "rejected", "inconclusive")}
                         for mode in ("legacy", "strict")}
     Path(a.output).parent.mkdir(parents=True, exist_ok=True)
     Path(a.output).write_text(json.dumps({"schema": SCHEMA, "seeds": a.seeds, "summary": summary,

@@ -3493,11 +3493,13 @@
   "math": {
    "legacy": {
     "accepted": 20,
+    "accepted_constant": 0,
     "inconclusive": 0,
     "rejected": 0
    },
    "strict": {
     "accepted": 20,
+    "accepted_constant": 0,
     "inconclusive": 0,
     "rejected": 0
    }
@@ -3505,11 +3507,13 @@
   "null_action_free": {
    "legacy": {
     "accepted": 0,
+    "accepted_constant": 0,
     "inconclusive": 0,
     "rejected": 20
    },
    "strict": {
     "accepted": 0,
+    "accepted_constant": 0,
     "inconclusive": 0,
     "rejected": 20
    }
@@ -3517,11 +3521,13 @@
   "null_inverted": {
    "legacy": {
     "accepted": 0,
+    "accepted_constant": 0,
     "inconclusive": 0,
     "rejected": 20
    },
    "strict": {
     "accepted": 0,
+    "accepted_constant": 0,
     "inconclusive": 0,
     "rejected": 20
    }
@@ -3529,11 +3535,13 @@
   "null_per_action": {
    "legacy": {
     "accepted": 2,
+    "accepted_constant": 0,
     "inconclusive": 1,
     "rejected": 17
    },
    "strict": {
     "accepted": 0,
+    "accepted_constant": 0,
     "inconclusive": 1,
     "rejected": 19
    }
@@ -3541,11 +3549,13 @@
   "periodic": {
    "legacy": {
     "accepted": 0,
+    "accepted_constant": 0,
     "inconclusive": 0,
     "rejected": 20
    },
    "strict": {
     "accepted": 0,
+    "accepted_constant": 0,
     "inconclusive": 0,
     "rejected": 20
    }

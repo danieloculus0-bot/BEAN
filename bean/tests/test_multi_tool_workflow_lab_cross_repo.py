@@ -58,7 +58,12 @@ class MultiToolWorkflowLab(unittest.TestCase):
         info = self.r["information_sufficiency"]
         self.assertNotEqual(info["v1"]["transfer"]["info-standard"]["decision"], "accepted")
         self.assertNotEqual(info["v2"]["transfer"]["info-standard"]["decision"], "accepted")
-        self.assertEqual(info["v2"]["info-standard_reaudit_after_20_episodes"]["decision"], "accepted")
+        # Strict audit (Pass III): the re-audited lesson beats every named control, the safe default
+        # included, but ties "always proceed" on held-out tasks, so it is used and labelled a
+        # family-wide default rather than certified as a learned distinction (as Pass II suspected).
+        reaudit = info["v2"]["info-standard_reaudit_after_20_episodes"]
+        self.assertEqual(reaudit["decision"], "accepted_constant")
+        self.assertIn("always:proceed", reaudit["reason"])
         after = info["v2"]["after"]
         self.assertGreater(after["info-standard"]["experienced"]["mean_reward"],
                            after["hand_rule_on_info-standard"]["mean_reward"])
