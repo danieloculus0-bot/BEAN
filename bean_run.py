@@ -105,6 +105,7 @@ def main():
     session_uuid = ctx["session_uuid"]
 
     learning_service = None
+    neural_service = None
     native_reasoning_service = None
     try:
         initialize_optional_brain_layers(session_uuid)
@@ -299,6 +300,17 @@ def main():
             register_learning_handlers(inbox, learning_service)
             ctx["learning_service"] = learning_service
 
+        # Stdlib neural learning (Lab030/031): generalizing Q-learner, learned
+        # recall from usefulness feedback, sleep consolidation with holdout-
+        # gated promotion. Separate SQLite; no PyTorch required.
+        neural_db = os.environ.get("BEAN_NEURAL_DB")
+        if neural_db:
+            from bean.neural.service import NeuralLearningService, register_neural_handlers
+            neural_service = NeuralLearningService(neural_db)
+            register_neural_handlers(inbox, neural_service,
+                                     claims_conn=lambda: get_store()._conn())
+            ctx["neural_service"] = neural_service
+
         # BEAN Core's owned reasoning path: generation, reflection, source-
         # linked memory, measured comparison and selected future decisions.
         # Separate SQLite from the Q learner; no automatic mock inference.
@@ -443,6 +455,8 @@ def main():
     finally:
         if learning_service is not None:
             learning_service.close()
+        if neural_service is not None:
+            neural_service.close()
         if native_reasoning_service is not None:
             native_reasoning_service.close()
         shutdown_bean(ctx, reason="clean")

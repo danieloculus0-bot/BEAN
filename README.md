@@ -158,6 +158,12 @@ These experiments demonstrate task-family learning and reusable mechanisms, **no
 
 **AI contributors: [Read and acknowledge the BEAN activity gatekeeper](docs/AI_GATEKEEPER.md)** (also referenced by [`AGENTS.md`](AGENTS.md)). Check connected BEAN memory where available, inventory existing branches/PRs and their CI, and read the compressed ledger before designing or modifying anything. This is a context-and-evidence gate, not a new runtime behavioral filter.
 
+## Stdlib neural learning in Core (December 16, 2026)
+
+**[Lab030/Lab031 report, failures and limits](docs/BEAN_NEURAL_LEARNING_2026-12-16.md)** | **[Generated scoreboard](experiments/neural_learning/evidence/SCOREBOARD.md)** | **[CI workflow](.github/workflows/bean-neural-learning.yml)**
+
+`bean/neural/` adds gradient-trained neural networks to Core using only the Python standard library (no PyTorch/numpy): a generalizing deep Q-learner, a **learned memory recall** model trained from usefulness feedback, and **sleep consolidation** that promotes a model only after it beats the incumbent on held-out experience it never trained on. Enable with `BEAN_NEURAL_DB`. On synthetic tests with never-seen people, learned recall substantially outperformed production lexical recall (see scoreboard). In the Lab027 maze family the pre-declared hypothesis that neural Q would beat tabular Q on rich observations was **falsified**; tabular remains the better default there. Synthetic tasks, host-reported labels; not general intelligence.
+
 ## Already-built learning infrastructure
 
 - [**SpongeTD tabular Q-learning in Core main**](bean/optimization/sponge_td.py): real temporal-difference updates and scored, recoverable Q-value memory, with [reproducible held-out maze benchmark](bean/optimization/intuition_maze.py). The earlier [Breakout holdout ledger](https://github.com/danieloculus0-bot/BEAN/blob/experiment/bean-sponge-core-20261011/experiments/sponge_breakout/evidence/score_ledger.jsonl) remains on its research branch.
