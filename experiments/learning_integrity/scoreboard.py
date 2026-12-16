@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import glob
 import hashlib
+import sys
 import json
 import statistics as st
 from pathlib import Path
@@ -163,6 +164,9 @@ def main():
     out.mkdir(parents=True, exist_ok=True)
     (out / "SCOREBOARD.md").write_text("\n".join(head + body) + "\n", encoding="utf-8")
     (out / "evidence_manifest.json").write_text(json.dumps(manifest, indent=1, sort_keys=True) + "\n")
+    # Windows consoles may use a legacy code page; never fail on printing a minus sign.
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     print("\n".join(body))
 
 
