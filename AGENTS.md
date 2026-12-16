@@ -24,3 +24,12 @@ Continuously integrate verified Core progress into `main` with actual exact-head
 ## Mandatory confidentiality boundary for all contributors and automated agents
 
 Never publish nonpublic employer, client, supplier or contractor information, including company-specific work details, names and branding, real equipment or maintenance inventories, HR/personnel data, customer records, job and ERP exports, RMAs, quality investigations, drawings, site configuration, credentials or private operational procedures. Never copy material from work drives or private conversations to source, branches, messages, pull requests, issues, GitHub Pages, Actions logs or artifacts. Use only neutral, fully synthetic examples when examples are needed. Review every change for confidentiality before publishing; if release authorization is uncertain, exclude it. Removing files from a current branch does not erase commit history. This applies even when another agent recommends publication.
+
+# Mandatory: Routing & Planning Doctrine (owner-established founding requirement)
+
+**Before modifying manufacturing planning, routing, process or tooling selection, work-instruction or traveler generation, quoting from routings, or equipment availability**, read the [Routing & Planning Doctrine](https://github.com/danieloculus0-bot/Axiom_Beta/blob/main/docs/ROUTING_PLANNING_DOCTRINE.md). Agents with authorized access also read the canonical private Bible in `Proprietary-and-Confidential/routing-planning-bible/` (never copy anything from it into a public repository).
+
+- An operation list is not a routing. Generated instructions are imperative and shop-ready: specific machine and tools, feature quantities with upper/lower limits, drawing number/revision/sheet/view (never invented), setup, sequence dependencies, edge preparation, inspection method, gages and acceptance criteria, separate setup and run time, accept/reject/date/authorization fields, and traceability.
+- Pick the simplest economically justified process. Owner defaults: laser flat parts from stock of their own thickness, laser loose holes, knee mill for standalone tapping and countersinking, laser undersize before reaming, and CNC only when justified. Implemented in EZ CAM `ezcam/judgment.py` (`DEFAULT_CONFIG`).
+- Overdue or missing PM is a warning only and never blocks quoting, routing, scheduling, release or production.
+- Do not remove or weaken these references during later development. Change the doctrine only with owner approval.
