@@ -59,6 +59,7 @@ class ExperienceCycle:
     safe_action: str                # what to do when a lesson is refused for a task family
     rewards: Rewards = field(default_factory=Rewards)
     min_trials: int = 3             # every tool is tried this often per state before the policy is trusted
+    strict_audit: bool = True       # best-constant controls + paired lower bound (False reproduces pre-fix audits)
 
     def __post_init__(self):
         self.runtime = LearningRuntime(self.policy_path, actions=self.actions)
@@ -128,6 +129,11 @@ class ExperienceCycle:
             return random.Random(f"grammar:{task_id}").choice(available)
         if name == "strong":
             return self.safe_action if self.safe_action in available else None
+        if name.startswith("always:"):
+            action = name.split(":", 1)[1]
+            if action not in self.actions:
+                raise ValueError(f"unknown action in {name}")
+            return action if action in available else None
         raise ValueError(f"unknown policy {name}")
 
     def _abstain(self, task, state, observed, why) -> dict:
@@ -240,12 +246,21 @@ class ExperienceCycle:
                                       probe_ids=[t.task_id for t in probes], reward=reward)
         audit = None
         if selection["selected"] == "experienced":
+            constants = {f"always:{a}": f"always:{a}" for a in self.actions} if self.strict_audit else None
             audit = audit_transfer(selection=selection, holdout_ids=[t.task_id for t in holdouts], reward=reward,
-                                   controls={c: c for c in CONTROLS})
+                                   controls={c: c for c in CONTROLS}, constants=constants,
+                                   require_bound=self.strict_audit)
             decision = "accepted" if audit["passed"] else "rejected"
-            worse = [k for k, v in audit["advantages"].items() if v <= 0]
-            reason = ("beat every control on held-out tasks" if audit["passed"]
-                      else f"did not beat {', '.join(worse)} on held-out tasks")
+            if audit["passed"]:
+                reason = ("beat every control and every constant action on held-out tasks with a paired 95% "
+                          "lower bound above zero" if self.strict_audit else "beat every control on held-out tasks")
+            elif audit.get("bound_note"):
+                decision, reason = "inconclusive", audit["bound_note"]
+            else:
+                worse = [k for k, v in audit["advantages"].items() if v <= 0]
+                weak = [k for k, v in audit.get("lower_95_bounds", {}).items() if v <= 0 and k not in worse]
+                reason = (f"did not beat {', '.join(worse)} on held-out tasks" if worse else
+                          f"advantage over {', '.join(weak)} not distinguishable from zero (paired 95% bound)")
         elif selection["selected"] == "strong":
             decision, reason = "rejected", "worse than the safe default on probe tasks"
         else:
@@ -255,6 +270,8 @@ class ExperienceCycle:
                    "decision": decision, "reason": reason, "selection_sha256": selection["evidence_sha256"],
                    "audit_sha256": audit["evidence_sha256"] if audit else None,
                    "holdout_means": audit["means"] if audit else None,
+                   "holdout_lower_95_bounds": audit.get("lower_95_bounds") if audit else None,
+                   "strict_audit": self.strict_audit,
                    "probe_advantage": selection["average_advantage"], "conflict_id": conflict}
         self.bank.record_transfer(receipt)
         return {**receipt, "selection": selection, "audit": audit}

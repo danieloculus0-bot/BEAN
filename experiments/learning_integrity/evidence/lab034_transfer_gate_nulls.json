@@ -1,0 +1,3554 @@
+{
+ "per_seed": {
+  "1": {
+   "math": {
+    "legacy": {
+     "decision": "accepted",
+     "holdout_means": {
+      "experienced": 7.05,
+      "frozen": 2.25,
+      "grammar_matched": 1.05,
+      "no_memory": 2.25,
+      "strong": 3.0
+     },
+     "lower_95": {
+      "frozen": 2.035483663289641,
+      "grammar_matched": 3.709828030440979,
+      "no_memory": 2.035483663289641,
+      "strong": 3.309795
+     },
+     "probe_advantage": 2.5,
+     "reason": "beat every control on held-out tasks"
+    },
+    "strict": {
+     "decision": "accepted",
+     "holdout_means": {
+      "always:coarse": 2.25,
+      "always:fine": 3.0,
+      "experienced": 7.05,
+      "frozen": 2.25,
+      "grammar_matched": 1.05,
+      "no_memory": 2.25,
+      "strong": 3.0
+     },
+     "lower_95": {
+      "always:coarse": 2.035483663289641,
+      "always:fine": 3.309795,
+      "frozen": 2.035483663289641,
+      "grammar_matched": 3.709828030440979,
+      "no_memory": 2.035483663289641,
+      "strong": 3.309795
+     },
+     "probe_advantage": 2.5,
+     "reason": "beat every control and every constant action on held-out tasks with a paired 95% lower bound above zero"
+    }
+   },
+   "null_action_free": {
+    "legacy": {
+     "decision": "rejected",
+     "holdout_means": {
+      "experienced": -7.35,
+      "frozen": -5.25,
+      "grammar_matched": -7.8,
+      "no_memory": -5.25,
+      "strong": -11.25
+     },
+     "lower_95": {
+      "frozen": -2.853787876063286,
+      "grammar_matched": -0.632725648051286,
+      "no_memory": -2.853787876063286,
+      "strong": 3.146212123936714
+     },
+     "probe_advantage": 3.5,
+     "reason": "did not beat frozen, no_memory on held-out tasks"
+    },
+    "strict": {
+     "decision": "rejected",
+     "holdout_means": {
+      "always:coarse": -5.25,
+      "always:fine": -11.25,
+      "experienced": -7.35,
+      "frozen": -5.25,
+      "grammar_matched": -7.8,
+      "no_memory": -5.25,
+      "strong": -11.25
+     },
+     "lower_95": {
+      "always:coarse": -2.853787876063286,
+      "always:fine": 3.146212123936714,
+      "frozen": -2.853787876063286,
+      "grammar_matched": -0.632725648051286,
+      "no_memory": -2.853787876063286,
+      "strong": 3.146212123936714
+     },
+     "probe_advantage": 3.5,
+     "reason": "did not beat frozen, no_memory, always:coarse on held-out tasks"
+    }
+   },
+   "null_inverted": {
+    "legacy": {
+     "decision": "rejected",
+     "holdout_means": {
+      "experienced": -21.45,
+      "frozen": -10.5,
+      "grammar_matched": -18.3,
+      "no_memory": -10.5,
+      "strong": -27.0
+     },
+     "lower_95": {
+      "frozen": -15.276394896618491,
+      "grammar_matched": -7.116497443840627,
+      "no_memory": -15.276394896618491,
+      "strong": 3.5701977544689933
+     },
+     "probe_advantage": 3.5,
+     "reason": "did not beat frozen, no_memory, grammar_matched on held-out tasks"
+    },
+    "strict": {
+     "decision": "rejected",
+     "holdout_means": {
+      "always:coarse": -10.5,
+      "always:fine": -27.0,
+      "experienced": -21.45,
+      "frozen": -10.5,
+      "grammar_matched": -18.3,
+      "no_memory": -10.5,
+      "strong": -27.0
+     },
+     "lower_95": {
+      "always:coarse": -15.276394896618491,
+      "always:fine": 3.5701977544689933,
+      "frozen": -15.276394896618491,
+      "grammar_matched": -7.116497443840627,
+      "no_memory": -15.276394896618491,
+      "strong": 3.5701977544689933
+     },
+     "probe_advantage": 3.5,
+     "reason": "did not beat frozen, no_memory, grammar_matched, always:coarse on held-out tasks"
+    }
+   },
+   "null_per_action": {
+    "legacy": {
+     "decision": "rejected",
+     "holdout_means": null,
+     "lower_95": null,
+     "probe_advantage": -3.0,
+     "reason": "worse than the safe default on probe tasks"
+    },
+    "strict": {
+     "decision": "rejected",
+     "holdout_means": null,
+     "lower_95": null,
+     "probe_advantage": -3.0,
+     "reason": "worse than the safe default on probe tasks"
+    }
+   },
+   "periodic": {
+    "legacy": {
+     "decision": "rejected",
+     "holdout_means": null,
+     "lower_95": null,
+     "probe_advantage": -24.0,
+     "reason": "worse than the safe default on probe tasks"
+    },
+    "strict": {
+     "decision": "rejected",
+     "holdout_means": null,
+     "lower_95": null,
+     "probe_advantage": -24.0,
+     "reason": "worse than the safe default on probe tasks"
+    }
+   }
+  },
+  "2": {
+   "math": {
+    "legacy": {
+     "decision": "accepted",
+     "holdout_means": {
+      "experienced": 6.6,
+      "frozen": 1.5,
+      "grammar_matched": 2.4,
+      "no_memory": 1.5,
+      "strong": 3.0
+     },
+     "lower_95": {
+      "frozen": 2.3959986795733195,
+      "grammar_matched": 2.2904331120301733,
+      "no_memory": 2.3959986795733195,
+      "strong": 2.2405153530501685
+     },
+     "probe_advantage": 4.5,
+     "reason": "beat every control on held-out tasks"
+    },
+    "strict": {
+     "decision": "accepted",
+     "holdout_means": {
+      "always:coarse": 1.5,
+      "always:fine": 3.0,
+      "experienced": 6.6,
+      "frozen": 1.5,
+      "grammar_matched": 2.4,
+      "no_memory": 1.5,
+      "strong": 3.0
+     },
+     "lower_95": {
+      "always:coarse": 2.3959986795733195,
+      "always:fine": 2.2405153530501685,
+      "frozen": 2.3959986795733195,
+      "grammar_matched": 2.2904331120301733,
+      "no_memory": 2.3959986795733195,
+      "strong": 2.2405153530501685
+     },
+     "probe_advantage": 4.5,
+     "reason": "beat every control and every constant action on held-out tasks with a paired 95% lower bound above zero"
+    }
+   },
+   "null_action_free": {
+    "legacy": {
+     "decision": "rejected",
+     "holdout_means": {
+      "experienced": -9.15,
+      "frozen": -6.75,
+      "grammar_matched": -10.35,
+      "no_memory": -6.75,
+      "strong": -12.75
+     },
+     "lower_95": {
+      "frozen": -3.1742194336531173,
+      "grammar_matched": 0.07139093157857479,
+      "no_memory": -3.1742194336531173,
+      "strong": 2.8257805663468827
+     },
+     "probe_advantage": 4.0,
+     "reason": "did not beat frozen, no_memory on held-out tasks"
+    },
+    "strict": {
+     "decision": "rejected",
+     "holdout_means": {
+      "always:coarse": -6.75,
+      "always:fine": -12.75,
+      "experienced": -9.15,
+      "frozen": -6.75,
+      "grammar_matched": -10.35,
+      "no_memory": -6.75,
+      "strong": -12.75
+     },
+     "lower_95": {
+      "always:coarse": -3.1742194336531173,
+      "always:fine": 2.8257805663468827,
+      "frozen": -3.1742194336531173,
+      "grammar_matched": 0.07139093157857479,
+      "no_memory": -3.1742194336531173,
+      "strong": 2.8257805663468827
+     },
+     "probe_advantage": 4.0,
+     "reason": "did not beat frozen, no_memory, always:coarse on held-out tasks"
+    }
+   },
+   "null_inverted": {
+    "legacy": {
+     "decision": "rejected",
+     "holdout_means": {
+      "experienced": -22.65,
+      "frozen": -12.0,
+      "grammar_matched": -17.55,
+      "no_memory": -12.0,
+      "strong": -27.0
+     },
+     "lower_95": {
+      "frozen": -14.793573597984874,
+      "grammar_matched": -9.768779638993964,
+      "no_memory": -14.793573597984874,
+      "strong": 2.810153809031439
+     },
+     "probe_advantage": 4.0,
+     "reason": "did not beat frozen, no_memory, grammar_matched on held-out tasks"
+    },
+    "strict": {
+     "decision": "rejected",
+     "holdout_means": {
+      "always:coarse": -12.0,
+      "always:fine": -27.0,
+      "experienced": -22.65,
+      "frozen": -12.0,
+      "grammar_matched": -17.55,
+      "no_memory": -12.0,
+      "strong": -27.0
+     },
+     "lower_95": {
+      "always:coarse": -14.793573597984874,
+      "always:fine": 2.810153809031439,
+      "frozen": -14.793573597984874,
+      "grammar_matched": -9.768779638993964,
+      "no_memory": -14.793573597984874,
+      "strong": 2.810153809031439
+     },
+     "probe_advantage": 4.0,
+     "reason": "did not beat frozen, no_memory, grammar_matched, always:coarse on held-out tasks"
+    }
+   },
+   "null_per_action": {
+    "legacy": {
+     "decision": "rejected",
+     "holdout_means": {
+      "experienced": -10.2,
+      "frozen": -10.5,
+      "grammar_matched": -11.1,
+      "no_memory": -10.5,
+      "strong": -9.75
+     },
+     "lower_95": {
+      "frozen": -2.2956084190224075,
+      "grammar_matched": -2.6080983789303636,
+      "no_memory": -2.2956084190224075,
+      "strong": -4.531323464838383
+     },
+     "probe_advantage": 17.0,
+     "reason": "did not beat strong on held-out tasks"
+    },
+    "strict": {
+     "decision": "rejected",
+     "holdout_means": {
+      "always:coarse": -10.5,
+      "always:fine": -9.75,
+      "experienced": -10.2,
+      "frozen": -10.5,
+      "grammar_matched": -11.1,
+      "no_memory": -10.5,
+      "strong": -9.75
+     },
+     "lower_95": {
+      "always:coarse": -2.2956084190224075,
+      "always:fine": -4.531323464838383,
+      "frozen": -2.2956084190224075,
+      "grammar_matched": -2.6080983789303636,
+      "no_memory": -2.2956084190224075,
+      "strong": -4.531323464838383
+     },
+     "probe_advantage": 17.0,
+     "reason": "did not beat strong, always:fine on held-out tasks"
+    }
+   },
+   "periodic": {
+    "legacy": {
+     "decision": "rejected",
+     "holdout_means": null,
+     "lower_95": null,
+     "probe_advantage": -24.0,
+     "reason": "worse than the safe default on probe tasks"
+    },
+    "strict": {
+     "decision": "rejected",
+     "holdout_means": null,
+     "lower_95": null,
+     "probe_advantage": -24.0,
+     "reason": "worse than the safe default on probe tasks"
+    }
+   }
+  },
+  "3": {
+   "math": {
+    "legacy": {
+     "decision": "accepted",
+     "holdout_means": {
+      "experienced": 5.55,
+      "frozen": 0.75,
+      "grammar_matched": 1.65,
+      "no_memory": 0.75,
+      "strong": 3.0
+     },
+     "lower_95": {
+      "frozen": 1.8181661096257198,
+      "grammar_matched": 1.488966235770671,
+      "no_memory": 1.8181661096257198,
+      "strong": 1.186502528581933
+     },
+     "probe_advantage": 3.5,
+     "reason": "beat every control on held-out tasks"
+    },
+    "strict": {
+     "decision": "accepted",
+     "holdout_means": {
+      "always:coarse": 0.75,
+      "always:fine": 3.0,
+      "experienced": 5.55,
+      "frozen": 0.75,
+      "grammar_matched": 1.65,
+      "no_memory": 0.75,
+      "strong": 3.0
+     },
+     "lower_95": {
+      "always:coarse": 1.8181661096257198,
+      "always:fine": 1.186502528581933,
+      "frozen": 1.8181661096257198,
+      "grammar_matched": 1.488966235770671,
+      "no_memory": 1.8181661096257198,
+      "strong": 1.186502528581933
+     },
+     "probe_advantage": 3.5,
+     "reason": "beat every control and every constant action on held-out tasks with a paired 95% lower bound above zero"
+    }
+   },
+   "null_action_free": {
+    "legacy": {
+     "decision": "rejected",
+     "holdout_means": {
+      "experienced": -11.1,
+      "frozen": -8.25,
+      "grammar_matched": -11.1,
+      "no_memory": -8.25,
+      "strong": -14.25
+     },
+     "lower_95": {
+      "frozen": -3.6391960519768007,
+      "grammar_matched": -1.1174894960786672,
+      "no_memory": -3.6391960519768007,
+      "strong": 2.3608039480231993
+     },
+     "probe_advantage": 2.0,
+     "reason": "did not beat frozen, no_memory, grammar_matched on held-out tasks"
+    },
+    "strict": {
+     "decision": "rejected",
+     "holdout_means": {
+      "always:coarse": -8.25,
+      "always:fine": -14.25,
+      "experienced": -11.1,
+      "frozen": -8.25,
+      "grammar_matched": -11.1,
+      "no_memory": -8.25,
+      "strong": -14.25
+     },
+     "lower_95": {
+      "always:coarse": -3.6391960519768007,
+      "always:fine": 2.3608039480231993,
+      "frozen": -3.6391960519768007,
+      "grammar_matched": -1.1174894960786672,
+      "no_memory": -3.6391960519768007,
+      "strong": 2.3608039480231993
+     },
+     "probe_advantage": 2.0,
+     "reason": "did not beat frozen, no_memory, grammar_matched, always:coarse on held-out tasks"
+    }
+   },
+   "null_inverted": {
+    "legacy": {
+     "decision": "rejected",
+     "holdout_means": {
+      "experienced": -23.4,
+      "frozen": -10.5,
+      "grammar_matched": -16.65,
+      "no_memory": -10.5,
+      "strong": -27.0
+     },
+     "lower_95": {
+      "frozen": -17.377634133568755,
+      "grammar_matched": -10.948958417064926,
+      "no_memory": -17.377634133568755,
+      "strong": 2.8257805663468827
+     },
+     "probe_advantage": 4.0,
+     "reason": "did not beat frozen, no_memory, grammar_matched on held-out tasks"
+    },
+    "strict": {
+     "decision": "rejected",
+     "holdout_means": {
+      "always:coarse": -10.5,
+      "always:fine": -27.0,
+      "experienced": -23.4,
+      "frozen": -10.5,
+      "grammar_matched": -16.65,
+      "no_memory": -10.5,
+      "strong": -27.0
+     },
+     "lower_95": {
+      "always:coarse": -17.377634133568755,
+      "always:fine": 2.8257805663468827,
+      "frozen": -17.377634133568755,
+      "grammar_matched": -10.948958417064926,
+      "no_memory": -17.377634133568755,
+      "strong": 2.8257805663468827
+     },
+     "probe_advantage": 4.0,
+     "reason": "did not beat frozen, no_memory, grammar_matched, always:coarse on held-out tasks"
+    }
+   },
+   "null_per_action": {
+    "legacy": {
+     "decision": "rejected",
+     "holdout_means": null,
+     "lower_95": null,
+     "probe_advantage": -3.0,
+     "reason": "worse than the safe default on probe tasks"
+    },
+    "strict": {
+     "decision": "rejected",
+     "holdout_means": null,
+     "lower_95": null,
+     "probe_advantage": -3.0,
+     "reason": "worse than the safe default on probe tasks"
+    }
+   },
+   "periodic": {
+    "legacy": {
+     "decision": "rejected",
+     "holdout_means": null,
+     "lower_95": null,
+     "probe_advantage": -24.0,
+     "reason": "worse than the safe default on probe tasks"
+    },
+    "strict": {
+     "decision": "rejected",
+     "holdout_means": null,
+     "lower_95": null,
+     "probe_advantage": -24.0,
+     "reason": "worse than the safe default on probe tasks"
+    }
+   }
+  },
+  "4": {
+   "math": {
+    "legacy": {
+     "decision": "accepted",
+     "holdout_means": {
+      "experienced": 6.45,
+      "frozen": -3.75,
+      "grammar_matched": -1.05,
+      "no_memory": -3.75,
+      "strong": 3.0
+     },
+     "lower_95": {
+      "frozen": 7.0750229934482824,
+      "grammar_matched": 4.909207185160675,
+      "no_memory": 7.0750229934482824,
+      "strong": 2.668755748362071
+     },
+     "probe_advantage": 4.5,
+     "reason": "beat every control on held-out tasks"
+    },
+    "strict": {
+     "decision": "accepted",
+     "holdout_means": {
+      "always:coarse": -3.75,
+      "always:fine": 3.0,
+      "experienced": 6.45,
+      "frozen": -3.75,
+      "grammar_matched": -1.05,
+      "no_memory": -3.75,
+      "strong": 3.0
+     },
+     "lower_95": {
+      "always:coarse": 7.0750229934482824,
+      "always:fine": 2.668755748362071,
+      "frozen": 7.0750229934482824,
+      "grammar_matched": 4.909207185160675,
+      "no_memory": 7.0750229934482824,
+      "strong": 2.668755748362071
+     },
+     "probe_advantage": 4.5,
+     "reason": "beat every control and every constant action on held-out tasks with a paired 95% lower bound above zero"
+    }
+   },
+   "null_action_free": {
+    "legacy": {
+     "decision": "rejected",
+     "holdout_means": {
+      "experienced": -8.85,
+      "frozen": -6.75,
+      "grammar_matched": -9.9,
+      "no_memory": -6.75,
+      "strong": -12.75
+     },
+     "lower_95": {
+      "frozen": -2.853787876063286,
+      "grammar_matched": -0.003496886685370848,
+      "no_memory": -2.853787876063286,
+      "strong": 3.146212123936714
+     },
+     "probe_advantage": 4.5,
+     "reason": "did not beat frozen, no_memory on held-out tasks"
+    },
+    "strict": {
+     "decision": "rejected",
+     "holdout_means": {
+      "always:coarse": -6.75,
+      "always:fine": -12.75,
+      "experienced": -8.85,
+      "frozen": -6.75,
+      "grammar_matched": -9.9,
+      "no_memory": -6.75,
+      "strong": -12.75
+     },
+     "lower_95": {
+      "always:coarse": -2.853787876063286,
+      "always:fine": 3.146212123936714,
+      "frozen": -2.853787876063286,
+      "grammar_matched": -0.003496886685370848,
+      "no_memory": -2.853787876063286,
+      "strong": 3.146212123936714
+     },
+     "probe_advantage": 4.5,
+     "reason": "did not beat frozen, no_memory, always:coarse on held-out tasks"
+    }
+   },
+   "null_inverted": {
+    "legacy": {
+     "decision": "rejected",
+     "holdout_means": {
+      "experienced": -22.2,
+      "frozen": -17.25,
+      "grammar_matched": -23.7,
+      "no_memory": -17.25,
+      "strong": -27.0
+     },
+     "lower_95": {
+      "frozen": -8.068726796273477,
+      "grammar_matched": -0.29321377494537626,
+      "no_memory": -8.068726796273477,
+      "strong": 4.167852479534429
+     },
+     "probe_advantage": 6.5,
+     "reason": "did not beat frozen, no_memory on held-out tasks"
+    },
+    "strict": {
+     "decision": "rejected",
+     "holdout_means": {
+      "always:coarse": -17.25,
+      "always:fine": -27.0,
+      "experienced": -22.2,
+      "frozen": -17.25,
+      "grammar_matched": -23.7,
+      "no_memory": -17.25,
+      "strong": -27.0
+     },
+     "lower_95": {
+      "always:coarse": -8.068726796273477,
+      "always:fine": 4.167852479534429,
+      "frozen": -8.068726796273477,
+      "grammar_matched": -0.29321377494537626,
+      "no_memory": -8.068726796273477,
+      "strong": 4.167852479534429
+     },
+     "probe_advantage": 6.5,
+     "reason": "did not beat frozen, no_memory, always:coarse on held-out tasks"
+    }
+   },
+   "null_per_action": {
+    "legacy": {
+     "decision": "rejected",
+     "holdout_means": null,
+     "lower_95": null,
+     "probe_advantage": -3.0,
+     "reason": "worse than the safe default on probe tasks"
+    },
+    "strict": {
+     "decision": "rejected",
+     "holdout_means": null,
+     "lower_95": null,
+     "probe_advantage": -3.0,
+     "reason": "worse than the safe default on probe tasks"
+    }
+   },
+   "periodic": {
+    "legacy": {
+     "decision": "rejected",
+     "holdout_means": null,
+     "lower_95": null,
+     "probe_advantage": -24.0,
+     "reason": "worse than the safe default on probe tasks"
+    },
+    "strict": {
+     "decision": "rejected",
+     "holdout_means": null,
+     "lower_95": null,
+     "probe_advantage": -24.0,
+     "reason": "worse than the safe default on probe tasks"
+    }
+   }
+  },
+  "5": {
+   "math": {
+    "legacy": {
+     "decision": "accepted",
+     "holdout_means": {
+      "experienced": 7.2,
+      "frozen": 0.75,
+      "grammar_matched": 1.5,
+      "no_memory": 0.75,
+      "strong": 3.0
+     },
+     "lower_95": {
+      "frozen": 3.592469884238044,
+      "grammar_matched": 3.3572664916696464,
+      "no_memory": 3.592469884238044,
+      "strong": 3.4757840342719692
+     },
+     "probe_advantage": 3.5,
+     "reason": "beat every control on held-out tasks"
+    },
+    "strict": {
+     "decision": "accepted",
+     "holdout_means": {
+      "always:coarse": 0.75,
+      "always:fine": 3.0,
+      "experienced": 7.2,
+      "frozen": 0.75,
+      "grammar_matched": 1.5,
+      "no_memory": 0.75,
+      "strong": 3.0
+     },
+     "lower_95": {
+      "always:coarse": 3.592469884238044,
+      "always:fine": 3.4757840342719692,
+      "frozen": 3.592469884238044,
+      "grammar_matched": 3.3572664916696464,
+      "no_memory": 3.592469884238044,
+      "strong": 3.4757840342719692
+     },
+     "probe_advantage": 3.5,
+     "reason": "beat every control and every constant action on held-out tasks with a paired 95% lower bound above zero"
+    }
+   },
+   "null_action_free": {
+    "legacy": {
+     "decision": "rejected",
+     "holdout_means": {
+      "experienced": -9.0,
+      "frozen": -6.75,
+      "grammar_matched": -10.05,
+      "no_memory": -6.75,
+      "strong": -12.75
+     },
+     "lower_95": {
+      "frozen": -3.0150927559717084,
+      "grammar_matched": -0.3134974714180667,
+      "no_memory": -3.0150927559717084,
+      "strong": 2.9849072440282916
+     },
+     "probe_advantage": 4.0,
+     "reason": "did not beat frozen, no_memory on held-out tasks"
+    },
+    "strict": {
+     "decision": "rejected",
+     "holdout_means": {
+      "always:coarse": -6.75,
+      "always:fine": -12.75,
+      "experienced": -9.0,
+      "frozen": -6.75,
+      "grammar_matched": -10.05,
+      "no_memory": -6.75,
+      "strong": -12.75
+     },
+     "lower_95": {
+      "always:coarse": -3.0150927559717084,
+      "always:fine": 2.9849072440282916,
+      "frozen": -3.0150927559717084,
+      "grammar_matched": -0.3134974714180667,
+      "no_memory": -3.0150927559717084,
+      "strong": 2.9849072440282916
+     },
+     "probe_advantage": 4.0,
+     "reason": "did not beat frozen, no_memory, always:coarse on held-out tasks"
+    }
+   },
+   "null_inverted": {
+    "legacy": {
+     "decision": "rejected",
+     "holdout_means": {
+      "experienced": -23.55,
+      "frozen": -10.5,
+      "grammar_matched": -16.05,
+      "no_memory": -10.5,
+      "strong": -27.0
+     },
+     "lower_95": {
+      "frozen": -17.504390788643054,
+      "grammar_matched": -11.881784470724753,
+      "no_memory": -17.504390788643054,
+      "strong": 2.668755748362071
+     },
+     "probe_advantage": 3.5,
+     "reason": "did not beat frozen, no_memory, grammar_matched on held-out tasks"
+    },
+    "strict": {
+     "decision": "rejected",
+     "holdout_means": {
+      "always:coarse": -10.5,
+      "always:fine": -27.0,
+      "experienced": -23.55,
+      "frozen": -10.5,
+      "grammar_matched": -16.05,
+      "no_memory": -10.5,
+      "strong": -27.0
+     },
+     "lower_95": {
+      "always:coarse": -17.504390788643054,
+      "always:fine": 2.668755748362071,
+      "frozen": -17.504390788643054,
+      "grammar_matched": -11.881784470724753,
+      "no_memory": -17.504390788643054,
+      "strong": 2.668755748362071
+     },
+     "probe_advantage": 3.5,
+     "reason": "did not beat frozen, no_memory, grammar_matched, always:coarse on held-out tasks"
+    }
+   },
+   "null_per_action": {
+    "legacy": {
+     "decision": "rejected",
+     "holdout_means": {
+      "experienced": -8.85,
+      "frozen": -4.5,
+      "grammar_matched": -5.55,
+      "no_memory": -4.5,
+      "strong": -9.75
+     },
+     "lower_95": {
+      "frozen": -8.4404924142542,
+      "grammar_matched": -8.346674615288002,
+      "no_memory": -8.4404924142542,
+      "strong": -3.5356028453803385
+     },
+     "probe_advantage": 11.5,
+     "reason": "did not beat frozen, no_memory, grammar_matched on held-out tasks"
+    },
+    "strict": {
+     "decision": "rejected",
+     "holdout_means": {
+      "always:coarse": -4.5,
+      "always:fine": -9.75,
+      "experienced": -8.85,
+      "frozen": -4.5,
+      "grammar_matched": -5.55,
+      "no_memory": -4.5,
+      "strong": -9.75
+     },
+     "lower_95": {
+      "always:coarse": -8.4404924142542,
+      "always:fine": -3.5356028453803385,
+      "frozen": -8.4404924142542,
+      "grammar_matched": -8.346674615288002,
+      "no_memory": -8.4404924142542,
+      "strong": -3.5356028453803385
+     },
+     "probe_advantage": 11.5,
+     "reason": "did not beat frozen, no_memory, grammar_matched, always:coarse on held-out tasks"
+    }
+   },
+   "periodic": {
+    "legacy": {
+     "decision": "rejected",
+     "holdout_means": null,
+     "lower_95": null,
+     "probe_advantage": -24.0,
+     "reason": "worse than the safe default on probe tasks"
+    },
+    "strict": {
+     "decision": "rejected",
+     "holdout_means": null,
+     "lower_95": null,
+     "probe_advantage": -24.0,
+     "reason": "worse than the safe default on probe tasks"
+    }
+   }
+  },
+  "6": {
+   "math": {
+    "legacy": {
+     "decision": "accepted",
+     "holdout_means": {
+      "experienced": 6.45,
+      "frozen": -2.25,
+      "grammar_matched": 0.45,
+      "no_memory": -2.25,
+      "strong": 3.0
+     },
+     "lower_95": {
+      "frozen": 5.560073249339184,
+      "grammar_matched": 3.5263315517543274,
+      "no_memory": 5.560073249339184,
+      "strong": 2.668755748362071
+     },
+     "probe_advantage": 3.5,
+     "reason": "beat every control on held-out tasks"
+    },
+    "strict": {
+     "decision": "accepted",
+     "holdout_means": {
+      "always:coarse": -2.25,
+      "always:fine": 3.0,
+      "experienced": 6.45,
+      "frozen": -2.25,
+      "grammar_matched": 0.45,
+      "no_memory": -2.25,
+      "strong": 3.0
+     },
+     "lower_95": {
+      "always:coarse": 5.560073249339184,
+      "always:fine": 2.668755748362071,
+      "frozen": 5.560073249339184,
+      "grammar_matched": 3.5263315517543274,
+      "no_memory": 5.560073249339184,
+      "strong": 2.668755748362071
+     },
+     "probe_advantage": 3.5,
+     "reason": "beat every control and every constant action on held-out tasks with a paired 95% lower bound above zero"
+    }
+   },
+   "null_action_free": {
+    "legacy": {
+     "decision": "rejected",
+     "holdout_means": {
+      "experienced": -10.65,
+      "frozen": -9.0,
+      "grammar_matched": -11.55,
+      "no_memory": -9.0,
+      "strong": -15.0
+     },
+     "lower_95": {
+      "frozen": -2.3556572334151715,
+      "grammar_matched": -0.19205656860030718,
+      "no_memory": -2.3556572334151715,
+      "strong": 3.644342766584828
+     },
+     "probe_advantage": 5.0,
+     "reason": "did not beat frozen, no_memory on held-out tasks"
+    },
+    "strict": {
+     "decision": "rejected",
+     "holdout_means": {
+      "always:coarse": -9.0,
+      "always:fine": -15.0,
+      "experienced": -10.65,
+      "frozen": -9.0,
+      "grammar_matched": -11.55,
+      "no_memory": -9.0,
+      "strong": -15.0
+     },
+     "lower_95": {
+      "always:coarse": -2.3556572334151715,
+      "always:fine": 3.644342766584828,
+      "frozen": -2.3556572334151715,
+      "grammar_matched": -0.19205656860030718,
+      "no_memory": -2.3556572334151715,
+      "strong": 3.644342766584828
+     },
+     "probe_advantage": 5.0,
+     "reason": "did not beat frozen, no_memory, always:coarse on held-out tasks"
+    }
+   },
+   "null_inverted": {
+    "legacy": {
+     "decision": "rejected",
+     "holdout_means": {
+      "experienced": -21.3,
+      "frozen": -16.5,
+      "grammar_matched": -19.95,
+      "no_memory": -16.5,
+      "strong": -27.0
+     },
+     "lower_95": {
+      "frozen": -7.924977006551716,
+      "grammar_matched": -5.164021281644924,
+      "no_memory": -7.924977006551716,
+      "strong": 4.288685533169657
+     },
+     "probe_advantage": 2.0,
+     "reason": "did not beat frozen, no_memory, grammar_matched on held-out tasks"
+    },
+    "strict": {
+     "decision": "rejected",
+     "holdout_means": {
+      "always:coarse": -16.5,
+      "always:fine": -27.0,
+      "experienced": -21.3,
+      "frozen": -16.5,
+      "grammar_matched": -19.95,
+      "no_memory": -16.5,
+      "strong": -27.0
+     },
+     "lower_95": {
+      "always:coarse": -7.924977006551716,
+      "always:fine": 4.288685533169657,
+      "frozen": -7.924977006551716,
+      "grammar_matched": -5.164021281644924,
+      "no_memory": -7.924977006551716,
+      "strong": 4.288685533169657
+     },
+     "probe_advantage": 2.0,
+     "reason": "did not beat frozen, no_memory, grammar_matched, always:coarse on held-out tasks"
+    }
+   },
+   "null_per_action": {
+    "legacy": {
+     "decision": "rejected",
+     "holdout_means": null,
+     "lower_95": null,
+     "probe_advantage": -2.5,
+     "reason": "worse than the safe default on probe tasks"
+    },
+    "strict": {
+     "decision": "rejected",
+     "holdout_means": null,
+     "lower_95": null,
+     "probe_advantage": -2.5,
+     "reason": "worse than the safe default on probe tasks"
+    }
+   },
+   "periodic": {
+    "legacy": {
+     "decision": "rejected",
+     "holdout_means": null,
+     "lower_95": null,
+     "probe_advantage": -24.0,
+     "reason": "worse than the safe default on probe tasks"
+    },
+    "strict": {
+     "decision": "rejected",
+     "holdout_means": null,
+     "lower_95": null,
+     "probe_advantage": -24.0,
+     "reason": "worse than the safe default on probe tasks"
+    }
+   }
+  },
+  "7": {
+   "math": {
+    "legacy": {
+     "decision": "accepted",
+     "holdout_means": {
+      "experienced": 6.15,
+      "frozen": 0.0,
+      "grammar_matched": 2.4,
+      "no_memory": 0.0,
+      "strong": 3.0
+     },
+     "lower_95": {
+      "frozen": 3.2255169649357094,
+      "grammar_matched": 1.8245587882628644,
+      "no_memory": 3.2255169649357094,
+      "strong": 1.7819308561692053
+     },
+     "probe_advantage": 5.5,
+     "reason": "beat every control on held-out tasks"
+    },
+    "strict": {
+     "decision": "accepted",
+     "holdout_means": {
+      "always:coarse": 0.0,
+      "always:fine": 3.0,
+      "experienced": 6.15,
+      "frozen": 0.0,
+      "grammar_matched": 2.4,
+      "no_memory": 0.0,
+      "strong": 3.0
+     },
+     "lower_95": {
+      "always:coarse": 3.2255169649357094,
+      "always:fine": 1.7819308561692053,
+      "frozen": 3.2255169649357094,
+      "grammar_matched": 1.8245587882628644,
+      "no_memory": 3.2255169649357094,
+      "strong": 1.7819308561692053
+     },
+     "probe_advantage": 5.5,
+     "reason": "beat every control and every constant action on held-out tasks with a paired 95% lower bound above zero"
+    }
+   },
+   "null_action_free": {
+    "legacy": {
+     "decision": "rejected",
+     "holdout_means": {
+      "experienced": -11.7,
+      "frozen": -9.0,
+      "grammar_matched": -12.9,
+      "no_memory": -9.0,
+      "strong": -15.0
+     },
+     "lower_95": {
+      "frozen": -3.486223551576679,
+      "grammar_matched": 0.1281417295470162,
+      "no_memory": -3.486223551576679,
+      "strong": 2.513776448423321
+     },
+     "probe_advantage": 3.0,
+     "reason": "did not beat frozen, no_memory on held-out tasks"
+    },
+    "strict": {
+     "decision": "rejected",
+     "holdout_means": {
+      "always:coarse": -9.0,
+      "always:fine": -15.0,
+      "experienced": -11.7,
+      "frozen": -9.0,
+      "grammar_matched": -12.9,
+      "no_memory": -9.0,
+      "strong": -15.0
+     },
+     "lower_95": {
+      "always:coarse": -3.486223551576679,
+      "always:fine": 2.513776448423321,
+      "frozen": -3.486223551576679,
+      "grammar_matched": 0.1281417295470162,
+      "no_memory": -3.486223551576679,
+      "strong": 2.513776448423321
+     },
+     "probe_advantage": 3.0,
+     "reason": "did not beat frozen, no_memory, always:coarse on held-out tasks"
+    }
+   },
+   "null_inverted": {
+    "legacy": {
+     "decision": "rejected",
+     "holdout_means": {
+      "experienced": -23.55,
+      "frozen": -12.0,
+      "grammar_matched": -22.5,
+      "no_memory": -12.0,
+      "strong": -27.0
+     },
+     "lower_95": {
+      "frozen": -15.796276283506664,
+      "grammar_matched": -3.784711655160587,
+      "no_memory": -15.796276283506664,
+      "strong": 2.668755748362071
+     },
+     "probe_advantage": 4.0,
+     "reason": "did not beat frozen, no_memory, grammar_matched on held-out tasks"
+    },
+    "strict": {
+     "decision": "rejected",
+     "holdout_means": {
+      "always:coarse": -12.0,
+      "always:fine": -27.0,
+      "experienced": -23.55,
+      "frozen": -12.0,
+      "grammar_matched": -22.5,
+      "no_memory": -12.0,
+      "strong": -27.0
+     },
+     "lower_95": {
+      "always:coarse": -15.796276283506664,
+      "always:fine": 2.668755748362071,
+      "frozen": -15.796276283506664,
+      "grammar_matched": -3.784711655160587,
+      "no_memory": -15.796276283506664,
+      "strong": 2.668755748362071
+     },
+     "probe_advantage": 4.0,
+     "reason": "did not beat frozen, no_memory, grammar_matched, always:coarse on held-out tasks"
+    }
+   },
+   "null_per_action": {
+    "legacy": {
+     "decision": "rejected",
+     "holdout_means": {
+      "experienced": -7.35,
+      "frozen": -6.0,
+      "grammar_matched": -8.25,
+      "no_memory": -6.0,
+      "strong": -11.25
+     },
+     "lower_95": {
+      "frozen": -4.674179082130076,
+      "grammar_matched": -3.0438039312640583,
+      "no_memory": -4.674179082130076,
+      "strong": -0.493169444693923
+     },
+     "probe_advantage": 6.0,
+     "reason": "did not beat frozen, no_memory on held-out tasks"
+    },
+    "strict": {
+     "decision": "rejected",
+     "holdout_means": {
+      "always:coarse": -6.0,
+      "always:fine": -11.25,
+      "experienced": -7.35,
+      "frozen": -6.0,
+      "grammar_matched": -8.25,
+      "no_memory": -6.0,
+      "strong": -11.25
+     },
+     "lower_95": {
+      "always:coarse": -4.674179082130076,
+      "always:fine": -0.493169444693923,
+      "frozen": -4.674179082130076,
+      "grammar_matched": -3.0438039312640583,
+      "no_memory": -4.674179082130076,
+      "strong": -0.493169444693923
+     },
+     "probe_advantage": 6.0,
+     "reason": "did not beat frozen, no_memory, always:coarse on held-out tasks"
+    }
+   },
+   "periodic": {
+    "legacy": {
+     "decision": "rejected",
+     "holdout_means": null,
+     "lower_95": null,
+     "probe_advantage": -24.0,
+     "reason": "worse than the safe default on probe tasks"
+    },
+    "strict": {
+     "decision": "rejected",
+     "holdout_means": null,
+     "lower_95": null,
+     "probe_advantage": -24.0,
+     "reason": "worse than the safe default on probe tasks"
+    }
+   }
+  },
+  "8": {
+   "math": {
+    "legacy": {
+     "decision": "accepted",
+     "holdout_means": {
+      "experienced": 5.55,
+      "frozen": 0.75,
+      "grammar_matched": 1.35,
+      "no_memory": 0.75,
+      "strong": 3.0
+     },
+     "lower_95": {
+      "frozen": 2.2714099181377168,
+      "grammar_matched": 2.015886862799386,
+      "no_memory": 2.2714099181377168,
+      "strong": 0.4627312338235474
+     },
+     "probe_advantage": 0.5,
+     "reason": "beat every control on held-out tasks"
+    },
+    "strict": {
+     "decision": "accepted",
+     "holdout_means": {
+      "always:coarse": 0.75,
+      "always:fine": 3.0,
+      "experienced": 5.55,
+      "frozen": 0.75,
+      "grammar_matched": 1.35,
+      "no_memory": 0.75,
+      "strong": 3.0
+     },
+     "lower_95": {
+      "always:coarse": 2.2714099181377168,
+      "always:fine": 0.4627312338235474,
+      "frozen": 2.2714099181377168,
+      "grammar_matched": 2.015886862799386,
+      "no_memory": 2.2714099181377168,
+      "strong": 0.4627312338235474
+     },
+     "probe_advantage": 0.5,
+     "reason": "beat every control and every constant action on held-out tasks with a paired 95% lower bound above zero"
+    }
+   },
+   "null_action_free": {
+    "legacy": {
+     "decision": "rejected",
+     "holdout_means": {
+      "experienced": -2.7,
+      "frozen": -0.75,
+      "grammar_matched": -3.3,
+      "no_memory": -0.75,
+      "strong": -6.75
+     },
+     "lower_95": {
+      "frozen": -2.6902049999999997,
+      "grammar_matched": -0.6642950409311418,
+      "no_memory": -2.6902049999999997,
+      "strong": 3.309795
+     },
+     "probe_advantage": 4.0,
+     "reason": "did not beat frozen, no_memory on held-out tasks"
+    },
+    "strict": {
+     "decision": "rejected",
+     "holdout_means": {
+      "always:coarse": -0.75,
+      "always:fine": -6.75,
+      "experienced": -2.7,
+      "frozen": -0.75,
+      "grammar_matched": -3.3,
+      "no_memory": -0.75,
+      "strong": -6.75
+     },
+     "lower_95": {
+      "always:coarse": -2.6902049999999997,
+      "always:fine": 3.309795,
+      "frozen": -2.6902049999999997,
+      "grammar_matched": -0.6642950409311418,
+      "no_memory": -2.6902049999999997,
+      "strong": 3.309795
+     },
+     "probe_advantage": 4.0,
+     "reason": "did not beat frozen, no_memory, always:coarse on held-out tasks"
+    }
+   },
+   "null_inverted": {
+    "legacy": {
+     "decision": "rejected",
+     "holdout_means": {
+      "experienced": -22.8,
+      "frozen": -9.0,
+      "grammar_matched": -15.15,
+      "no_memory": -9.0,
+      "strong": -27.0
+     },
+     "lower_95": {
+      "frozen": -18.342014027272313,
+      "grammar_matched": -12.508027732241244,
+      "no_memory": -18.342014027272313,
+      "strong": 2.6515611326937654
+     },
+     "probe_advantage": 4.5,
+     "reason": "did not beat frozen, no_memory, grammar_matched on held-out tasks"
+    },
+    "strict": {
+     "decision": "rejected",
+     "holdout_means": {
+      "always:coarse": -9.0,
+      "always:fine": -27.0,
+      "experienced": -22.8,
+      "frozen": -9.0,
+      "grammar_matched": -15.15,
+      "no_memory": -9.0,
+      "strong": -27.0
+     },
+     "lower_95": {
+      "always:coarse": -18.342014027272313,
+      "always:fine": 2.6515611326937654,
+      "frozen": -18.342014027272313,
+      "grammar_matched": -12.508027732241244,
+      "no_memory": -18.342014027272313,
+      "strong": 2.6515611326937654
+     },
+     "probe_advantage": 4.5,
+     "reason": "did not beat frozen, no_memory, grammar_matched, always:coarse on held-out tasks"
+    }
+   },
+   "null_per_action": {
+    "legacy": {
+     "decision": "rejected",
+     "holdout_means": {
+      "experienced": -8.25,
+      "frozen": -5.25,
+      "grammar_matched": -6.0,
+      "no_memory": -5.25,
+      "strong": -10.5
+     },
+     "lower_95": {
+      "frozen": -7.741106403491781,
+      "grammar_matched": -6.243168546849491,
+      "no_memory": -7.741106403491781,
+      "strong": -1.5344388537203342
+     },
+     "probe_advantage": 5.5,
+     "reason": "did not beat frozen, no_memory, grammar_matched on held-out tasks"
+    },
+    "strict": {
+     "decision": "rejected",
+     "holdout_means": {
+      "always:coarse": -5.25,
+      "always:fine": -10.5,
+      "experienced": -8.25,
+      "frozen": -5.25,
+      "grammar_matched": -6.0,
+      "no_memory": -5.25,
+      "strong": -10.5
+     },
+     "lower_95": {
+      "always:coarse": -7.741106403491781,
+      "always:fine": -1.5344388537203342,
+      "frozen": -7.741106403491781,
+      "grammar_matched": -6.243168546849491,
+      "no_memory": -7.741106403491781,
+      "strong": -1.5344388537203342
+     },
+     "probe_advantage": 5.5,
+     "reason": "did not beat frozen, no_memory, grammar_matched, always:coarse on held-out tasks"
+    }
+   },
+   "periodic": {
+    "legacy": {
+     "decision": "rejected",
+     "holdout_means": null,
+     "lower_95": null,
+     "probe_advantage": -24.0,
+     "reason": "worse than the safe default on probe tasks"
+    },
+    "strict": {
+     "decision": "rejected",
+     "holdout_means": null,
+     "lower_95": null,
+     "probe_advantage": -24.0,
+     "reason": "worse than the safe default on probe tasks"
+    }
+   }
+  },
+  "9": {
+   "math": {
+    "legacy": {
+     "decision": "accepted",
+     "holdout_means": {
+      "experienced": 5.7,
+      "frozen": -1.5,
+      "grammar_matched": 0.3,
+      "no_memory": -1.5,
+      "strong": 3.0
+     },
+     "lower_95": {
+      "frozen": 4.095067953385726,
+      "grammar_matched": 3.0084680424014016,
+      "no_memory": 4.095067953385726,
+      "strong": 1.3336434407886062
+     },
+     "probe_advantage": 2.5,
+     "reason": "beat every control on held-out tasks"
+    },
+    "strict": {
+     "decision": "accepted",
+     "holdout_means": {
+      "always:coarse": -1.5,
+      "always:fine": 3.0,
+      "experienced": 5.7,
+      "frozen": -1.5,
+      "grammar_matched": 0.3,
+      "no_memory": -1.5,
+      "strong": 3.0
+     },
+     "lower_95": {
+      "always:coarse": 4.095067953385726,
+      "always:fine": 1.3336434407886062,
+      "frozen": 4.095067953385726,
+      "grammar_matched": 3.0084680424014016,
+      "no_memory": 4.095067953385726,
+      "strong": 1.3336434407886062
+     },
+     "probe_advantage": 2.5,
+     "reason": "beat every control and every constant action on held-out tasks with a paired 95% lower bound above zero"
+    }
+   },
+   "null_action_free": {
+    "legacy": {
+     "decision": "rejected",
+     "holdout_means": {
+      "experienced": -6.9,
+      "frozen": -5.25,
+      "grammar_matched": -8.1,
+      "no_memory": -5.25,
+      "strong": -11.25
+     },
+     "lower_95": {
+      "frozen": -2.3556572334151715,
+      "grammar_matched": 0.1281417295470162,
+      "no_memory": -2.3556572334151715,
+      "strong": 3.644342766584828
+     },
+     "probe_advantage": 5.0,
+     "reason": "did not beat frozen, no_memory on held-out tasks"
+    },
+    "strict": {
+     "decision": "rejected",
+     "holdout_means": {
+      "always:coarse": -5.25,
+      "always:fine": -11.25,
+      "experienced": -6.9,
+      "frozen": -5.25,
+      "grammar_matched": -8.1,
+      "no_memory": -5.25,
+      "strong": -11.25
+     },
+     "lower_95": {
+      "always:coarse": -2.3556572334151715,
+      "always:fine": 3.644342766584828,
+      "frozen": -2.3556572334151715,
+      "grammar_matched": 0.1281417295470162,
+      "no_memory": -2.3556572334151715,
+      "strong": 3.644342766584828
+     },
+     "probe_advantage": 5.0,
+     "reason": "did not beat frozen, no_memory, always:coarse on held-out tasks"
+    }
+   },
+   "null_inverted": {
+    "legacy": {
+     "decision": "rejected",
+     "holdout_means": {
+      "experienced": -22.35,
+      "frozen": -12.75,
+      "grammar_matched": -20.1,
+      "no_memory": -12.75,
+      "strong": -27.0
+     },
+     "lower_95": {
+      "frozen": -13.64154409624684,
+      "grammar_matched": -5.9846141173345115,
+      "no_memory": -13.64154409624684,
+      "strong": 3.1305635409310213
+     },
+     "probe_advantage": 3.5,
+     "reason": "did not beat frozen, no_memory, grammar_matched on held-out tasks"
+    },
+    "strict": {
+     "decision": "rejected",
+     "holdout_means": {
+      "always:coarse": -12.75,
+      "always:fine": -27.0,
+      "experienced": -22.35,
+      "frozen": -12.75,
+      "grammar_matched": -20.1,
+      "no_memory": -12.75,
+      "strong": -27.0
+     },
+     "lower_95": {
+      "always:coarse": -13.64154409624684,
+      "always:fine": 3.1305635409310213,
+      "frozen": -13.64154409624684,
+      "grammar_matched": -5.9846141173345115,
+      "no_memory": -13.64154409624684,
+      "strong": 3.1305635409310213
+     },
+     "probe_advantage": 3.5,
+     "reason": "did not beat frozen, no_memory, grammar_matched, always:coarse on held-out tasks"
+    }
+   },
+   "null_per_action": {
+    "legacy": {
+     "decision": "rejected",
+     "holdout_means": {
+      "experienced": -6.3,
+      "frozen": -6.0,
+      "grammar_matched": -6.3,
+      "no_memory": -6.0,
+      "strong": -10.5
+     },
+     "lower_95": {
+      "frozen": -3.2765943258090213,
+      "grammar_matched": -3.919187175717395,
+      "no_memory": -3.2765943258090213,
+      "strong": -0.18819215312042736
+     },
+     "probe_advantage": 4.0,
+     "reason": "did not beat frozen, no_memory, grammar_matched on held-out tasks"
+    },
+    "strict": {
+     "decision": "rejected",
+     "holdout_means": {
+      "always:coarse": -6.0,
+      "always:fine": -10.5,
+      "experienced": -6.3,
+      "frozen": -6.0,
+      "grammar_matched": -6.3,
+      "no_memory": -6.0,
+      "strong": -10.5
+     },
+     "lower_95": {
+      "always:coarse": -3.2765943258090213,
+      "always:fine": -0.18819215312042736,
+      "frozen": -3.2765943258090213,
+      "grammar_matched": -3.919187175717395,
+      "no_memory": -3.2765943258090213,
+      "strong": -0.18819215312042736
+     },
+     "probe_advantage": 4.0,
+     "reason": "did not beat frozen, no_memory, grammar_matched, always:coarse on held-out tasks"
+    }
+   },
+   "periodic": {
+    "legacy": {
+     "decision": "rejected",
+     "holdout_means": null,
+     "lower_95": null,
+     "probe_advantage": -24.0,
+     "reason": "worse than the safe default on probe tasks"
+    },
+    "strict": {
+     "decision": "rejected",
+     "holdout_means": null,
+     "lower_95": null,
+     "probe_advantage": -24.0,
+     "reason": "worse than the safe default on probe tasks"
+    }
+   }
+  },
+  "10": {
+   "math": {
+    "legacy": {
+     "decision": "accepted",
+     "holdout_means": {
+      "experienced": 7.2,
+      "frozen": 2.25,
+      "grammar_matched": 3.0,
+      "no_memory": 2.25,
+      "strong": 3.0
+     },
+     "lower_95": {
+      "frozen": 2.2152883448394136,
+      "grammar_matched": 2.2904331120301733,
+      "no_memory": 2.2152883448394136,
+      "strong": 3.4757840342719692
+     },
+     "probe_advantage": 2.5,
+     "reason": "beat every control on held-out tasks"
+    },
+    "strict": {
+     "decision": "accepted",
+     "holdout_means": {
+      "always:coarse": 2.25,
+      "always:fine": 3.0,
+      "experienced": 7.2,
+      "frozen": 2.25,
+      "grammar_matched": 3.0,
+      "no_memory": 2.25,
+      "strong": 3.0
+     },
+     "lower_95": {
+      "always:coarse": 2.2152883448394136,
+      "always:fine": 3.4757840342719692,
+      "frozen": 2.2152883448394136,
+      "grammar_matched": 2.2904331120301733,
+      "no_memory": 2.2152883448394136,
+      "strong": 3.4757840342719692
+     },
+     "probe_advantage": 2.5,
+     "reason": "beat every control and every constant action on held-out tasks with a paired 95% lower bound above zero"
+    }
+   },
+   "null_action_free": {
+    "legacy": {
+     "decision": "rejected",
+     "holdout_means": {
+      "experienced": -10.8,
+      "frozen": -8.25,
+      "grammar_matched": -11.4,
+      "no_memory": -8.25,
+      "strong": -14.25
+     },
+     "lower_95": {
+      "frozen": -3.331244251637929,
+      "grammar_matched": -0.2510546450321327,
+      "no_memory": -3.331244251637929,
+      "strong": 2.668755748362071
+     },
+     "probe_advantage": 5.0,
+     "reason": "did not beat frozen, no_memory on held-out tasks"
+    },
+    "strict": {
+     "decision": "rejected",
+     "holdout_means": {
+      "always:coarse": -8.25,
+      "always:fine": -14.25,
+      "experienced": -10.8,
+      "frozen": -8.25,
+      "grammar_matched": -11.4,
+      "no_memory": -8.25,
+      "strong": -14.25
+     },
+     "lower_95": {
+      "always:coarse": -3.331244251637929,
+      "always:fine": 2.668755748362071,
+      "frozen": -3.331244251637929,
+      "grammar_matched": -0.2510546450321327,
+      "no_memory": -3.331244251637929,
+      "strong": 2.668755748362071
+     },
+     "probe_advantage": 5.0,
+     "reason": "did not beat frozen, no_memory, always:coarse on held-out tasks"
+    }
+   },
+   "null_inverted": {
+    "legacy": {
+     "decision": "rejected",
+     "holdout_means": {
+      "experienced": -21.3,
+      "frozen": -11.25,
+      "grammar_matched": -20.4,
+      "no_memory": -11.25,
+      "strong": -27.0
+     },
+     "lower_95": {
+      "frozen": -14.26676484062153,
+      "grammar_matched": -4.354290000000001,
+      "no_memory": -14.26676484062153,
+      "strong": 3.7340440785577504
+     },
+     "probe_advantage": 3.5,
+     "reason": "did not beat frozen, no_memory, grammar_matched on held-out tasks"
+    },
+    "strict": {
+     "decision": "rejected",
+     "holdout_means": {
+      "always:coarse": -11.25,
+      "always:fine": -27.0,
+      "experienced": -21.3,
+      "frozen": -11.25,
+      "grammar_matched": -20.4,
+      "no_memory": -11.25,
+      "strong": -27.0
+     },
+     "lower_95": {
+      "always:coarse": -14.26676484062153,
+      "always:fine": 3.7340440785577504,
+      "frozen": -14.26676484062153,
+      "grammar_matched": -4.354290000000001,
+      "no_memory": -14.26676484062153,
+      "strong": 3.7340440785577504
+     },
+     "probe_advantage": 3.5,
+     "reason": "did not beat frozen, no_memory, grammar_matched, always:coarse on held-out tasks"
+    }
+   },
+   "null_per_action": {
+    "legacy": {
+     "decision": "rejected",
+     "holdout_means": {
+      "experienced": -10.05,
+      "frozen": -5.25,
+      "grammar_matched": -8.85,
+      "no_memory": -5.25,
+      "strong": -15.75
+     },
+     "lower_95": {
+      "frozen": -7.609325031160989,
+      "grammar_matched": -5.588192153120428,
+      "no_memory": -7.609325031160989,
+      "strong": 0.9463988079829253
+     },
+     "probe_advantage": 5.0,
+     "reason": "did not beat frozen, no_memory, grammar_matched on held-out tasks"
+    },
+    "strict": {
+     "decision": "rejected",
+     "holdout_means": {
+      "always:coarse": -5.25,
+      "always:fine": -15.75,
+      "experienced": -10.05,
+      "frozen": -5.25,
+      "grammar_matched": -8.85,
+      "no_memory": -5.25,
+      "strong": -15.75
+     },
+     "lower_95": {
+      "always:coarse": -7.609325031160989,
+      "always:fine": 0.9463988079829253,
+      "frozen": -7.609325031160989,
+      "grammar_matched": -5.588192153120428,
+      "no_memory": -7.609325031160989,
+      "strong": 0.9463988079829253
+     },
+     "probe_advantage": 5.0,
+     "reason": "did not beat frozen, no_memory, grammar_matched, always:coarse on held-out tasks"
+    }
+   },
+   "periodic": {
+    "legacy": {
+     "decision": "rejected",
+     "holdout_means": null,
+     "lower_95": null,
+     "probe_advantage": -24.0,
+     "reason": "worse than the safe default on probe tasks"
+    },
+    "strict": {
+     "decision": "rejected",
+     "holdout_means": null,
+     "lower_95": null,
+     "probe_advantage": -24.0,
+     "reason": "worse than the safe default on probe tasks"
+    }
+   }
+  },
+  "11": {
+   "math": {
+    "legacy": {
+     "decision": "accepted",
+     "holdout_means": {
+      "experienced": 7.2,
+      "frozen": 1.5,
+      "grammar_matched": 1.95,
+      "no_memory": 1.5,
+      "strong": 3.0
+     },
+     "lower_95": {
+      "frozen": 2.8962368927882767,
+      "grammar_matched": 3.06624424039111,
+      "no_memory": 2.8962368927882767,
+      "strong": 3.4757840342719692
+     },
+     "probe_advantage": 2.5,
+     "reason": "beat every control on held-out tasks"
+    },
+    "strict": {
+     "decision": "accepted",
+     "holdout_means": {
+      "always:coarse": 1.5,
+      "always:fine": 3.0,
+      "experienced": 7.2,
+      "frozen": 1.5,
+      "grammar_matched": 1.95,
+      "no_memory": 1.5,
+      "strong": 3.0
+     },
+     "lower_95": {
+      "always:coarse": 2.8962368927882767,
+      "always:fine": 3.4757840342719692,
+      "frozen": 2.8962368927882767,
+      "grammar_matched": 3.06624424039111,
+      "no_memory": 2.8962368927882767,
+      "strong": 3.4757840342719692
+     },
+     "probe_advantage": 2.5,
+     "reason": "beat every control and every constant action on held-out tasks with a paired 95% lower bound above zero"
+    }
+   },
+   "null_action_free": {
+    "legacy": {
+     "decision": "rejected",
+     "holdout_means": {
+      "experienced": -10.2,
+      "frozen": -8.25,
+      "grammar_matched": -11.4,
+      "no_memory": -8.25,
+      "strong": -14.25
+     },
+     "lower_95": {
+      "frozen": -2.6902049999999997,
+      "grammar_matched": 0.07139093157857479,
+      "no_memory": -2.6902049999999997,
+      "strong": 3.309795
+     },
+     "probe_advantage": 4.0,
+     "reason": "did not beat frozen, no_memory on held-out tasks"
+    },
+    "strict": {
+     "decision": "rejected",
+     "holdout_means": {
+      "always:coarse": -8.25,
+      "always:fine": -14.25,
+      "experienced": -10.2,
+      "frozen": -8.25,
+      "grammar_matched": -11.4,
+      "no_memory": -8.25,
+      "strong": -14.25
+     },
+     "lower_95": {
+      "always:coarse": -2.6902049999999997,
+      "always:fine": 3.309795,
+      "frozen": -2.6902049999999997,
+      "grammar_matched": 0.07139093157857479,
+      "no_memory": -2.6902049999999997,
+      "strong": 3.309795
+     },
+     "probe_advantage": 4.0,
+     "reason": "did not beat frozen, no_memory, always:coarse on held-out tasks"
+    }
+   },
+   "null_inverted": {
+    "legacy": {
+     "decision": "rejected",
+     "holdout_means": {
+      "experienced": -21.6,
+      "frozen": -17.25,
+      "grammar_matched": -21.3,
+      "no_memory": -17.25,
+      "strong": -27.0
+     },
+     "lower_95": {
+      "frozen": -7.176773562588287,
+      "grammar_matched": -3.459749717445988,
+      "no_memory": -7.176773562588287,
+      "strong": 3.9515680685439385
+     },
+     "probe_advantage": 5.5,
+     "reason": "did not beat frozen, no_memory, grammar_matched on held-out tasks"
+    },
+    "strict": {
+     "decision": "rejected",
+     "holdout_means": {
+      "always:coarse": -17.25,
+      "always:fine": -27.0,
+      "experienced": -21.6,
+      "frozen": -17.25,
+      "grammar_matched": -21.3,
+      "no_memory": -17.25,
+      "strong": -27.0
+     },
+     "lower_95": {
+      "always:coarse": -7.176773562588287,
+      "always:fine": 3.9515680685439385,
+      "frozen": -7.176773562588287,
+      "grammar_matched": -3.459749717445988,
+      "no_memory": -7.176773562588287,
+      "strong": 3.9515680685439385
+     },
+     "probe_advantage": 5.5,
+     "reason": "did not beat frozen, no_memory, grammar_matched, always:coarse on held-out tasks"
+    }
+   },
+   "null_per_action": {
+    "legacy": {
+     "decision": "rejected",
+     "holdout_means": {
+      "experienced": -6.75,
+      "frozen": -4.5,
+      "grammar_matched": -13.65,
+      "no_memory": -4.5,
+      "strong": -17.25
+     },
+     "lower_95": {
+      "frozen": -4.6123077743226,
+      "grammar_matched": 2.5068305553060775,
+      "no_memory": -4.6123077743226,
+      "strong": 5.273421465443707
+     },
+     "probe_advantage": 5.5,
+     "reason": "did not beat frozen, no_memory on held-out tasks"
+    },
+    "strict": {
+     "decision": "rejected",
+     "holdout_means": {
+      "always:coarse": -4.5,
+      "always:fine": -17.25,
+      "experienced": -6.75,
+      "frozen": -4.5,
+      "grammar_matched": -13.65,
+      "no_memory": -4.5,
+      "strong": -17.25
+     },
+     "lower_95": {
+      "always:coarse": -4.6123077743226,
+      "always:fine": 5.273421465443707,
+      "frozen": -4.6123077743226,
+      "grammar_matched": 2.5068305553060775,
+      "no_memory": -4.6123077743226,
+      "strong": 5.273421465443707
+     },
+     "probe_advantage": 5.5,
+     "reason": "did not beat frozen, no_memory, always:coarse on held-out tasks"
+    }
+   },
+   "periodic": {
+    "legacy": {
+     "decision": "rejected",
+     "holdout_means": null,
+     "lower_95": null,
+     "probe_advantage": -24.0,
+     "reason": "worse than the safe default on probe tasks"
+    },
+    "strict": {
+     "decision": "rejected",
+     "holdout_means": null,
+     "lower_95": null,
+     "probe_advantage": -24.0,
+     "reason": "worse than the safe default on probe tasks"
+    }
+   }
+  },
+  "12": {
+   "math": {
+    "legacy": {
+     "decision": "accepted",
+     "holdout_means": {
+      "experienced": 6.3,
+      "frozen": -0.75,
+      "grammar_matched": 1.8,
+      "no_memory": -0.75,
+      "strong": 3.0
+     },
+     "lower_95": {
+      "frozen": 4.11698920333854,
+      "grammar_matched": 2.6052043712295267,
+      "no_memory": 4.11698920333854,
+      "strong": 1.9336434407886056
+     },
+     "probe_advantage": 3.0,
+     "reason": "beat every control on held-out tasks"
+    },
+    "strict": {
+     "decision": "accepted",
+     "holdout_means": {
+      "always:coarse": -0.75,
+      "always:fine": 3.0,
+      "experienced": 6.3,
+      "frozen": -0.75,
+      "grammar_matched": 1.8,
+      "no_memory": -0.75,
+      "strong": 3.0
+     },
+     "lower_95": {
+      "always:coarse": 4.11698920333854,
+      "always:fine": 1.9336434407886056,
+      "frozen": 4.11698920333854,
+      "grammar_matched": 2.6052043712295267,
+      "no_memory": 4.11698920333854,
+      "strong": 1.9336434407886056
+     },
+     "probe_advantage": 3.0,
+     "reason": "beat every control and every constant action on held-out tasks with a paired 95% lower bound above zero"
+    }
+   },
+   "null_action_free": {
+    "legacy": {
+     "decision": "rejected",
+     "holdout_means": {
+      "experienced": -10.8,
+      "frozen": -8.25,
+      "grammar_matched": -11.1,
+      "no_memory": -8.25,
+      "strong": -14.25
+     },
+     "lower_95": {
+      "frozen": -3.331244251637929,
+      "grammar_matched": -1.0198681636873377,
+      "no_memory": -3.331244251637929,
+      "strong": 2.668755748362071
+     },
+     "probe_advantage": 5.0,
+     "reason": "did not beat frozen, no_memory on held-out tasks"
+    },
+    "strict": {
+     "decision": "rejected",
+     "holdout_means": {
+      "always:coarse": -8.25,
+      "always:fine": -14.25,
+      "experienced": -10.8,
+      "frozen": -8.25,
+      "grammar_matched": -11.1,
+      "no_memory": -8.25,
+      "strong": -14.25
+     },
+     "lower_95": {
+      "always:coarse": -3.331244251637929,
+      "always:fine": 2.668755748362071,
+      "frozen": -3.331244251637929,
+      "grammar_matched": -1.0198681636873377,
+      "no_memory": -3.331244251637929,
+      "strong": 2.668755748362071
+     },
+     "probe_advantage": 5.0,
+     "reason": "did not beat frozen, no_memory, always:coarse on held-out tasks"
+    }
+   },
+   "null_inverted": {
+    "legacy": {
+     "decision": "rejected",
+     "holdout_means": {
+      "experienced": -22.65,
+      "frozen": -12.75,
+      "grammar_matched": -18.6,
+      "no_memory": -12.75,
+      "strong": -27.0
+     },
+     "lower_95": {
+      "frozen": -14.133943400491031,
+      "grammar_matched": -7.991230357157375,
+      "no_memory": -14.133943400491031,
+      "strong": 3.644342766584828
+     },
+     "probe_advantage": 4.5,
+     "reason": "did not beat frozen, no_memory, grammar_matched on held-out tasks"
+    },
+    "strict": {
+     "decision": "rejected",
+     "holdout_means": {
+      "always:coarse": -12.75,
+      "always:fine": -27.0,
+      "experienced": -22.65,
+      "frozen": -12.75,
+      "grammar_matched": -18.6,
+      "no_memory": -12.75,
+      "strong": -27.0
+     },
+     "lower_95": {
+      "always:coarse": -14.133943400491031,
+      "always:fine": 3.644342766584828,
+      "frozen": -14.133943400491031,
+      "grammar_matched": -7.991230357157375,
+      "no_memory": -14.133943400491031,
+      "strong": 3.644342766584828
+     },
+     "probe_advantage": 4.5,
+     "reason": "did not beat frozen, no_memory, grammar_matched, always:coarse on held-out tasks"
+    }
+   },
+   "null_per_action": {
+    "legacy": {
+     "decision": "accepted",
+     "holdout_means": {
+      "experienced": -3.9,
+      "frozen": -5.25,
+      "grammar_matched": -10.65,
+      "no_memory": -5.25,
+      "strong": -13.5
+     },
+     "lower_95": {
+      "frozen": -1.3755635244692623,
+      "grammar_matched": 3.007035700933478,
+      "no_memory": -1.3755635244692623,
+      "strong": 4.783114705739658
+     },
+     "probe_advantage": 6.5,
+     "reason": "beat every control on held-out tasks"
+    },
+    "strict": {
+     "decision": "rejected",
+     "holdout_means": {
+      "always:coarse": -5.25,
+      "always:fine": -13.5,
+      "experienced": -3.9,
+      "frozen": -5.25,
+      "grammar_matched": -10.65,
+      "no_memory": -5.25,
+      "strong": -13.5
+     },
+     "lower_95": {
+      "always:coarse": -1.3755635244692623,
+      "always:fine": 4.783114705739658,
+      "frozen": -1.3755635244692623,
+      "grammar_matched": 3.007035700933478,
+      "no_memory": -1.3755635244692623,
+      "strong": 4.783114705739658
+     },
+     "probe_advantage": 6.5,
+     "reason": "advantage over frozen, no_memory, always:coarse not distinguishable from zero (paired 95% bound)"
+    }
+   },
+   "periodic": {
+    "legacy": {
+     "decision": "rejected",
+     "holdout_means": null,
+     "lower_95": null,
+     "probe_advantage": -24.0,
+     "reason": "worse than the safe default on probe tasks"
+    },
+    "strict": {
+     "decision": "rejected",
+     "holdout_means": null,
+     "lower_95": null,
+     "probe_advantage": -24.0,
+     "reason": "worse than the safe default on probe tasks"
+    }
+   }
+  },
+  "13": {
+   "math": {
+    "legacy": {
+     "decision": "accepted",
+     "holdout_means": {
+      "experienced": 6.0,
+      "frozen": -1.5,
+      "grammar_matched": 0.75,
+      "no_memory": -1.5,
+      "strong": 3.0
+     },
+     "lower_95": {
+      "frozen": 4.465239225718873,
+      "grammar_matched": 2.485766001679461,
+      "no_memory": 4.465239225718873,
+      "strong": 1.6313604708436809
+     },
+     "probe_advantage": 2.5,
+     "reason": "beat every control on held-out tasks"
+    },
+    "strict": {
+     "decision": "accepted",
+     "holdout_means": {
+      "always:coarse": -1.5,
+      "always:fine": 3.0,
+      "experienced": 6.0,
+      "frozen": -1.5,
+      "grammar_matched": 0.75,
+      "no_memory": -1.5,
+      "strong": 3.0
+     },
+     "lower_95": {
+      "always:coarse": 4.465239225718873,
+      "always:fine": 1.6313604708436809,
+      "frozen": 4.465239225718873,
+      "grammar_matched": 2.485766001679461,
+      "no_memory": 4.465239225718873,
+      "strong": 1.6313604708436809
+     },
+     "probe_advantage": 2.5,
+     "reason": "beat every control and every constant action on held-out tasks with a paired 95% lower bound above zero"
+    }
+   },
+   "null_action_free": {
+    "legacy": {
+     "decision": "rejected",
+     "holdout_means": {
+      "experienced": -7.05,
+      "frozen": -5.25,
+      "grammar_matched": -9.6,
+      "no_memory": -5.25,
+      "strong": -11.25
+     },
+     "lower_95": {
+      "frozen": -2.524215965728031,
+      "grammar_matched": 1.496503113314629,
+      "no_memory": -2.524215965728031,
+      "strong": 3.4757840342719692
+     },
+     "probe_advantage": 4.0,
+     "reason": "did not beat frozen, no_memory on held-out tasks"
+    },
+    "strict": {
+     "decision": "rejected",
+     "holdout_means": {
+      "always:coarse": -5.25,
+      "always:fine": -11.25,
+      "experienced": -7.05,
+      "frozen": -5.25,
+      "grammar_matched": -9.6,
+      "no_memory": -5.25,
+      "strong": -11.25
+     },
+     "lower_95": {
+      "always:coarse": -2.524215965728031,
+      "always:fine": 3.4757840342719692,
+      "frozen": -2.524215965728031,
+      "grammar_matched": 1.496503113314629,
+      "no_memory": -2.524215965728031,
+      "strong": 3.4757840342719692
+     },
+     "probe_advantage": 4.0,
+     "reason": "did not beat frozen, no_memory, always:coarse on held-out tasks"
+    }
+   },
+   "null_inverted": {
+    "legacy": {
+     "decision": "rejected",
+     "holdout_means": {
+      "experienced": -24.0,
+      "frozen": -7.5,
+      "grammar_matched": -15.9,
+      "no_memory": -7.5,
+      "strong": -27.0
+     },
+     "lower_95": {
+      "frozen": -21.158068343807003,
+      "grammar_matched": -12.6878353995296,
+      "no_memory": -21.158068343807003,
+      "strong": 2.2098155994180364
+     },
+     "probe_advantage": 1.5,
+     "reason": "did not beat frozen, no_memory, grammar_matched on held-out tasks"
+    },
+    "strict": {
+     "decision": "rejected",
+     "holdout_means": {
+      "always:coarse": -7.5,
+      "always:fine": -27.0,
+      "experienced": -24.0,
+      "frozen": -7.5,
+      "grammar_matched": -15.9,
+      "no_memory": -7.5,
+      "strong": -27.0
+     },
+     "lower_95": {
+      "always:coarse": -21.158068343807003,
+      "always:fine": 2.2098155994180364,
+      "frozen": -21.158068343807003,
+      "grammar_matched": -12.6878353995296,
+      "no_memory": -21.158068343807003,
+      "strong": 2.2098155994180364
+     },
+     "probe_advantage": 1.5,
+     "reason": "did not beat frozen, no_memory, grammar_matched, always:coarse on held-out tasks"
+    }
+   },
+   "null_per_action": {
+    "legacy": {
+     "decision": "rejected",
+     "holdout_means": null,
+     "lower_95": null,
+     "probe_advantage": -5.5,
+     "reason": "worse than the safe default on probe tasks"
+    },
+    "strict": {
+     "decision": "rejected",
+     "holdout_means": null,
+     "lower_95": null,
+     "probe_advantage": -5.5,
+     "reason": "worse than the safe default on probe tasks"
+    }
+   },
+   "periodic": {
+    "legacy": {
+     "decision": "rejected",
+     "holdout_means": null,
+     "lower_95": null,
+     "probe_advantage": -24.0,
+     "reason": "worse than the safe default on probe tasks"
+    },
+    "strict": {
+     "decision": "rejected",
+     "holdout_means": null,
+     "lower_95": null,
+     "probe_advantage": -24.0,
+     "reason": "worse than the safe default on probe tasks"
+    }
+   }
+  },
+  "14": {
+   "math": {
+    "legacy": {
+     "decision": "accepted",
+     "holdout_means": {
+      "experienced": 6.3,
+      "frozen": 2.25,
+      "grammar_matched": 4.65,
+      "no_memory": 2.25,
+      "strong": 3.0
+     },
+     "lower_95": {
+      "frozen": 1.3729769998355232,
+      "grammar_matched": 0.031085905117379076,
+      "no_memory": 1.3729769998355232,
+      "strong": 1.9336434407886056
+     },
+     "probe_advantage": 3.0,
+     "reason": "beat every control on held-out tasks"
+    },
+    "strict": {
+     "decision": "accepted",
+     "holdout_means": {
+      "always:coarse": 2.25,
+      "always:fine": 3.0,
+      "experienced": 6.3,
+      "frozen": 2.25,
+      "grammar_matched": 4.65,
+      "no_memory": 2.25,
+      "strong": 3.0
+     },
+     "lower_95": {
+      "always:coarse": 1.3729769998355232,
+      "always:fine": 1.9336434407886056,
+      "frozen": 1.3729769998355232,
+      "grammar_matched": 0.031085905117379076,
+      "no_memory": 1.3729769998355232,
+      "strong": 1.9336434407886056
+     },
+     "probe_advantage": 3.0,
+     "reason": "beat every control and every constant action on held-out tasks with a paired 95% lower bound above zero"
+    }
+   },
+   "null_action_free": {
+    "legacy": {
+     "decision": "rejected",
+     "holdout_means": {
+      "experienced": -4.95,
+      "frozen": -3.0,
+      "grammar_matched": -6.45,
+      "no_memory": -3.0,
+      "strong": -9.0
+     },
+     "lower_95": {
+      "frozen": -2.6902049999999997,
+      "grammar_matched": 0.45468429308874114,
+      "no_memory": -2.6902049999999997,
+      "strong": 3.309795
+     },
+     "probe_advantage": 3.5,
+     "reason": "did not beat frozen, no_memory on held-out tasks"
+    },
+    "strict": {
+     "decision": "rejected",
+     "holdout_means": {
+      "always:coarse": -3.0,
+      "always:fine": -9.0,
+      "experienced": -4.95,
+      "frozen": -3.0,
+      "grammar_matched": -6.45,
+      "no_memory": -3.0,
+      "strong": -9.0
+     },
+     "lower_95": {
+      "always:coarse": -2.6902049999999997,
+      "always:fine": 3.309795,
+      "frozen": -2.6902049999999997,
+      "grammar_matched": 0.45468429308874114,
+      "no_memory": -2.6902049999999997,
+      "strong": 3.309795
+     },
+     "probe_advantage": 3.5,
+     "reason": "did not beat frozen, no_memory, always:coarse on held-out tasks"
+    }
+   },
+   "null_inverted": {
+    "legacy": {
+     "decision": "rejected",
+     "holdout_means": {
+      "experienced": -22.95,
+      "frozen": -11.25,
+      "grammar_matched": -22.65,
+      "no_memory": -11.25,
+      "strong": -27.0
+     },
+     "lower_95": {
+      "frozen": -16.14123,
+      "grammar_matched": -2.5613636281898584,
+      "no_memory": -16.14123,
+      "strong": 3.309795
+     },
+     "probe_advantage": 3.0,
+     "reason": "did not beat frozen, no_memory, grammar_matched on held-out tasks"
+    },
+    "strict": {
+     "decision": "rejected",
+     "holdout_means": {
+      "always:coarse": -11.25,
+      "always:fine": -27.0,
+      "experienced": -22.95,
+      "frozen": -11.25,
+      "grammar_matched": -22.65,
+      "no_memory": -11.25,
+      "strong": -27.0
+     },
+     "lower_95": {
+      "always:coarse": -16.14123,
+      "always:fine": 3.309795,
+      "frozen": -16.14123,
+      "grammar_matched": -2.5613636281898584,
+      "no_memory": -16.14123,
+      "strong": 3.309795
+     },
+     "probe_advantage": 3.0,
+     "reason": "did not beat frozen, no_memory, grammar_matched, always:coarse on held-out tasks"
+    }
+   },
+   "null_per_action": {
+    "legacy": {
+     "decision": "rejected",
+     "holdout_means": {
+      "experienced": -9.9,
+      "frozen": -7.5,
+      "grammar_matched": -10.35,
+      "no_memory": -7.5,
+      "strong": -14.25
+     },
+     "lower_95": {
+      "frozen": -5.556784207907203,
+      "grammar_matched": -2.8910413076939507,
+      "no_memory": -5.556784207907203,
+      "strong": -0.5718720863252917
+     },
+     "probe_advantage": 14.5,
+     "reason": "did not beat frozen, no_memory on held-out tasks"
+    },
+    "strict": {
+     "decision": "rejected",
+     "holdout_means": {
+      "always:coarse": -7.5,
+      "always:fine": -14.25,
+      "experienced": -9.9,
+      "frozen": -7.5,
+      "grammar_matched": -10.35,
+      "no_memory": -7.5,
+      "strong": -14.25
+     },
+     "lower_95": {
+      "always:coarse": -5.556784207907203,
+      "always:fine": -0.5718720863252917,
+      "frozen": -5.556784207907203,
+      "grammar_matched": -2.8910413076939507,
+      "no_memory": -5.556784207907203,
+      "strong": -0.5718720863252917
+     },
+     "probe_advantage": 14.5,
+     "reason": "did not beat frozen, no_memory, always:coarse on held-out tasks"
+    }
+   },
+   "periodic": {
+    "legacy": {
+     "decision": "rejected",
+     "holdout_means": null,
+     "lower_95": null,
+     "probe_advantage": -24.0,
+     "reason": "worse than the safe default on probe tasks"
+    },
+    "strict": {
+     "decision": "rejected",
+     "holdout_means": null,
+     "lower_95": null,
+     "probe_advantage": -24.0,
+     "reason": "worse than the safe default on probe tasks"
+    }
+   }
+  },
+  "15": {
+   "math": {
+    "legacy": {
+     "decision": "accepted",
+     "holdout_means": {
+      "experienced": 5.25,
+      "frozen": -0.75,
+      "grammar_matched": 0.3,
+      "no_memory": -0.75,
+      "strong": 3.0
+     },
+     "lower_95": {
+      "frozen": 3.043400700648957,
+      "grammar_matched": 2.3081947976179826,
+      "no_memory": 3.043400700648957,
+      "strong": 0.4941718555243817
+     },
+     "probe_advantage": 4.0,
+     "reason": "beat every control on held-out tasks"
+    },
+    "strict": {
+     "decision": "accepted",
+     "holdout_means": {
+      "always:coarse": -0.75,
+      "always:fine": 3.0,
+      "experienced": 5.25,
+      "frozen": -0.75,
+      "grammar_matched": 0.3,
+      "no_memory": -0.75,
+      "strong": 3.0
+     },
+     "lower_95": {
+      "always:coarse": 3.043400700648957,
+      "always:fine": 0.4941718555243817,
+      "frozen": 3.043400700648957,
+      "grammar_matched": 2.3081947976179826,
+      "no_memory": 3.043400700648957,
+      "strong": 0.4941718555243817
+     },
+     "probe_advantage": 4.0,
+     "reason": "beat every control and every constant action on held-out tasks with a paired 95% lower bound above zero"
+    }
+   },
+   "null_action_free": {
+    "legacy": {
+     "decision": "rejected",
+     "holdout_means": {
+      "experienced": -5.55,
+      "frozen": -3.75,
+      "grammar_matched": -6.3,
+      "no_memory": -3.75,
+      "strong": -9.75
+     },
+     "lower_95": {
+      "frozen": -2.524215965728031,
+      "grammar_matched": -0.12902465341838265,
+      "no_memory": -2.524215965728031,
+      "strong": 3.4757840342719692
+     },
+     "probe_advantage": 4.5,
+     "reason": "did not beat frozen, no_memory on held-out tasks"
+    },
+    "strict": {
+     "decision": "rejected",
+     "holdout_means": {
+      "always:coarse": -3.75,
+      "always:fine": -9.75,
+      "experienced": -5.55,
+      "frozen": -3.75,
+      "grammar_matched": -6.3,
+      "no_memory": -3.75,
+      "strong": -9.75
+     },
+     "lower_95": {
+      "always:coarse": -2.524215965728031,
+      "always:fine": 3.4757840342719692,
+      "frozen": -2.524215965728031,
+      "grammar_matched": -0.12902465341838265,
+      "no_memory": -2.524215965728031,
+      "strong": 3.4757840342719692
+     },
+     "probe_advantage": 4.5,
+     "reason": "did not beat frozen, no_memory, always:coarse on held-out tasks"
+    }
+   },
+   "null_inverted": {
+    "legacy": {
+     "decision": "rejected",
+     "holdout_means": {
+      "experienced": -23.1,
+      "frozen": -14.25,
+      "grammar_matched": -20.7,
+      "no_memory": -14.25,
+      "strong": -27.0
+     },
+     "lower_95": {
+      "frozen": -12.73699248585216,
+      "grammar_matched": -5.840706423986438,
+      "no_memory": -12.73699248585216,
+      "strong": 3.146212123936714
+     },
+     "probe_advantage": 4.5,
+     "reason": "did not beat frozen, no_memory, grammar_matched on held-out tasks"
+    },
+    "strict": {
+     "decision": "rejected",
+     "holdout_means": {
+      "always:coarse": -14.25,
+      "always:fine": -27.0,
+      "experienced": -23.1,
+      "frozen": -14.25,
+      "grammar_matched": -20.7,
+      "no_memory": -14.25,
+      "strong": -27.0
+     },
+     "lower_95": {
+      "always:coarse": -12.73699248585216,
+      "always:fine": 3.146212123936714,
+      "frozen": -12.73699248585216,
+      "grammar_matched": -5.840706423986438,
+      "no_memory": -12.73699248585216,
+      "strong": 3.146212123936714
+     },
+     "probe_advantage": 4.5,
+     "reason": "did not beat frozen, no_memory, grammar_matched, always:coarse on held-out tasks"
+    }
+   },
+   "null_per_action": {
+    "legacy": {
+     "decision": "accepted",
+     "holdout_means": {
+      "experienced": -6.3,
+      "frozen": -6.75,
+      "grammar_matched": -9.45,
+      "no_memory": -6.75,
+      "strong": -12.0
+     },
+     "lower_95": {
+      "frozen": -2.678721139457229,
+      "grammar_matched": -0.4362099202567715,
+      "no_memory": -2.678721139457229,
+      "strong": 0.9463988079829253
+     },
+     "probe_advantage": 5.0,
+     "reason": "beat every control on held-out tasks"
+    },
+    "strict": {
+     "decision": "rejected",
+     "holdout_means": {
+      "always:coarse": -6.75,
+      "always:fine": -12.0,
+      "experienced": -6.3,
+      "frozen": -6.75,
+      "grammar_matched": -9.45,
+      "no_memory": -6.75,
+      "strong": -12.0
+     },
+     "lower_95": {
+      "always:coarse": -2.678721139457229,
+      "always:fine": 0.9463988079829253,
+      "frozen": -2.678721139457229,
+      "grammar_matched": -0.4362099202567715,
+      "no_memory": -2.678721139457229,
+      "strong": 0.9463988079829253
+     },
+     "probe_advantage": 5.0,
+     "reason": "advantage over frozen, no_memory, grammar_matched, always:coarse not distinguishable from zero (paired 95% bound)"
+    }
+   },
+   "periodic": {
+    "legacy": {
+     "decision": "rejected",
+     "holdout_means": null,
+     "lower_95": null,
+     "probe_advantage": -24.0,
+     "reason": "worse than the safe default on probe tasks"
+    },
+    "strict": {
+     "decision": "rejected",
+     "holdout_means": null,
+     "lower_95": null,
+     "probe_advantage": -24.0,
+     "reason": "worse than the safe default on probe tasks"
+    }
+   }
+  },
+  "16": {
+   "math": {
+    "legacy": {
+     "decision": "accepted",
+     "holdout_means": {
+      "experienced": 6.6,
+      "frozen": 0.75,
+      "grammar_matched": 3.3,
+      "no_memory": 0.75,
+      "strong": 3.0
+     },
+     "lower_95": {
+      "frozen": 2.862151969304213,
+      "grammar_matched": 1.4998357580124058,
+      "no_memory": 2.862151969304213,
+      "strong": 2.8257805663468827
+     },
+     "probe_advantage": 4.0,
+     "reason": "beat every control on held-out tasks"
+    },
+    "strict": {
+     "decision": "accepted",
+     "holdout_means": {
+      "always:coarse": 0.75,
+      "always:fine": 3.0,
+      "experienced": 6.6,
+      "frozen": 0.75,
+      "grammar_matched": 3.3,
+      "no_memory": 0.75,
+      "strong": 3.0
+     },
+     "lower_95": {
+      "always:coarse": 2.862151969304213,
+      "always:fine": 2.8257805663468827,
+      "frozen": 2.862151969304213,
+      "grammar_matched": 1.4998357580124058,
+      "no_memory": 2.862151969304213,
+      "strong": 2.8257805663468827
+     },
+     "probe_advantage": 4.0,
+     "reason": "beat every control and every constant action on held-out tasks with a paired 95% lower bound above zero"
+    }
+   },
+   "null_action_free": {
+    "legacy": {
+     "decision": "rejected",
+     "holdout_means": {
+      "experienced": -13.8,
+      "frozen": -10.5,
+      "grammar_matched": -13.65,
+      "no_memory": -10.5,
+      "strong": -16.5
+     },
+     "lower_95": {
+      "frozen": -4.086223551576678,
+      "grammar_matched": -1.179516575535296,
+      "no_memory": -4.086223551576678,
+      "strong": 1.9137764484233215
+     },
+     "probe_advantage": 4.0,
+     "reason": "did not beat frozen, no_memory, grammar_matched on held-out tasks"
+    },
+    "strict": {
+     "decision": "rejected",
+     "holdout_means": {
+      "always:coarse": -10.5,
+      "always:fine": -16.5,
+      "experienced": -13.8,
+      "frozen": -10.5,
+      "grammar_matched": -13.65,
+      "no_memory": -10.5,
+      "strong": -16.5
+     },
+     "lower_95": {
+      "always:coarse": -4.086223551576678,
+      "always:fine": 1.9137764484233215,
+      "frozen": -4.086223551576678,
+      "grammar_matched": -1.179516575535296,
+      "no_memory": -4.086223551576678,
+      "strong": 1.9137764484233215
+     },
+     "probe_advantage": 4.0,
+     "reason": "did not beat frozen, no_memory, grammar_matched, always:coarse on held-out tasks"
+    }
+   },
+   "null_inverted": {
+    "legacy": {
+     "decision": "rejected",
+     "holdout_means": {
+      "experienced": -23.1,
+      "frozen": -12.75,
+      "grammar_matched": -19.8,
+      "no_memory": -12.75,
+      "strong": -27.0
+     },
+     "lower_95": {
+      "frozen": -14.53107615995916,
+      "grammar_matched": -6.6701156253355425,
+      "no_memory": -14.53107615995916,
+      "strong": 3.146212123936714
+     },
+     "probe_advantage": 3.0,
+     "reason": "did not beat frozen, no_memory, grammar_matched on held-out tasks"
+    },
+    "strict": {
+     "decision": "rejected",
+     "holdout_means": {
+      "always:coarse": -12.75,
+      "always:fine": -27.0,
+      "experienced": -23.1,
+      "frozen": -12.75,
+      "grammar_matched": -19.8,
+      "no_memory": -12.75,
+      "strong": -27.0
+     },
+     "lower_95": {
+      "always:coarse": -14.53107615995916,
+      "always:fine": 3.146212123936714,
+      "frozen": -14.53107615995916,
+      "grammar_matched": -6.6701156253355425,
+      "no_memory": -14.53107615995916,
+      "strong": 3.146212123936714
+     },
+     "probe_advantage": 3.0,
+     "reason": "did not beat frozen, no_memory, grammar_matched, always:coarse on held-out tasks"
+    }
+   },
+   "null_per_action": {
+    "legacy": {
+     "decision": "rejected",
+     "holdout_means": null,
+     "lower_95": null,
+     "probe_advantage": -0.5,
+     "reason": "worse than the safe default on probe tasks"
+    },
+    "strict": {
+     "decision": "rejected",
+     "holdout_means": null,
+     "lower_95": null,
+     "probe_advantage": -0.5,
+     "reason": "worse than the safe default on probe tasks"
+    }
+   },
+   "periodic": {
+    "legacy": {
+     "decision": "rejected",
+     "holdout_means": null,
+     "lower_95": null,
+     "probe_advantage": -24.0,
+     "reason": "worse than the safe default on probe tasks"
+    },
+    "strict": {
+     "decision": "rejected",
+     "holdout_means": null,
+     "lower_95": null,
+     "probe_advantage": -24.0,
+     "reason": "worse than the safe default on probe tasks"
+    }
+   }
+  },
+  "17": {
+   "math": {
+    "legacy": {
+     "decision": "accepted",
+     "holdout_means": {
+      "experienced": 7.05,
+      "frozen": 3.75,
+      "grammar_matched": 3.6,
+      "no_memory": 3.75,
+      "strong": 3.0
+     },
+     "lower_95": {
+      "frozen": 0.7285597834063138,
+      "grammar_matched": 1.6520048927223883,
+      "no_memory": 0.7285597834063138,
+      "strong": 3.309795
+     },
+     "probe_advantage": 4.5,
+     "reason": "beat every control on held-out tasks"
+    },
+    "strict": {
+     "decision": "accepted",
+     "holdout_means": {
+      "always:coarse": 3.75,
+      "always:fine": 3.0,
+      "experienced": 7.05,
+      "frozen": 3.75,
+      "grammar_matched": 3.6,
+      "no_memory": 3.75,
+      "strong": 3.0
+     },
+     "lower_95": {
+      "always:coarse": 0.7285597834063138,
+      "always:fine": 3.309795,
+      "frozen": 0.7285597834063138,
+      "grammar_matched": 1.6520048927223883,
+      "no_memory": 0.7285597834063138,
+      "strong": 3.309795
+     },
+     "probe_advantage": 4.5,
+     "reason": "beat every control and every constant action on held-out tasks with a paired 95% lower bound above zero"
+    }
+   },
+   "null_action_free": {
+    "legacy": {
+     "decision": "rejected",
+     "holdout_means": {
+      "experienced": -12.75,
+      "frozen": -9.75,
+      "grammar_matched": -11.85,
+      "no_memory": -9.75,
+      "strong": -15.75
+     },
+     "lower_95": {
+      "frozen": -3.7901844005819636,
+      "grammar_matched": -1.992056568600307,
+      "no_memory": -3.7901844005819636,
+      "strong": 2.2098155994180364
+     },
+     "probe_advantage": 4.0,
+     "reason": "did not beat frozen, no_memory, grammar_matched on held-out tasks"
+    },
+    "strict": {
+     "decision": "rejected",
+     "holdout_means": {
+      "always:coarse": -9.75,
+      "always:fine": -15.75,
+      "experienced": -12.75,
+      "frozen": -9.75,
+      "grammar_matched": -11.85,
+      "no_memory": -9.75,
+      "strong": -15.75
+     },
+     "lower_95": {
+      "always:coarse": -3.7901844005819636,
+      "always:fine": 2.2098155994180364,
+      "frozen": -3.7901844005819636,
+      "grammar_matched": -1.992056568600307,
+      "no_memory": -3.7901844005819636,
+      "strong": 2.2098155994180364
+     },
+     "probe_advantage": 4.0,
+     "reason": "did not beat frozen, no_memory, grammar_matched, always:coarse on held-out tasks"
+    }
+   },
+   "null_inverted": {
+    "legacy": {
+     "decision": "rejected",
+     "holdout_means": {
+      "experienced": -22.5,
+      "frozen": -14.25,
+      "grammar_matched": -18.75,
+      "no_memory": -14.25,
+      "strong": -27.0
+     },
+     "lower_95": {
+      "frozen": -12.195980259884003,
+      "grammar_matched": -7.382915212482468,
+      "no_memory": -12.195980259884003,
+      "strong": 3.8156802354218406
+     },
+     "probe_advantage": 4.0,
+     "reason": "did not beat frozen, no_memory, grammar_matched on held-out tasks"
+    },
+    "strict": {
+     "decision": "rejected",
+     "holdout_means": {
+      "always:coarse": -14.25,
+      "always:fine": -27.0,
+      "experienced": -22.5,
+      "frozen": -14.25,
+      "grammar_matched": -18.75,
+      "no_memory": -14.25,
+      "strong": -27.0
+     },
+     "lower_95": {
+      "always:coarse": -12.195980259884003,
+      "always:fine": 3.8156802354218406,
+      "frozen": -12.195980259884003,
+      "grammar_matched": -7.382915212482468,
+      "no_memory": -12.195980259884003,
+      "strong": 3.8156802354218406
+     },
+     "probe_advantage": 4.0,
+     "reason": "did not beat frozen, no_memory, grammar_matched, always:coarse on held-out tasks"
+    }
+   },
+   "null_per_action": {
+    "legacy": {
+     "decision": "rejected",
+     "holdout_means": {
+      "experienced": -7.05,
+      "frozen": -6.75,
+      "grammar_matched": -5.1,
+      "no_memory": -6.75,
+      "strong": -8.25
+     },
+     "lower_95": {
+      "frozen": -3.2765943258090213,
+      "grammar_matched": -5.560502898556728,
+      "no_memory": -3.2765943258090213,
+      "strong": -3.3830695233753882
+     },
+     "probe_advantage": 7.0,
+     "reason": "did not beat frozen, no_memory, grammar_matched on held-out tasks"
+    },
+    "strict": {
+     "decision": "rejected",
+     "holdout_means": {
+      "always:coarse": -6.75,
+      "always:fine": -8.25,
+      "experienced": -7.05,
+      "frozen": -6.75,
+      "grammar_matched": -5.1,
+      "no_memory": -6.75,
+      "strong": -8.25
+     },
+     "lower_95": {
+      "always:coarse": -3.2765943258090213,
+      "always:fine": -3.3830695233753882,
+      "frozen": -3.2765943258090213,
+      "grammar_matched": -5.560502898556728,
+      "no_memory": -3.2765943258090213,
+      "strong": -3.3830695233753882
+     },
+     "probe_advantage": 7.0,
+     "reason": "did not beat frozen, no_memory, grammar_matched, always:coarse on held-out tasks"
+    }
+   },
+   "periodic": {
+    "legacy": {
+     "decision": "rejected",
+     "holdout_means": null,
+     "lower_95": null,
+     "probe_advantage": -24.0,
+     "reason": "worse than the safe default on probe tasks"
+    },
+    "strict": {
+     "decision": "rejected",
+     "holdout_means": null,
+     "lower_95": null,
+     "probe_advantage": -24.0,
+     "reason": "worse than the safe default on probe tasks"
+    }
+   }
+  },
+  "18": {
+   "math": {
+    "legacy": {
+     "decision": "accepted",
+     "holdout_means": {
+      "experienced": 5.4,
+      "frozen": -4.5,
+      "grammar_matched": -0.3,
+      "no_memory": -4.5,
+      "strong": 3.0
+     },
+     "lower_95": {
+      "frozen": 6.500369936015662,
+      "grammar_matched": 3.1285597834063137,
+      "no_memory": 6.500369936015662,
+      "strong": 1.6257805663468825
+     },
+     "probe_advantage": 4.5,
+     "reason": "beat every control on held-out tasks"
+    },
+    "strict": {
+     "decision": "accepted",
+     "holdout_means": {
+      "always:coarse": -4.5,
+      "always:fine": 3.0,
+      "experienced": 5.4,
+      "frozen": -4.5,
+      "grammar_matched": -0.3,
+      "no_memory": -4.5,
+      "strong": 3.0
+     },
+     "lower_95": {
+      "always:coarse": 6.500369936015662,
+      "always:fine": 1.6257805663468825,
+      "frozen": 6.500369936015662,
+      "grammar_matched": 3.1285597834063137,
+      "no_memory": 6.500369936015662,
+      "strong": 1.6257805663468825
+     },
+     "probe_advantage": 4.5,
+     "reason": "beat every control and every constant action on held-out tasks with a paired 95% lower bound above zero"
+    }
+   },
+   "null_action_free": {
+    "legacy": {
+     "decision": "rejected",
+     "holdout_means": {
+      "experienced": -13.2,
+      "frozen": -11.25,
+      "grammar_matched": -14.25,
+      "no_memory": -11.25,
+      "strong": -17.25
+     },
+     "lower_95": {
+      "frozen": -2.6902049999999997,
+      "grammar_matched": -0.1160241185434372,
+      "no_memory": -2.6902049999999997,
+      "strong": 3.309795
+     },
+     "probe_advantage": 4.0,
+     "reason": "did not beat frozen, no_memory on held-out tasks"
+    },
+    "strict": {
+     "decision": "rejected",
+     "holdout_means": {
+      "always:coarse": -11.25,
+      "always:fine": -17.25,
+      "experienced": -13.2,
+      "frozen": -11.25,
+      "grammar_matched": -14.25,
+      "no_memory": -11.25,
+      "strong": -17.25
+     },
+     "lower_95": {
+      "always:coarse": -2.6902049999999997,
+      "always:fine": 3.309795,
+      "frozen": -2.6902049999999997,
+      "grammar_matched": -0.1160241185434372,
+      "no_memory": -2.6902049999999997,
+      "strong": 3.309795
+     },
+     "probe_advantage": 4.0,
+     "reason": "did not beat frozen, no_memory, always:coarse on held-out tasks"
+    }
+   },
+   "null_inverted": {
+    "legacy": {
+     "decision": "rejected",
+     "holdout_means": {
+      "experienced": -23.25,
+      "frozen": -11.25,
+      "grammar_matched": -22.2,
+      "no_memory": -11.25,
+      "strong": -27.0
+     },
+     "lower_95": {
+      "frozen": -16.39956054562446,
+      "grammar_matched": -4.208514426841116,
+      "no_memory": -16.39956054562446,
+      "strong": 2.9849072440282916
+     },
+     "probe_advantage": 3.5,
+     "reason": "did not beat frozen, no_memory, grammar_matched on held-out tasks"
+    },
+    "strict": {
+     "decision": "rejected",
+     "holdout_means": {
+      "always:coarse": -11.25,
+      "always:fine": -27.0,
+      "experienced": -23.25,
+      "frozen": -11.25,
+      "grammar_matched": -22.2,
+      "no_memory": -11.25,
+      "strong": -27.0
+     },
+     "lower_95": {
+      "always:coarse": -16.39956054562446,
+      "always:fine": 2.9849072440282916,
+      "frozen": -16.39956054562446,
+      "grammar_matched": -4.208514426841116,
+      "no_memory": -16.39956054562446,
+      "strong": 2.9849072440282916
+     },
+     "probe_advantage": 3.5,
+     "reason": "did not beat frozen, no_memory, grammar_matched, always:coarse on held-out tasks"
+    }
+   },
+   "null_per_action": {
+    "legacy": {
+     "decision": "rejected",
+     "holdout_means": null,
+     "lower_95": null,
+     "probe_advantage": -2.0,
+     "reason": "worse than the safe default on probe tasks"
+    },
+    "strict": {
+     "decision": "rejected",
+     "holdout_means": null,
+     "lower_95": null,
+     "probe_advantage": -2.0,
+     "reason": "worse than the safe default on probe tasks"
+    }
+   },
+   "periodic": {
+    "legacy": {
+     "decision": "rejected",
+     "holdout_means": null,
+     "lower_95": null,
+     "probe_advantage": -24.0,
+     "reason": "worse than the safe default on probe tasks"
+    },
+    "strict": {
+     "decision": "rejected",
+     "holdout_means": null,
+     "lower_95": null,
+     "probe_advantage": -24.0,
+     "reason": "worse than the safe default on probe tasks"
+    }
+   }
+  },
+  "19": {
+   "math": {
+    "legacy": {
+     "decision": "accepted",
+     "holdout_means": {
+      "experienced": 6.0,
+      "frozen": -1.5,
+      "grammar_matched": -1.35,
+      "no_memory": -1.5,
+      "strong": 3.0
+     },
+     "lower_95": {
+      "frozen": 4.266030963203027,
+      "grammar_matched": 4.670645605533289,
+      "no_memory": 4.266030963203027,
+      "strong": 2.2098155994180364
+     },
+     "probe_advantage": 3.0,
+     "reason": "beat every control on held-out tasks"
+    },
+    "strict": {
+     "decision": "accepted",
+     "holdout_means": {
+      "always:coarse": -1.5,
+      "always:fine": 3.0,
+      "experienced": 6.0,
+      "frozen": -1.5,
+      "grammar_matched": -1.35,
+      "no_memory": -1.5,
+      "strong": 3.0
+     },
+     "lower_95": {
+      "always:coarse": 4.266030963203027,
+      "always:fine": 2.2098155994180364,
+      "frozen": 4.266030963203027,
+      "grammar_matched": 4.670645605533289,
+      "no_memory": 4.266030963203027,
+      "strong": 2.2098155994180364
+     },
+     "probe_advantage": 3.0,
+     "reason": "beat every control and every constant action on held-out tasks with a paired 95% lower bound above zero"
+    }
+   },
+   "null_action_free": {
+    "legacy": {
+     "decision": "rejected",
+     "holdout_means": {
+      "experienced": -8.7,
+      "frozen": -6.75,
+      "grammar_matched": -8.7,
+      "no_memory": -6.75,
+      "strong": -12.75
+     },
+     "lower_95": {
+      "frozen": -2.6902049999999997,
+      "grammar_matched": -0.999512990949554,
+      "no_memory": -2.6902049999999997,
+      "strong": 3.309795
+     },
+     "probe_advantage": 4.0,
+     "reason": "did not beat frozen, no_memory, grammar_matched on held-out tasks"
+    },
+    "strict": {
+     "decision": "rejected",
+     "holdout_means": {
+      "always:coarse": -6.75,
+      "always:fine": -12.75,
+      "experienced": -8.7,
+      "frozen": -6.75,
+      "grammar_matched": -8.7,
+      "no_memory": -6.75,
+      "strong": -12.75
+     },
+     "lower_95": {
+      "always:coarse": -2.6902049999999997,
+      "always:fine": 3.309795,
+      "frozen": -2.6902049999999997,
+      "grammar_matched": -0.999512990949554,
+      "no_memory": -2.6902049999999997,
+      "strong": 3.309795
+     },
+     "probe_advantage": 4.0,
+     "reason": "did not beat frozen, no_memory, grammar_matched, always:coarse on held-out tasks"
+    }
+   },
+   "null_inverted": {
+    "legacy": {
+     "decision": "rejected",
+     "holdout_means": {
+      "experienced": -21.6,
+      "frozen": -12.0,
+      "grammar_matched": -20.4,
+      "no_memory": -12.0,
+      "strong": -27.0
+     },
+     "lower_95": {
+      "frozen": -13.64154409624684,
+      "grammar_matched": -4.666019371613494,
+      "no_memory": -13.64154409624684,
+      "strong": 3.40723076578577
+     },
+     "probe_advantage": 3.5,
+     "reason": "did not beat frozen, no_memory, grammar_matched on held-out tasks"
+    },
+    "strict": {
+     "decision": "rejected",
+     "holdout_means": {
+      "always:coarse": -12.0,
+      "always:fine": -27.0,
+      "experienced": -21.6,
+      "frozen": -12.0,
+      "grammar_matched": -20.4,
+      "no_memory": -12.0,
+      "strong": -27.0
+     },
+     "lower_95": {
+      "always:coarse": -13.64154409624684,
+      "always:fine": 3.40723076578577,
+      "frozen": -13.64154409624684,
+      "grammar_matched": -4.666019371613494,
+      "no_memory": -13.64154409624684,
+      "strong": 3.40723076578577
+     },
+     "probe_advantage": 3.5,
+     "reason": "did not beat frozen, no_memory, grammar_matched, always:coarse on held-out tasks"
+    }
+   },
+   "null_per_action": {
+    "legacy": {
+     "decision": "inconclusive",
+     "holdout_means": null,
+     "lower_95": null,
+     "probe_advantage": 0.0,
+     "reason": "probe tasks could not separate the lesson from no memory"
+    },
+    "strict": {
+     "decision": "inconclusive",
+     "holdout_means": null,
+     "lower_95": null,
+     "probe_advantage": 0.0,
+     "reason": "probe tasks could not separate the lesson from no memory"
+    }
+   },
+   "periodic": {
+    "legacy": {
+     "decision": "rejected",
+     "holdout_means": null,
+     "lower_95": null,
+     "probe_advantage": -24.0,
+     "reason": "worse than the safe default on probe tasks"
+    },
+    "strict": {
+     "decision": "rejected",
+     "holdout_means": null,
+     "lower_95": null,
+     "probe_advantage": -24.0,
+     "reason": "worse than the safe default on probe tasks"
+    }
+   }
+  },
+  "20": {
+   "math": {
+    "legacy": {
+     "decision": "accepted",
+     "holdout_means": {
+      "experienced": 6.45,
+      "frozen": 0.0,
+      "grammar_matched": -0.3,
+      "no_memory": 0.0,
+      "strong": 3.0
+     },
+     "lower_95": {
+      "frozen": 3.38173320320206,
+      "grammar_matched": 4.172799313519758,
+      "no_memory": 3.38173320320206,
+      "strong": 2.668755748362071
+     },
+     "probe_advantage": 4.5,
+     "reason": "beat every control on held-out tasks"
+    },
+    "strict": {
+     "decision": "accepted",
+     "holdout_means": {
+      "always:coarse": 0.0,
+      "always:fine": 3.0,
+      "experienced": 6.45,
+      "frozen": 0.0,
+      "grammar_matched": -0.3,
+      "no_memory": 0.0,
+      "strong": 3.0
+     },
+     "lower_95": {
+      "always:coarse": 3.38173320320206,
+      "always:fine": 2.668755748362071,
+      "frozen": 3.38173320320206,
+      "grammar_matched": 4.172799313519758,
+      "no_memory": 3.38173320320206,
+      "strong": 2.668755748362071
+     },
+     "probe_advantage": 4.5,
+     "reason": "beat every control and every constant action on held-out tasks with a paired 95% lower bound above zero"
+    }
+   },
+   "null_action_free": {
+    "legacy": {
+     "decision": "rejected",
+     "holdout_means": {
+      "experienced": -7.95,
+      "frozen": -5.25,
+      "grammar_matched": -8.85,
+      "no_memory": -5.25,
+      "strong": -11.25
+     },
+     "lower_95": {
+      "frozen": -3.486223551576679,
+      "grammar_matched": -0.13330018466971227,
+      "no_memory": -3.486223551576679,
+      "strong": 2.513776448423321
+     },
+     "probe_advantage": 3.0,
+     "reason": "did not beat frozen, no_memory on held-out tasks"
+    },
+    "strict": {
+     "decision": "rejected",
+     "holdout_means": {
+      "always:coarse": -5.25,
+      "always:fine": -11.25,
+      "experienced": -7.95,
+      "frozen": -5.25,
+      "grammar_matched": -8.85,
+      "no_memory": -5.25,
+      "strong": -11.25
+     },
+     "lower_95": {
+      "always:coarse": -3.486223551576679,
+      "always:fine": 2.513776448423321,
+      "frozen": -3.486223551576679,
+      "grammar_matched": -0.13330018466971227,
+      "no_memory": -3.486223551576679,
+      "strong": 2.513776448423321
+     },
+     "probe_advantage": 3.0,
+     "reason": "did not beat frozen, no_memory, always:coarse on held-out tasks"
+    }
+   },
+   "null_inverted": {
+    "legacy": {
+     "decision": "rejected",
+     "holdout_means": {
+      "experienced": -23.55,
+      "frozen": -11.25,
+      "grammar_matched": -18.9,
+      "no_memory": -11.25,
+      "strong": -27.0
+     },
+     "lower_95": {
+      "frozen": -16.65605948634684,
+      "grammar_matched": -8.528952364541082,
+      "no_memory": -16.65605948634684,
+      "strong": 2.668755748362071
+     },
+     "probe_advantage": 4.0,
+     "reason": "did not beat frozen, no_memory, grammar_matched on held-out tasks"
+    },
+    "strict": {
+     "decision": "rejected",
+     "holdout_means": {
+      "always:coarse": -11.25,
+      "always:fine": -27.0,
+      "experienced": -23.55,
+      "frozen": -11.25,
+      "grammar_matched": -18.9,
+      "no_memory": -11.25,
+      "strong": -27.0
+     },
+     "lower_95": {
+      "always:coarse": -16.65605948634684,
+      "always:fine": 2.668755748362071,
+      "frozen": -16.65605948634684,
+      "grammar_matched": -8.528952364541082,
+      "no_memory": -16.65605948634684,
+      "strong": 2.668755748362071
+     },
+     "probe_advantage": 4.0,
+     "reason": "did not beat frozen, no_memory, grammar_matched, always:coarse on held-out tasks"
+    }
+   },
+   "null_per_action": {
+    "legacy": {
+     "decision": "rejected",
+     "holdout_means": null,
+     "lower_95": null,
+     "probe_advantage": -2.5,
+     "reason": "worse than the safe default on probe tasks"
+    },
+    "strict": {
+     "decision": "rejected",
+     "holdout_means": null,
+     "lower_95": null,
+     "probe_advantage": -2.5,
+     "reason": "worse than the safe default on probe tasks"
+    }
+   },
+   "periodic": {
+    "legacy": {
+     "decision": "rejected",
+     "holdout_means": null,
+     "lower_95": null,
+     "probe_advantage": -24.0,
+     "reason": "worse than the safe default on probe tasks"
+    },
+    "strict": {
+     "decision": "rejected",
+     "holdout_means": null,
+     "lower_95": null,
+     "probe_advantage": -24.0,
+     "reason": "worse than the safe default on probe tasks"
+    }
+   }
+  }
+ },
+ "schema": "bean.lab034.transfer_gate_nulls.v1",
+ "seeds": 20,
+ "summary": {
+  "math": {
+   "legacy": {
+    "accepted": 20,
+    "inconclusive": 0,
+    "rejected": 0
+   },
+   "strict": {
+    "accepted": 20,
+    "inconclusive": 0,
+    "rejected": 0
+   }
+  },
+  "null_action_free": {
+   "legacy": {
+    "accepted": 0,
+    "inconclusive": 0,
+    "rejected": 20
+   },
+   "strict": {
+    "accepted": 0,
+    "inconclusive": 0,
+    "rejected": 20
+   }
+  },
+  "null_inverted": {
+   "legacy": {
+    "accepted": 0,
+    "inconclusive": 0,
+    "rejected": 20
+   },
+   "strict": {
+    "accepted": 0,
+    "inconclusive": 0,
+    "rejected": 20
+   }
+  },
+  "null_per_action": {
+   "legacy": {
+    "accepted": 2,
+    "inconclusive": 1,
+    "rejected": 17
+   },
+   "strict": {
+    "accepted": 0,
+    "inconclusive": 1,
+    "rejected": 19
+   }
+  },
+  "periodic": {
+   "legacy": {
+    "accepted": 0,
+    "inconclusive": 0,
+    "rejected": 20
+   },
+   "strict": {
+    "accepted": 0,
+    "inconclusive": 0,
+    "rejected": 20
+   }
+  }
+ }
+}
