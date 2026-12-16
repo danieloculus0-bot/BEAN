@@ -72,3 +72,15 @@ The refusal is what changes later behavior. After a restart, BEAN reads its own 
 `register_ecosystem_tools` registers each portfolio program's read-only manifest operations. With the CI checkouts, **EZ-CAM** (5 operations) and **EZ-FEA** (1) are live. **AXIOM** and **EZ Methods** are reached through the adapter. **EZstimate** is installed but has no `ezstimate.agent` manifest yet. **EZ-CAD, EZ FAIR, EZ PPAP and EZ Office** are not installed in this environment. The disconnected programs are listed with their reasons, not hidden.
 
 The coverage matrix lives in code (`bean/learning/coverage.py`) and a test holds every row to the repository. Integrated: SpongeTD, LearningRuntime, ExperienceBank, transfer gate, held-out audit, Contradiction Court, tool registry, estimation tools, AXIOM exchange. Adapter: the experience ledger. Partial: the challenge gate and strategy selection. Disconnected: native reasoning skills and the drawing benchmark. Research only: the persistent ledger (experiment branches).
+
+## Pass III additions (2026-12-16)
+
+* **Strict transfer audit (default):** `ExperienceCycle.transfer` now also compares the lesson with every
+  "always take action X" policy and requires a paired one-sided 95% lower bound above zero against every control
+  (≥30 held-out tasks, otherwise *inconclusive*). `strict_audit=False` reproduces the old audit. Lab034: coin-flip
+  nulls 2/20 → 0/20 accepted, real math transfer 20/20 under both. The universal lab's math and FEA acceptances
+  were re-run under the strict audit with the real EZ-FEA solver and hold on 5/5 seeds.
+* **Method selection above the cycle:** `bean/learning/method_selection.py` lets BEAN choose between this cycle's
+  SpongeTD lesson, a NeuralQ lesson, deterministic tools and asking, by predicted utility, with a journal-backed
+  record and Contradiction Court conflicts when trust breaks. See
+  [Pass III](BEAN_LEARNING_INTEGRITY_PASS_III_2026-12-16.md).

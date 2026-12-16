@@ -575,7 +575,7 @@ class NeuralLearningService:
                     seen.setdefault(str(c["memory_id"]), (c["memory_id"], c["text"]))
         return list(seen.values())
 
-    def _consolidate_recall(self, epochs, decision_seed):
+    def _consolidate_recall(self, epochs, decision_seed, replay="none"):
         train = self._recall_events("train")
         dev = [e for _, _, e in self._recall_events("dev")]
         used = {r[0] for r in self.db.execute(
@@ -591,8 +591,13 @@ class NeuralLearningService:
                     "promoted": False}
         candidate = LearnedRecall.from_state(
             self._recall_working.to_state(include_optimizer=True), seed=self.seed)
-        fit = candidate.fit([e for _, _, e in train], dev_events=dev, corpus=corpus,
-                            max_epochs=epochs, seed=decision_seed)
+        # Default: no extra replay. Lab032 (5 seeds, + 3 with entity-disjoint dev)
+        # found every replay strategy below awake-only learning on never-seen
+        # people; sleep then verifies and checkpoints the awake model. Replay
+        # strategies remain available explicitly and still face the same gate.
+        fit = (candidate.fit([e for _, _, e in train], dev_events=dev, corpus=corpus,
+                             max_epochs=epochs, seed=decision_seed, strategy=replay)
+               if replay != "none" else {"strategy": "none", "epochs_run": 0})
         events = [e for _, e in fresh]
         if self._recall_served is None:
             inc = LearnedRecall.evaluate_full(lexical_score, events, corpus)
@@ -642,7 +647,7 @@ class NeuralLearningService:
         return result
 
     # ================================================================== sleep
-    def consolidate(self, *, kind, domain=None, epochs=6):
+    def consolidate(self, *, kind, domain=None, epochs=6, replay="none"):
         if type(epochs) is not int or not 1 <= epochs <= 50:
             raise ValueError("epochs must be 1..50")
         started = time.time()
@@ -650,7 +655,7 @@ class NeuralLearningService:
         if kind == "q":
             result = self._consolidate_q(domain, epochs, seed)
         elif kind == "recall":
-            result = self._consolidate_recall(epochs, seed)
+            result = self._consolidate_recall(epochs, seed, replay)
         else:
             raise ValueError("kind must be 'q' or 'recall'")
         consume = result.pop("_consume", [])

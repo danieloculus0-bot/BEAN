@@ -6,6 +6,7 @@ on:
     paths:
       - "bean/neural/**"
       - "bean/tests/test_neural_core.py"
+      - "bean/tests/test_neural_integrity.py"
       - "experiments/neural_learning/**"
       - "bean_run.py"
       - ".github/workflows/bean-neural-learning.yml"
@@ -14,6 +15,7 @@ on:
     paths:
       - "bean/neural/**"
       - "bean/tests/test_neural_core.py"
+      - "bean/tests/test_neural_integrity.py"
       - "experiments/neural_learning/**"
       - "bean_run.py"
       - ".github/workflows/bean-neural-learning.yml"
@@ -46,7 +48,7 @@ jobs:
       - name: Compile check
         run: python -m compileall -q bean/neural experiments/neural_learning bean_run.py
       - name: Neural mechanism tests (no PyTorch, no numpy)
-        run: python -m pytest bean/tests/test_neural_core.py -v
+        run: python -m pytest bean/tests/test_neural_core.py bean/tests/test_neural_integrity.py -v
       - name: Existing learning suites unchanged
         run: python -m pytest bean/tests/test_learning_runtime.py bean/tests/test_intuition_maze.py bean/tests/test_measured_feedback.py bean/tests/test_focused_memory.py -q
       - name: Scoreboard rebuilds from committed evidence

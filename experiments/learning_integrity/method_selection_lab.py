@@ -147,7 +147,12 @@ class Tight:
 
 # ---------------------------------------------------------------- execution
 def features(task, registry, obs_cache):
-    if task.task_id not in obs_cache:
+    hit = obs_cache.get(task.task_id)
+    if hit is not None and hit[-1] is not task:
+        # Lab035 run 1 reused another family's observation through a colliding
+        # task id; refuse instead of silently mixing outcomes.
+        raise ValueError(f"task id collision: {task.task_id}")
+    if hit is None:
         obs = task.observe(registry)
         inner = getattr(task, "t", task)
         e_n = getattr(inner, "e_n", getattr(inner, "_coarse", None))
@@ -162,8 +167,8 @@ def features(task, registry, obs_cache):
                "tol": round(math.log10(tol))}
         raw = {"lgap": math.log2(max(gap, 1e-15) / tol), "lcorr": math.log2(max(corr, 1e-15) / tol),
                "ltol": math.log10(tol)}
-        obs_cache[task.task_id] = (obs, ctx, raw, e_n, rich)
-    return obs_cache[task.task_id]
+        obs_cache[task.task_id] = (obs, ctx, raw, e_n, rich, task)
+    return obs_cache[task.task_id][:5]
 
 
 class Executor:
@@ -174,6 +179,7 @@ class Executor:
         self.obs, self.act_cache = {}, {}
 
     def base(self, task, action):
+        features(task, self.registry, self.obs)  # collision guard
         key = (task.task_id, action)
         if key not in self.act_cache:
             self.act_cache[key] = task.act(self.registry, action)

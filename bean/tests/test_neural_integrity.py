@@ -167,8 +167,9 @@ def test_promotion_questions_are_consumed_and_final_split_reads_are_logged(tmp_p
     rng = random.Random(5)
     svc = svc_at(tmp_path / "n.sqlite")
     _feed(svc, rng, 260)
-    first = svc.consolidate(kind="recall", epochs=2)
+    first = svc.consolidate(kind="recall", epochs=2, replay="uniform")  # explicit replay still gated
     assert first["decision"] in ("promoted", "rejected_not_better")
+    assert first["fit"]["strategy"] == "uniform"
     second = svc.consolidate(kind="recall", epochs=2)
     assert second["decision"] == "insufficient_fresh_promotion_evidence"
     final = svc.final_events(purpose="independent evaluation")

@@ -175,6 +175,18 @@ These experiments demonstrate task-family learning and reusable mechanisms, **no
 
 **AI contributors: [Read and acknowledge the BEAN activity gatekeeper](docs/AI_GATEKEEPER.md)** (also referenced by [`AGENTS.md`](AGENTS.md)). Check connected BEAN memory where available, inventory existing branches/PRs and their CI, and read the compressed ledger before designing or modifying anything. This is a context-and-evidence gate, not a new runtime behavioral filter.
 
+## Learning integrity, method selection and longitudinal growth — Pass III (December 16, 2026)
+
+**[Pass III report](docs/BEAN_LEARNING_INTEGRITY_PASS_III_2026-12-16.md)** | **[Generated scoreboard](experiments/learning_integrity/evidence/SCOREBOARD.md)**
+
+| What | Verified record (synthetic tasks, closed-form truth) | What remains open |
+| --- | --- | --- |
+| **Neural integrity** | Exactly-once credit across restarts, bit-exact rebuild of awake learning, served weights always checkpointed (provisional / consolidated / verified by digest), unique episodes, tamper and corruption rejection, experience→weights→checkpoint lineage. | Exact-head CI pending. |
+| **Honest gates** | Recall promotion ranks against the full corpus with a paired lower bound and consumes its evidence; NeuralQ promotes only on live A/B returns; the transfer audit now needs a paired bound against every constant action: coin-flip nulls certified 2/20 → 0/20 with no loss on real transfer (20/20). | Gates trust host-attested outcomes. |
+| **Sleep replay** | Six replay strategies were compared on 5 seeds: **every one was worse than awake-only learning** on never-seen people; default sleep now verifies without replaying. | Useful sleep-time reorganization is not demonstrated. |
+| **Method selection** | BEAN predicts which method will work before acting (its lessons, NeuralQ, deterministic tools, Richardson combination, real EZ-CAD and EZ-FEA, or ask). Over 8 seeds it beat the best single method on CAD volume 8/8, found the cheap combined method on curves, and asked on impossible tolerances it had never seen 8/8. | Worse than its own best lesson on integrals (6/8 seeds); fooled at first sight by aliasing and undeclared CAD holes, recovering online. |
+| **Longitudinal growth** | Six restarted sessions: new tools and domains acquired, a lost tool survived, a learned trust corrected, 5 regressions in 24 family-sessions, gap to oracle shrinking on most families. | Human-designed features and families; four seeds. |
+
 ## Stdlib neural learning in Core (December 16, 2026)
 
 **[Lab030/Lab031 report, failures and limits](docs/BEAN_NEURAL_LEARNING_2026-12-16.md)** | **[Generated scoreboard](experiments/neural_learning/evidence/SCOREBOARD.md)** | **[CI workflow](.github/workflows/bean-neural-learning.yml)**

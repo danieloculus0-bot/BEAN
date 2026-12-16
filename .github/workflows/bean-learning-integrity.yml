@@ -1,0 +1,107 @@
+name: BEAN learning integrity (Pass III)
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "bean/neural/**"
+      - "bean/learning/**"
+      - "bean/tests/test_neural_*.py"
+      - "bean/tests/test_method_selection.py"
+      - "bean/tests/test_transfer_audit_strict.py"
+      - "bean/tests/test_experience_cycle.py"
+      - "experiments/learning_integrity/**"
+      - "experiments/neural_learning/**"
+      - "research/learning_ledger.jsonl"
+      - ".github/workflows/bean-learning-integrity.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "bean/neural/**"
+      - "bean/learning/**"
+      - "bean/tests/test_neural_*.py"
+      - "bean/tests/test_method_selection.py"
+      - "bean/tests/test_transfer_audit_strict.py"
+      - "bean/tests/test_experience_cycle.py"
+      - "experiments/learning_integrity/**"
+      - "experiments/neural_learning/**"
+      - "research/learning_ledger.jsonl"
+      - ".github/workflows/bean-learning-integrity.yml"
+  workflow_dispatch:
+    inputs:
+      ecosystem:
+        description: "Also run a reduced Lab033 with EZ-CAD (capability contract) and EZ-FEA (manifest) checkouts"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  integrity:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2025]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m pip install pytest
+      - name: Neural integrity, method selection, strict audit, experience cycle
+        run: python -m pytest bean/tests/test_neural_core.py bean/tests/test_neural_integrity.py bean/tests/test_method_selection.py bean/tests/test_transfer_audit_strict.py bean/tests/test_experience_cycle.py bean/tests/test_learning_ledger_contract.py -v
+      - name: Lab034 transfer-gate nulls (fast, reproduces committed summary)
+        env:
+          PYTHONPATH: .
+        run: python experiments/learning_integrity/transfer_gate_nulls.py --seeds 20 --output repro/lab034.json
+      - name: Scoreboard rebuilds from committed evidence
+        run: python experiments/learning_integrity/scoreboard.py
+      - name: Ledger contract
+        run: python scripts/validate_learning_ledger.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: bean-learning-integrity-${{ matrix.os }}
+          path: |
+            repro/
+            experiments/learning_integrity/evidence/SCOREBOARD.md
+          if-no-files-found: warn
+
+  ecosystem:
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.ecosystem }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: danieloculus0-bot/EZ-CAD
+          ref: 0f3b26a
+          path: eco/ez-cad
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: danieloculus0-bot/EZ-FEA
+          ref: 544498b
+          path: eco/ez-fea
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m pip install cadquery
+      - name: Reduced Lab033 through real EZ-CAD and EZ-FEA manifests
+        env:
+          PYTHONPATH: .:eco/ez-cad:eco/ez-fea
+        run: python experiments/learning_integrity/method_selection_lab.py --seeds 1 --train 40 --test 15 --output repro/lab033
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: bean-lab033-ecosystem
+          path: repro/

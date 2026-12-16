@@ -81,6 +81,14 @@ Results after 1,600 feedback events per seed:
 5. **Sleep discarded awake learning.** In formal run 1, consolidation retrained from the last checkpoint, which here meant from scratch, so the served model scored 0.36–0.44 while the awake model was near 0.6. Sleep now continues from the awake model, and early stopping counts epoch 0. Run 1's evidence is preserved in `evidence/lab031_run1_sleep_restarted_from_checkpoint/`.
 6. **IDF alone scored 0%** in this world, because names and topic words have similar document frequency. The gain is learned, not an artifact of the IDF feature.
 
+## Superseded by service v2 (Pass III)
+
+The awake/sleep description above is v1. A review found that v1 retrained on duplicate feedback, reported a
+mutable working model as promoted, could merge episodes with reused ids, gated recall on shown lists only and
+promoted NeuralQ on return prediction. All are corrected in v2; see
+[Pass III](BEAN_LEARNING_INTEGRITY_PASS_III_2026-12-16.md). Lab030/031 evidence above is unchanged and remains
+valid for what it measured.
+
 ## Limits
 
 * Synthetic tasks only. Host-reported rewards and "helpful" labels are not verified.

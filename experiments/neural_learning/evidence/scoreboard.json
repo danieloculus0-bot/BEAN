@@ -25,7 +25,15 @@
   "lab031_run1_sleep_restarted_from_checkpoint/continual-seed3.json": "f07daf12e0ffafc21c567565bab416503271408c21d066e33cb79485a307faf2",
   "lab031_run1_sleep_restarted_from_checkpoint/recall-seed1.json": "324f28e650188b00ea17807878712279568e0c1801a4fd10ab2632b54829463b",
   "lab031_run1_sleep_restarted_from_checkpoint/recall-seed2.json": "d93714856d64d9bd8294a0b07d8a9196d4db57bbe776a54e2971d7598f4e78d6",
-  "lab031_run1_sleep_restarted_from_checkpoint/recall-seed3.json": "58f8113c1177ec5fe6ae6b6e31cda93dbe5815d08d03f8af720cd196b1ded211"
+  "lab031_run1_sleep_restarted_from_checkpoint/recall-seed3.json": "58f8113c1177ec5fe6ae6b6e31cda93dbe5815d08d03f8af720cd196b1ded211",
+  "lab032/seed1.json": "962edd4157833a436b9e8c519571238db32dc3c263ae9ec950f15afc0ab7417a",
+  "lab032/seed2.json": "1f96f4f28d293860619de969aecb1049833bde3d7478cf7e59e24845291c372a",
+  "lab032/seed3.json": "926346e867575ce1c57fcbfd8cad96ea2998820591f11f963b8bb1985f591aa8",
+  "lab032/seed4.json": "3799676805da84e39fa9c11f5dcf038efa5d6febb1f572e9b39e83f8ce0c3997",
+  "lab032/seed5.json": "6866619d2e6315a18b01556e9c56c653876edab783e708fa5247bb6e8f409519",
+  "lab032_heldout_dev/seed1.json": "4b03911d52bf35b5c87b3a1c1f085539a88f2550b79770faaf75b7669c72b9bf",
+  "lab032_heldout_dev/seed2.json": "8470c95555f41275fee7badf8bb05f0988a4c07f2abf24fee69423854befdee1",
+  "lab032_heldout_dev/seed3.json": "5792b19bcac6d7f88f6e04b164e51a898c0eaa6f61a979df96a2b8f382b4b7e6"
  },
  "lab030": {
   "paired": {
