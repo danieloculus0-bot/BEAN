@@ -35,7 +35,10 @@ class NeuralQ:
         self.gamma, self.epsilon = float(gamma), float(epsilon)
         self.batch, self.train_every = batch, max(1, int(train_every))
         self.target_sync, self.double = max(1, int(target_sync)), bool(double)
+        # Separate streams: exploration must not perturb training sampling,
+        # so replaying the same transitions reproduces the same weights.
         self.rng = random.Random(f"bean-neural-q:{seed}")
+        self.train_rng = random.Random(f"bean-neural-q:{seed}:train")
         self.hasher = FeatureHasher(dim, salt=salt)
         self.net = SparseMLP(dim, len(actions), hidden=hidden, seed=seed, lr=lr)
         self.target = self.net.clone()
@@ -97,7 +100,7 @@ class NeuralQ:
 
     def train_batch(self, items=None):
         if items is None:
-            items = (self.rng.sample(self.replay, self.batch)
+            items = (self.train_rng.sample(self.replay, self.batch)
                      if len(self.replay) >= self.batch else list(self.replay))
         if not items:
             return None
@@ -117,6 +120,15 @@ class NeuralQ:
             self.target.copy_weights_from(self.net)
         self.last_loss = total / len(items)
         return self.last_loss
+
+    def digest(self):
+        """SHA-256 of online + target weights (what determines decisions)."""
+        import hashlib
+        import json
+        body = {"net": self.net.to_state(include_optimizer=False),
+                "target": self.target.to_state(include_optimizer=False)}
+        return hashlib.sha256(json.dumps(body, sort_keys=True, separators=(",", ":"),
+                                         allow_nan=False).encode()).hexdigest()
 
     # ---------------------------------------------------------- persistence
     def to_state(self, *, include_replay=False):

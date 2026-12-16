@@ -15,8 +15,7 @@ from bean.neural.features import FeatureHasher, text_tokens
 from bean.neural.nn import SparseMLP, huber_grad, logistic_grad
 from bean.neural.q_network import NeuralQ
 from bean.neural.recall import LearnedRecall
-from bean.neural.service import (MIN_HOLDOUT, NeuralLearningService,
-                                 register_neural_handlers, split_for)
+from bean.neural.service import NeuralLearningService, register_neural_handlers
 from bean.neural.adapters import IntuitionView
 from bean.optimization.sponge_intuition import SpongeIntuition
 from bean.optimization.sponge_td import SpongeTD
@@ -201,50 +200,7 @@ def test_learned_recall_transfers_association_to_new_people():
 
 
 # --------------------------------------------------------------- service
-def _q_episode(svc, eid, target):
-    out = svc.choose(episode_id=eid, domain="toy", state={"t": target},
-                     actions=["a", "b"], legal_actions=["a", "b"])
-    reward = 1.0 if out["action_index"] == (1 if target > 0 else 0) else -1.0
-    return out, svc.feedback(episode_id=eid, reward=reward, done=True)
-
-
-def test_service_never_trains_on_holdout_and_gates_promotion(tmp_path):
-    svc = NeuralLearningService(tmp_path / "n.sqlite", q_config={
-        "dim": 128, "hidden": (8,), "lr": 0.01, "batch": 4, "train_every": 1})
-    splits = set()
-    for i in range(30):
-        out, fb = _q_episode(svc, f"e{i}", 1 if i % 2 else -1)
-        assert fb["learned_online"] == (out["split"] == "train")
-        splits.add(out["split"])
-    assert splits == {"train", "holdout"}
-    first = svc.consolidate(kind="q", domain="toy")
-    assert first["decision"] == "insufficient_holdout_evidence" and not first["promoted"]
-    for i in range(30, 260):
-        _q_episode(svc, f"e{i}", 1 if i % 2 else -1)
-    second = svc.consolidate(kind="q", domain="toy")
-    assert second["holdout_samples"] >= MIN_HOLDOUT
-    assert second["decision"] in ("promoted", "rejected_not_better")
-    history = svc.history()
-    assert [h["decision"] for h in history][-1] == "insufficient_holdout_evidence"
-    status = svc.status()
-    assert status["dependencies"] == "python_standard_library_only"
-    assert status["labels_and_rewards_verified"] is False
-    promoted = second["promoted"]
-    probe = svc._q["toy"]["working"].values({"t": 5})
-    svc.close()
-    again = NeuralLearningService(tmp_path / "n.sqlite")
-    again.journal.verify()
-    if promoted:
-        assert again._q["toy"]["working"].values({"t": 5}) == probe
-    assert len(again.history()) == 2
-    again.close()
-
-
-def test_split_assignment_is_deterministic_and_roughly_twenty_percent():
-    ids = [f"x{i}" for i in range(2000)]
-    held = sum(split_for(i) == "holdout" for i in ids)
-    assert [split_for(i) for i in ids[:50]] == [split_for(i) for i in ids[:50]]
-    assert 300 < held < 500
+# (v2 service integrity tests live in test_neural_integrity.py)
 
 
 def test_recall_feedback_validation_and_lexical_until_promoted(tmp_path):
@@ -252,7 +208,7 @@ def test_recall_feedback_validation_and_lexical_until_promoted(tmp_path):
     cands = [{"memory_id": "a", "text": "Ralo automobile parked"},
              {"memory_id": "b", "text": "Mimi car stored"}]
     out = svc.recall(query="ralo car", candidates=cands, explore=1)
-    assert out["mode"] == "lexical_baseline_no_promoted_model"
+    assert out["mode"] == "lexical_baseline_no_consolidated_model"
     assert out["exploration_status"].startswith("provisional")
     with pytest.raises(ValueError):
         svc.recall_feedback(query="q", shown=cands, helpful=["a", "b"])
@@ -280,7 +236,8 @@ def test_inbox_registration():
 
     inbox = register_neural_handlers(Inbox(), Svc())
     assert {"neural_choose", "neural_feedback", "neural_recall", "neural_recall_feedback",
-            "neural_consolidate", "neural_history", "neural_status"} <= set(inbox.handlers)
+            "neural_consolidate", "neural_history", "neural_status",
+            "neural_lineage"} <= set(inbox.handlers)
     assert inbox.handlers["neural_status"](Msg(), None) == {"ok": True}
 
 
