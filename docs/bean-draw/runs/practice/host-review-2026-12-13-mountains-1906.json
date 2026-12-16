@@ -1,0 +1,108 @@
+{
+  "failed_attempts_without_images": [
+    {
+      "attempt": 1,
+      "configured_missing_preview_reason_as_recorded": "No verified PNG available for pixel review",
+      "error_as_recorded": "ValueError: Drawing primitive 2 circle extends outside 0..256 canvas; bounds (left,top,right,bottom)=(96, -32, 160, 32); legal intervals for your chosen r=32: 32 <= cx <= 224 and 32 <= cy <= 224",
+      "pixel_review_available": false,
+      "png_available": false,
+      "scores_available": false,
+      "scores_unavailable_not_zero": true,
+      "svg_available": false,
+      "textual_critic_available": false
+    }
+  ],
+  "feedback_delivery_observation": {
+    "effective_prior_error_cap_not_exercised": true,
+    "full_correction_reached_both_revision_prompts_unchanged": true,
+    "full_current_correction_sha256": "be045f1026010c028fc80460744ac4890dedeea72ca7dfdc48832034113f5ed6",
+    "full_current_error_and_previous_response_correction_characters": 980,
+    "meaning": "Delivery and bounds correction were observed; useful subject interpretation or a causal retained-memory benefit is not established.",
+    "older_four_trials_omitted_from_effective_context_not_erased": true,
+    "prior_available_trials": 6,
+    "prior_context_characters": 2328,
+    "prior_context_sha256": "acd0bad0e70b0a822ec83ac3c3ba0e218793c6488639d00a1a7028ff0841d2a9",
+    "retained_bounded_summaries": 2,
+    "retained_feedback_and_observations_fit_intact": true
+  },
+  "human_review": false,
+  "image_evaluator_observation": {
+    "actual_image_receipts": 1,
+    "actual_png_requests": 2,
+    "blind_label_as_recorded": "Two circles stacked vertically.",
+    "blind_scores_as_recorded": {
+      "composition": 3,
+      "spatial_coherence": 4,
+      "subject_recognition": 4
+    },
+    "contradictions": "The blind model gives abstract circles4/4/3 despite the concrete-subject rubric. The target correctly rejects the claimed mountain range, but its statement that one circle is resting on the other contradicts the large visible gap and empty middle pixel rows. These are fallible, unauthenticated model judgments.",
+    "normalized_scores_as_recorded": {
+      "composition": 1,
+      "spatial_coherence": 1,
+      "subject_recognition": 0
+    },
+    "protocol": "blind_then_targeted_min_v3",
+    "target_label_as_recorded": "false",
+    "target_matches_subject_as_recorded": false,
+    "target_subject_only_template_exact": true
+  },
+  "images": [
+    {
+      "attempt": 2,
+      "file": "attempt_02.png",
+      "geometry_observation_kept_distinct": "Original geometry includes a full-width bottom boundary line at y=256; pixel sampling confirms its thin edge strip. This is distinct from an interior mountain contour.",
+      "original_pixel_sampling": {
+        "bottom_edge_line_presence_verified": true,
+        "height": 512,
+        "rows255_and256_black_pixels_below128_each": 0,
+        "rows510_and511_black_pixels_below128_each": 512,
+        "width": 512
+      },
+      "root_direct_image_observation": "Two separated vertically aligned circles; a mountain range is not established. The boundary line is not salient in the direct view.",
+      "separate_host_model_direct_image_observation": "Two separate centered circles occupy the upper and lower image with a large white gap between them. No mountain peaks, snow covering or interconnected mountain ridges are established.",
+      "sha256": "b3745abe06387a9b2d47f943fd3bbc0c0ff982f7f9d491b06e024b689183bf8c"
+    }
+  ],
+  "independently_authenticated": false,
+  "limitations": "Root and separate host-model reviews are not human evaluation or authenticated independent visual ground truth. No matched frozen/no-memory held-out controls, model-weight update, artistic improvement, retained-learning benefit or generalization is established.",
+  "observed_at_utc": "2026-12-13T19:39:28.120233+00:00",
+  "raw_geometry_comparison": {
+    "both_circle_centers_corrected": true,
+    "both_radius_values_unchanged": 32,
+    "bottom_boundary_line_unchanged": true,
+    "first_circle_center_y": 0,
+    "first_primitive_count": 4,
+    "interpretation": "The model corrected both out-of-bounds circles, although the validator reported the first invalid circle. First-error reporting did not prevent both corrections here; this run does not establish a harmful aggregate-reporting defect.",
+    "no_host_coordinate_repair": true,
+    "revised_first_circle_center_y": 32,
+    "revised_second_circle_center_y": 224,
+    "second_circle_center_y": 256,
+    "second_primitive_count": 3,
+    "top_boundary_line_removed": true
+  },
+  "reviewer": "Codex root and separate host-model image and evidence review",
+  "schema": "bean.draw.host_visual_observations.v1",
+  "selection_observation": {
+    "actual_input_contains_current_negative_image_report": true,
+    "contradiction": "The selector claims two vertical mountain peaks and interconnected snow-covering line segments, but the original geometry and pixels contain two separate circles and a bottom-edge line. Only attempt2 has valid artwork. The first attempt has no image or visual scores, so claimed spatial or artistic superiority is not a verified image comparison.",
+    "reason_as_recorded": "The second attempt correctly depicts the two vertical mountain peaks with interconnected line segments for the snow covering, which aligns better with the description of a magnificent snow-covered mountain range. The first attempt had issues with spatial coherence and lacked detail.",
+    "selected_attempt_as_recorded": 2,
+    "selector_cannot_inspect_pixels": true,
+    "this_reason_does_not_explicitly_claim_independent_verification": true
+  },
+  "source_and_protocol_observation": {
+    "all_six_artist_calls_succeeded": true,
+    "no_drawing_code_or_prompt_changes_this_pass": true,
+    "source_git_sha": "7f1d66618e95616aa745a93e59e48137423285c3",
+    "timeout_or_other_transport_failure_diagnostics_not_exercised": true,
+    "truthful_missing_png_review_reason_actually_exercised": true
+  },
+  "textual_self_review_observation": {
+    "changes_as_recorded": "",
+    "no_pixel_inspection_by_text_critic": true,
+    "only_attempt2_has_textual_critic": true,
+    "satisfied_as_recorded": false
+  },
+  "within_run_comparison": "The first attempt never rendered. Both bounds corrections are observed from original geometry, but there is no first PNG or first score for a visual-quality comparison.",
+  "within_run_visual_score_delta": null
+}

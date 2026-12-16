@@ -1,0 +1,304 @@
+{
+  "all_successful_text_calls_identity_bound": true,
+  "all_text_calls_succeeded": true,
+  "attempt_raw_calls_match_model_calls_prefix": true,
+  "attempts": [
+    {
+      "attempt": 1,
+      "error": null,
+      "independent_visual_verification": false,
+      "original_raw_and_sidecar_hashes_bound": true,
+      "plan_equals_original_model_reply": true,
+      "png_rgb_identical_to_safe_rasterization": true,
+      "png_sha256": "c3cc94be0260b2b77f6a07e6ef72673ff2f96b1ce6bd9934ae368cb9fac44149",
+      "prior_session_memory_delivered_to_geometry": true,
+      "prior_session_memory_delivered_to_planning": true,
+      "raw_geometry_primitive_count": 3,
+      "renderer_capability_constraints_delivered_to_planning": true,
+      "status": "host_reported_not_satisfactory",
+      "svg_exactly_replays_original_model_geometry": true,
+      "textual_self_review": {
+        "changes": "",
+        "claimed_subject": "A magnificent snow-covered mountain range",
+        "satisfied": false
+      },
+      "textual_self_review_equals_original_reply": true,
+      "vision": {
+        "blind_prompt_omits_claimed_subject": true,
+        "blind_recognized_subject": "Two circles",
+        "model_digest": "68ceab7e468a31c988b44d5a4984a0e21f58c4f7158c6ce29c1804babac38df7",
+        "model_id": "gemma3:4b",
+        "protocol": "blind_then_targeted_min_v3",
+        "raw_reports_and_image_hash_bound": true,
+        "satisfactory": false,
+        "score_rule_reproduced": true,
+        "scores": {
+          "composition": 1,
+          "spatial_coherence": 1,
+          "subject_recognition": 0
+        },
+        "sidecar_callback_revalidated_at_utc": "2026-12-12T13:18:34.812487+00:00",
+        "target_prompt_exactly_equals_v3_subject_only_template": true,
+        "targeted_matches_subject": false,
+        "targeted_prompt_names_actual_claimed_subject": true,
+        "targeted_recognized_subject": "false",
+        "v3_target_prompt_omits_blind_label_observations_and_scores": true,
+        "vision_report_normalized_at_utc": "2026-12-12T13:18:34.811955+00:00"
+      },
+      "vision_state": "model_reported_pixel_review"
+    },
+    {
+      "attempt": 2,
+      "error": null,
+      "exact_full_first_attempt_correction_delivered_to_second_plan_and_geometry": true,
+      "first_attempt_correction_characters": 1532,
+      "first_attempt_correction_sha256": "40c636d30189183342d9a5b543c1fbb4460902d1345ef2b7495fb3e38944c750",
+      "first_pixel_feedback_delivered_to_second_plan_and_geometry": true,
+      "independent_visual_verification": false,
+      "original_raw_and_sidecar_hashes_bound": true,
+      "plan_equals_original_model_reply": true,
+      "png_rgb_identical_to_safe_rasterization": true,
+      "png_sha256": "79129d7d6bbc3661a93b5d3698b569cb8feba45350784c4f32095bf87c7126fe",
+      "prior_session_memory_delivered_to_geometry": true,
+      "prior_session_memory_delivered_to_planning": true,
+      "raw_geometry_primitive_count": 4,
+      "renderer_capability_constraints_delivered_to_planning": true,
+      "status": "host_reported_not_satisfactory",
+      "svg_exactly_replays_original_model_geometry": true,
+      "textual_self_review": {
+        "changes": "",
+        "claimed_subject": "A magnificent snow-covered mountain range",
+        "satisfied": false
+      },
+      "textual_self_review_equals_original_reply": true,
+      "vision": {
+        "blind_prompt_omits_claimed_subject": true,
+        "blind_recognized_subject": "Two circles separated by a horizontal line.",
+        "model_digest": "68ceab7e468a31c988b44d5a4984a0e21f58c4f7158c6ce29c1804babac38df7",
+        "model_id": "gemma3:4b",
+        "protocol": "blind_then_targeted_min_v3",
+        "raw_reports_and_image_hash_bound": true,
+        "satisfactory": false,
+        "score_rule_reproduced": true,
+        "scores": {
+          "composition": 0,
+          "spatial_coherence": 0,
+          "subject_recognition": 0
+        },
+        "sidecar_callback_revalidated_at_utc": "2026-12-12T13:23:35.366232+00:00",
+        "target_prompt_exactly_equals_v3_subject_only_template": true,
+        "targeted_matches_subject": false,
+        "targeted_prompt_names_actual_claimed_subject": true,
+        "targeted_recognized_subject": "false",
+        "v3_target_prompt_omits_blind_label_observations_and_scores": true,
+        "vision_report_normalized_at_utc": "2026-12-12T13:23:35.365607+00:00"
+      },
+      "vision_state": "model_reported_pixel_review"
+    }
+  ],
+  "audit_completion": "mechanical_host_and_scope_present",
+  "automated_public_review_availability": "available",
+  "automated_public_review_inventory_and_hashes_verified": true,
+  "execution_host": "Authorized Cloud workspace; not Contabo",
+  "execution_mode": "live_model",
+  "failed_call_configured_provider_identity_bound": null,
+  "failed_text_call_count": 0,
+  "files_sha256": {
+    "attempt_01.json": "0acef152eb815d628dbe572f262830fba6eb69ef04b812108813d07645f71c90",
+    "attempt_01.png": "c3cc94be0260b2b77f6a07e6ef72673ff2f96b1ce6bd9934ae368cb9fac44149",
+    "attempt_01.raw.json": "2c300944fd2e45fc4c4fe9bef9360af741eff1b3b1602c37c652d3c76aa5039f",
+    "attempt_01.svg": "63ce63f305a5d62b08b6ff9a6d242d71c5c9af561eccd8236037d8c0e51d8449",
+    "attempt_01.vision.json": "f9d500d82b7286d94d7542044d8a3ec4df18a7f094d5bb23e50addf9f779e644",
+    "attempt_02.json": "e1c1f4de79c3cd3ebc29c0c55583498e8b22b9c9e493e1901aedbd670927db8a",
+    "attempt_02.png": "79129d7d6bbc3661a93b5d3698b569cb8feba45350784c4f32095bf87c7126fe",
+    "attempt_02.raw.json": "f53f2f51b2c302ded6f0140b3e0d865efdf8a0c3d6eefd69197e7e8f607f6d70",
+    "attempt_02.svg": "8e376fcc2935f2320ebfcbcefeb5f820ecde12f8d14710577c4902340e5c042a",
+    "attempt_02.vision.json": "9a199c71d0a98532f8e9b30710e31678456e9fa986f03b1705248978afaf48b5",
+    "model_calls.json": "e017771c6c08fb056c8129408db31ed8f5acf3d144345d0e11d50af13929cfd2",
+    "progress.json": "23deffcb20830288f4a0ef4cd0f55950651a6904b8176669ed3e179b4b01540d",
+    "public-review.json": "e12f5225bfb88e77cae5da1f13d8a092489908db4aa91f85d31cb44ce9721baa",
+    "run.json": "e2f76d6a6d46c095a2283cc0d48be6553eca0312a0e1dccf521fa44d5e8fbd1f"
+  },
+  "host_visual_review": {
+    "feedback_delivery_observation": "Four prior same-subject trials were available; two newest complete summaries occupy2376/2400characters. Their original false-positive and negative image judgments remain unchanged. Exact prior context reaches first planning and geometry. The complete1532-character first-attempt correction, including actual negative image feedback, reaches both revision prompts unchanged. Delivery is verified, helpful use is not.",
+    "human_review": false,
+    "image_evaluator_observation": "Both original actual-image reviews use blind_then_targeted_min_v3. Blind judgments label circles and rate4/4/4 despite the instruction to assess concrete subject recognition; they also mislocate the circles relative to the line. Separate subject-only targeted judgments explicitly reject mountains, matches_subject=false, normalized coherence/recognition/composition1/0/1 then0/0/0. These are fallible model judgments, not independently authenticated quality measurements.",
+    "images": [
+      {
+        "attempt": 1,
+        "claimed_subject_established_in_host_review": false,
+        "image_sha256": "c3cc94be0260b2b77f6a07e6ef72673ff2f96b1ce6bd9934ae368cb9fac44149",
+        "observations": "Two separated outlined circles at the same height above a full-width horizontal black line. No mountain peaks, snow detail or mountain range is established in this direct host-model inspection."
+      },
+      {
+        "attempt": 2,
+        "claimed_subject_established_in_host_review": false,
+        "image_sha256": "79129d7d6bbc3661a93b5d3698b569cb8feba45350784c4f32095bf87c7126fe",
+        "observations": "Two separated circles above a full-width horizontal line, shifted upward relative to the first draft. The shorter additional stroke overlaps the longer line and adds no visible subject feature. No mountain range or snow is established."
+      }
+    ],
+    "independently_authenticated": false,
+    "limitations": "Host-model observations are separate from artist textual critique, Gemma image judgments and human evaluation. No human evaluation, authenticated visual truth, matched controls, weight updates, retained-learning benefit or generalization is established.",
+    "observed_at_utc": "2026-12-12T13:26:21.158509+00:00",
+    "reviewer": "Codex host image review",
+    "schema": "bean.draw.host_visual_observations.v1",
+    "selection_observation": "The artist selects attempt2 and claims that two circles and a horizontal line better depict snow-covered mountains. That claim is contradicted by both target-image reports and direct host-model pixel observations. The selector did not inspect pixels.",
+    "source_and_protocol_observation": "Frozen sourcec4496703 genuinely exercises the existing V3 subject-only target review; both original reports are retained. Different V2/V3 protocols and unmatched sources prevent causal memory or evaluator-accuracy comparisons.",
+    "textual_self_review_observation": "Both coordinate-only textual critics report satisfied=false with empty changes.",
+    "within_run_comparison": "The geometry changes from three to four primitives: the horizontal line moves upward, both circle centers move upward, the right circle moves left, and a shorter collinear segment is added. The same motif remains; no useful subject correction or artistic improvement is established."
+  },
+  "independent_visual_verification": false,
+  "learning_improvement_verified": false,
+  "limitations": "Separate host-model mechanical audit of unchanged bytes, not an independent execution environment, human evaluation or authenticated visual ground truth. Original model confidence and vision-model scores remain fallible. This replay script reads original files and recorded source only; preflight separately inspected the ART-only journal and model metadata. No original mutations, matched controls or retained-learning claim.",
+  "memory": {
+    "characters": 2376,
+    "error_cap_at_execution": 400,
+    "exact_from_prior_public_mountain_receipts": true,
+    "feedback_cap_at_execution": 400,
+    "prior_trial_count": 4,
+    "records": [
+      {
+        "attempt": 2,
+        "error": null,
+        "external_feedback": {
+          "evaluation_protocol": "blind_then_targeted_min_v2",
+          "evaluator": "Ollama vision reviewer: gemma3:4b",
+          "feedback": "Title-blind review: The scene is relatively clear, though the arrangement of the circles is somewhat arbitrary and doesn't strongly suggest a realistic architectural detail. Target-aware review: While the image presents a brick-like structure, it does not depict a snow-covered mountain range as claimed, highlighting a significant mismatch between the visual content and the subject description.",
+          "image_sha256": "ea58a0f0ed1761edcd86e9be5a0fc278e7b2a888494a077968734fe3ac6df00c",
+          "matches_subject": false,
+          "model_digest": "68ceab7e468a31c988b44d5a4984a0e21f58c4f7158c6ce29c1804babac38df7",
+          "model_id": "gemma3:4b",
+          "observations": "The image depicts a section of a brick wall with several rectangular blocks representing individual bricks, and circles placed on the wall to suggest possible w",
+          "recognized_subject": "A brick wall",
+          "scores": {
+            "composition": 3,
+            "spatial_coherence": 3,
+            "subject_recognition": 0
+          }
+        },
+        "self_review": {
+          "changes": "",
+          "satisfied": false
+        },
+        "status": "host_reported_not_satisfactory",
+        "subject": "A magnificent snow-covered mountain range",
+        "summarized": true,
+        "task_ref": "bean-draw-practice-v1-578e1932ae644c50932a0272e1bd4630"
+      },
+      {
+        "attempt": 1,
+        "error": null,
+        "external_feedback": {
+          "evaluation_protocol": "blind_then_targeted_min_v2",
+          "evaluator": "Ollama vision reviewer: gemma3:4b",
+          "feedback": "Title-blind review: The drawing is simple and clearly shows the geometric shapes, though it lacks detail or context. Target-aware review: The image accurately depicts the requested geometric shapes, p",
+          "image_sha256": "cd4751cb8f61e76b4fb55d8cc81522bb9372a685b3624cb5378a8b30f8d98396",
+          "matches_subject": true,
+          "model_digest": "68ceab7e468a31c988b44d5a4984a0e21f58c4f7158c6ce29c1804babac38df7",
+          "model_id": "gemma3:4b",
+          "observations": "The image depicts two identical triangles drawn with black lines, sharing a comm",
+          "recognized_subject": "Two triangles",
+          "scores": {
+            "composition": 3,
+            "spatial_coherence": 4,
+            "subject_recognition": 4
+          }
+        },
+        "self_review": {
+          "changes": "",
+          "satisfied": false
+        },
+        "status": "host_reported_satisfactory",
+        "subject": "A magnificent snow-covered mountain range",
+        "summarized": true,
+        "task_ref": "bean-draw-practice-v1-578e1932ae644c50932a0272e1bd4630"
+      }
+    ],
+    "retained_trial_count": 2,
+    "sha256": "4c8737a04fb5771df7f10976766439f5cf5f3a34b33a7ff3a119c8c7a1394c73",
+    "shared_context_budget": 2400
+  },
+  "model_digest": "357c53fb659c5076de1d65ccb0b397446227b71a42be9d1603d46168015c9e4b",
+  "model_id": "qwen2.5:3b",
+  "observed_at_utc": "2026-12-12T13:27:13.499724+00:00",
+  "operational_publication_state": "published",
+  "progress_history_exact": true,
+  "public_scope_review": {
+    "authenticated_policy_read": true,
+    "automated_assistance": "The current authoritative private policy was fetched without printing or copying its restricted list. Automated generic-scope checks assist review and do not establish human approval or a general confidentiality classifier.",
+    "files_sha256": {
+      "attempt_01.json": "0acef152eb815d628dbe572f262830fba6eb69ef04b812108813d07645f71c90",
+      "attempt_01.png": "c3cc94be0260b2b77f6a07e6ef72673ff2f96b1ce6bd9934ae368cb9fac44149",
+      "attempt_01.raw.json": "2c300944fd2e45fc4c4fe9bef9360af741eff1b3b1602c37c652d3c76aa5039f",
+      "attempt_01.svg": "63ce63f305a5d62b08b6ff9a6d242d71c5c9af561eccd8236037d8c0e51d8449",
+      "attempt_01.vision.json": "f9d500d82b7286d94d7542044d8a3ec4df18a7f094d5bb23e50addf9f779e644",
+      "attempt_02.json": "e1c1f4de79c3cd3ebc29c0c55583498e8b22b9c9e493e1901aedbd670927db8a",
+      "attempt_02.png": "79129d7d6bbc3661a93b5d3698b569cb8feba45350784c4f32095bf87c7126fe",
+      "attempt_02.raw.json": "f53f2f51b2c302ded6f0140b3e0d865efdf8a0c3d6eefd69197e7e8f607f6d70",
+      "attempt_02.svg": "8e376fcc2935f2320ebfcbcefeb5f820ecde12f8d14710577c4902340e5c042a",
+      "attempt_02.vision.json": "9a199c71d0a98532f8e9b30710e31678456e9fa986f03b1705248978afaf48b5",
+      "model_calls.json": "e017771c6c08fb056c8129408db31ed8f5acf3d144345d0e11d50af13929cfd2",
+      "progress.json": "23deffcb20830288f4a0ef4cd0f55950651a6904b8176669ed3e179b4b01540d",
+      "public-review.json": "e12f5225bfb88e77cae5da1f13d8a092489908db4aa91f85d31cb44ce9721baa",
+      "run.json": "e2f76d6a6d46c095a2283cc0d48be6553eca0312a0e1dccf521fa44d5e8fbd1f"
+    },
+    "human_review": false,
+    "limitations": "Scoped host-model review, not human approval or independently authenticated visual truth.",
+    "original_pngs_directly_viewed": 2,
+    "public_original_files_reviewed": 14,
+    "public_safe_for_scoped_generic_drawing_export": true,
+    "repository_visibility_verified": "private",
+    "review_scope": "All original public JSON/SVG files, all seven actual artist replies, both image evaluator reports, prompts and generic retained drawing context, metadata, filenames, selection, run/progress and automated review; both original PNGs directly viewed. Operational practice.json, runtime resource receipt, service logs and database excluded.",
+    "reviewed_at_utc": "2026-12-12T13:26:21.158509+00:00",
+    "reviewer": "Codex host-model artifact scope review",
+    "schema": "bean.draw.host_scope_review.v1",
+    "scope_checks": "Content stays within the owner-selected generic mountain drawing experiment. Numeric geometry and generic drawing descriptions only; no online research, primary Core history, employer/client/personnel material, credentials or machine configuration exported. Existing generic-scope checks, SVG security, PNG decoding and exact hashes assist contextual inspection.",
+    "text_files_inspected": 12
+  },
+  "raw_call_count": 7,
+  "raw_geometry_comparison": {
+    "first_primitive_count": 3,
+    "geometry_changed_does_not_establish_improvement": true,
+    "removed_primitive_count_if_subsequence": null,
+    "retained_first_zero_based_indices": null,
+    "second_exactly_equals_first": false,
+    "second_is_exact_ordered_subsequence_of_first": false,
+    "second_primitive_count": 4,
+    "second_primitives_not_equal_to_any_first_primitive": 4
+  },
+  "renderer": {
+    "Cairo": "1.18.4",
+    "CairoSVG": "2.8.2"
+  },
+  "run_id": "4897b8a9-e4a2-4c25-9dcb-8b8c1e018dbf",
+  "run_model_calls_hash_bound": true,
+  "schema": "bean.draw.host_evidence_audit.v1",
+  "selection": {
+    "equals_original_model_reply": true,
+    "reason_as_recorded": "The second attempt is more aligned with depicting the subject 'A magnificent snow-covered mountain range'. It correctly represents two circles on either side of a horizontal line, suggesting a basic geometric arrangement, which matches the expected depiction of a snow-covered mountain range better than the first attempt. Additionally, it prioritizes actual observations over textual feedback in its revision reason.",
+    "selected_attempt": 2,
+    "selector_inspected_pixels": false,
+    "state": "model_selected_from_recorded_evidence"
+  },
+  "source_files_sha256": {
+    "bean/creativity/artifacts.py": "1758c8be5520e69d3dec893c1e7ca73df2aa57eeddf277d64696e73df432d3cf",
+    "bean/creativity/sketch_lab.py": "ca2ce45698cfa000a7921bcd804b6c1da4b02fc84c47dd7cec74ff043784f30e",
+    "bean/voice/ollama.py": "3f852e850e998767f43bd1c0842852c3562aecfce5152d8b8081e8a6ac8d19ee",
+    "scripts/build_bean_draw_gallery.py": "34528fefada9bf6e87784cc7563cd7170f20cd7b91ea0d44c9e38ac25d340d03"
+  },
+  "source_git_sha": "c4496703ed19df3bcdce80bccf30a6299b3f9425",
+  "source_hashes_verified": true,
+  "state": "host_reported_not_satisfactory",
+  "subject": "A magnificent snow-covered mountain range",
+  "subject_source": "human",
+  "successful_text_call_count": 7,
+  "task_ref": "bean-draw-practice-v1-fe5dcf95102f4e3cbfaac8dae9b9b437",
+  "unverified_image_model_score_last_minus_first": {
+    "composition": -1,
+    "spatial_coherence": -1,
+    "subject_recognition": 0
+  },
+  "weights_updated": false,
+  "wrapper_hash_verified": true,
+  "wrapper_source_sha256": "07f964953139520210474048e2fe3b1a4d663e1d83297ab5f8fad6a7c3c22a55"
+}

@@ -1,0 +1,119 @@
+{
+  "attempts": 2,
+  "completed_at_utc": "2026-12-09T07:30:56.142857+00:00",
+  "created_at_utc": "2026-12-09T07:13:10.013990+00:00",
+  "error": null,
+  "execution_mode": "live_model",
+  "history": [
+    {
+      "attempt": 1,
+      "description": "The composition features a series of sunflower fields arranged in a gentle breeze. The composition is organized into several circles and lines that represent the petals and stems of the sunflowers respectively, with each circle positioned along horizontal lines to depict overlapping and flowing nature of the breeze. Vertical lines connect the circular representations of sunflower petals, creating a sense of continuity and motion.",
+      "journal_tip": "da5fbc8ca3c2dbf2241b35c0d4fb1fb6c62efdf91e2f9dc3fef018010102ffb2",
+      "metadata": "bean-draw-practice-v1-6c42398f4a13434d9c5aa2a765bbde1b/attempt_01.json",
+      "metadata_sha256": "06cbbfe1160071a3bdb631ef20211ecef13f1784512a24f7c90f4234672fa868",
+      "png": "bean-draw-practice-v1-6c42398f4a13434d9c5aa2a765bbde1b/attempt_01.png",
+      "png_sha256": "79c3eea25e47da8ba3137171606743833e590faead32da79367475a577508e83",
+      "sha256": "156afe6a0cdd447b8528af0503a9779b77b733a9ae279426d1be6d2541feb04c",
+      "status": "host_reported_not_satisfactory",
+      "svg": "bean-draw-practice-v1-6c42398f4a13434d9c5aa2a765bbde1b/attempt_01.svg"
+    },
+    {
+      "attempt": 2,
+      "description": "A vibrant sunflower field in a gentle breeze depicted as an abstract radial pattern of interconnected circles and lines.",
+      "journal_tip": "2ddd848e1897e372e28a3632761e56dbc5cd48232beaa9d4495a3d0506b33237",
+      "metadata": "bean-draw-practice-v1-6c42398f4a13434d9c5aa2a765bbde1b/attempt_02.json",
+      "metadata_sha256": "2e9325a2daf96fcd56ec04e8ee528f2ec24d740a5634cf01f7268b0fd6633eef",
+      "png": "bean-draw-practice-v1-6c42398f4a13434d9c5aa2a765bbde1b/attempt_02.png",
+      "png_sha256": "76fb902a7f2c7dd2ce4a6f0ed94fadf9c77605e6dc8c8beb70a1b8e8b6786ccf",
+      "sha256": "3bd7c5de6260729097eb4a6a652c2bd6f90ddcb112d382c6164d636835cde194",
+      "status": "host_reported_not_satisfactory",
+      "svg": "bean-draw-practice-v1-6c42398f4a13434d9c5aa2a765bbde1b/attempt_02.svg"
+    }
+  ],
+  "independent_visual_verification": false,
+  "journal_tip": "d3bc44f87e656bc611596ca8599eeb13c0eb05b6a672ecb1ef5e94b91a9dc5dc",
+  "learning_improvement_verified": false,
+  "memory_context_records": [
+    {
+      "attempt": 2,
+      "error": null,
+      "external_feedback": {
+        "evaluation_protocol": "blind_then_targeted_min_v2",
+        "evaluator": "Ollama vision reviewer: gemma3:4b",
+        "feedback": "Title-blind review: The drawing focuses on the arrangement of circular forms and their intersections, suggesting an exploration of spatial relationships rather than a realistic depiction. Target-aware review: The artwork's focus on circular forms and linear connections contrasts sharply with the described subject, indicating a significant mismatch between the visual elements and the claimed subjec",
+        "image_sha256": "7d55612f2e60d6c852c89652cc77c35fede1dad88e0a6ccd431dd0813008f30c",
+        "matches_subject": false,
+        "model_digest": "68ceab7e468a31c988b44d5a4984a0e21f58c4f7158c6ce29c1804babac38df7",
+        "model_id": "gemma3:4b",
+        "observations": "The image depicts several overlapping circles and lines arranged in a complex pattern on a horizontal line, creating an abstract composition.",
+        "recognized_subject": "Abstract geometric shapes",
+        "scores": {
+          "composition": 3,
+          "spatial_coherence": 2,
+          "subject_recognition": 0
+        }
+      },
+      "self_review": {
+        "changes": "",
+        "satisfied": false
+      },
+      "status": "host_reported_not_satisfactory",
+      "subject": "A vibrant sunflower field in a gentle breeze",
+      "summarized": true,
+      "task_ref": "bean-draw-practice-v1-4261c0dc7cd9478fb71bea4eab3bf4b9"
+    },
+    {
+      "attempt": 1,
+      "error": null,
+      "external_feedback": {
+        "evaluation_protocol": "blind_then_targeted_min_v2",
+        "evaluator": "Ollama vision reviewer: gemma3:4b",
+        "feedback": "Title-blind review: The composition is relatively clear with a balanced arrangement of circles, though the overall meaning remains abstract and open to interpretation. Target-aware review: The artwork",
+        "image_sha256": "772276d3b5adfa0a9a88b87fc66257a0ba3701c93f0f0a794a2a99b52256e82a",
+        "matches_subject": false,
+        "model_digest": "68ceab7e468a31c988b44d5a4984a0e21f58c4f7158c6ce29c1804babac38df7",
+        "model_id": "gemma3:4b",
+        "observations": "The image depicts a series of interconnected circles arranged in a layered fashi",
+        "recognized_subject": "Abstract geometric pattern",
+        "scores": {
+          "composition": 3,
+          "spatial_coherence": 3,
+          "subject_recognition": 0
+        }
+      },
+      "self_review": {
+        "changes": "",
+        "satisfied": false
+      },
+      "status": "host_reported_not_satisfactory",
+      "subject": "A vibrant sunflower field in a gentle breeze",
+      "summarized": true,
+      "task_ref": "bean-draw-practice-v1-4261c0dc7cd9478fb71bea4eab3bf4b9"
+    }
+  ],
+  "memory_context_sha256": "25ef7e6b5b0106fb7c3bd165f403edeff859b9d58495e18aef7cf3d29c9dd0be",
+  "memory_mode": "adaptive",
+  "memory_scope": "same_normalized_subject",
+  "model_calls_sha256": "332a5109fa1afe8a04573cf8749f7dc9e61275e8f15a07955a28ab60c2775396",
+  "model_digest": "357c53fb659c5076de1d65ccb0b397446227b71a42be9d1603d46168015c9e4b",
+  "model_id": "qwen2.5:3b",
+  "provider_kind": "ollama",
+  "run_id": "e4ea5cfb-bcc8-48b9-b5f9-0ae5b3bc6fa1",
+  "runtime_source_sha256": {
+    "bean/creativity/artifacts.py": "75ecd6144617841df37bdbcb2a1696ba25ac22c0de959e148f6094def413c26f",
+    "bean/creativity/sketch_lab.py": "ca2ce45698cfa000a7921bcd804b6c1da4b02fc84c47dd7cec74ff043784f30e",
+    "bean/voice/ollama.py": "3f852e850e998767f43bd1c0842852c3562aecfce5152d8b8081e8a6ac8d19ee",
+    "scripts/build_bean_draw_gallery.py": "34528fefada9bf6e87784cc7563cd7170f20cd7b91ea0d44c9e38ac25d340d03"
+  },
+  "schema": "bean.draw.run.v1",
+  "seed": null,
+  "selected_attempt": 2,
+  "selection_reason": "The second attempt better represents the radial nature of a sunflower field. The circles are arranged in an increasing size pattern to visually depict the layers of seeds and stems, giving the impression of a gentle breeze blowing through the field. Despite the lack of details or shading, it aligns more closely with the intended subject.",
+  "selection_state": "model_selected_from_recorded_evidence",
+  "source_git_sha": "aa8f5909b6b75d50cfb92a84146ba8202f199d41",
+  "state": "host_reported_not_satisfactory",
+  "subject": "A vibrant sunflower field in a gentle breeze",
+  "subject_source": "human",
+  "task_ref": "bean-draw-practice-v1-6c42398f4a13434d9c5aa2a765bbde1b",
+  "weights_updated": false
+}

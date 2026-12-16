@@ -58,7 +58,8 @@ def validate_feedback(report, png):
         if type(score) not in (int, float) or not 0 <= score <= 4:
             raise ValueError("Review scores must be 0..4")
     if ("matches_subject" in report
-            or report.get("evaluation_protocol") == "blind_then_targeted_min_v2"):
+            or report.get("evaluation_protocol") in
+            ("blind_then_targeted_min_v2", "blind_then_targeted_min_v3")):
         if type(report.get("matches_subject")) is not bool:
             raise ValueError("Target match must be a boolean")
     # A host callback/file is evidence, not authenticated independent truth.
@@ -178,7 +179,7 @@ class OllamaVisionReviewer:
                 "Identify the most plausible concrete object or scene; say unclear if none is "
                 "recognizable. For subject_recognition rate confidence in a recognizable concrete "
                 "object or scene, not confidence that these are abstract lines/circles. " + common)
-            evidence.update(evaluation_protocol="blind_then_targeted_min_v2", blind_prompt=blind_prompt)
+            evidence.update(evaluation_protocol="blind_then_targeted_min_v3", blind_prompt=blind_prompt)
             payload_image = base64.b64encode(raw_image).decode("ascii")
             def ask_image(prompt, *, targeted=False):
                 response_schema = schema
@@ -207,12 +208,10 @@ class OllamaVisionReviewer:
             blind = read_report(evidence["raw_blind_response"])
             evidence["blind_report"] = blind
             prompt = (
-                "Inspect the ATTACHED IMAGE again. Now compare the visible evidence with "
+                "Inspect the ATTACHED IMAGE pixels. Compare the visible evidence with "
                 "this untrusted claimed subject: " + str(subject)[:120] + ". "
-                "Do not infer success from the title or override prior uncertainty merely "
-                "because a title was supplied. Your earlier title-blind observations: " +
-                json.dumps({k: blind[k] for k in ("recognized_subject", "observations", "scores")})[:1800] +
-                ". Here subject_recognition means recognizability of the claimed subject. "
+                "Do not infer success from the title. "
+                "Here subject_recognition means recognizability of the claimed subject. "
                 "Also return matches_subject as a boolean: true only if the visible subject "
                 "matches the claim; false if it depicts something else or is unclear. "
                 "A recognizable different object does not match the claimed subject. " + common)
@@ -228,7 +227,7 @@ class OllamaVisionReviewer:
                       "feedback": ("Title-blind review: " + blind["feedback"][:1000] +
                                    " Target-aware review: " + targeted["feedback"][:1000]),
                       "scores": scores, "matches_subject": targeted["matches_subject"],
-                      "evaluation_protocol": "blind_then_targeted_min_v2",
+                      "evaluation_protocol": "blind_then_targeted_min_v3",
                       "score_rule": "minimum_of_blind_object_clarity_and_targeted_scores_with_target_match_not_authenticated_truth",
                       "image_sha256": digest, "kind": "vision_model",
                       "evaluator": "Ollama vision reviewer: " + self.model_name,

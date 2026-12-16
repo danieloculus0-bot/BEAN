@@ -1,0 +1,35 @@
+{
+  "failed_attempts_without_images": [
+    1
+  ],
+  "feedback_delivery_observation": "Six prior sunflower trials yield two newest complete summaries in2310/2400characters, SHA44808a3f6fe78b92742f4f4f940f568dd7c215c7ef7efc6fdb0e112a4f42d1a5. Exact context reaches both plans and both geometry requests. Complete783-character first-error/previous-response correction SHA9fd3c83b3134dfcb67710a3366df317845d837f085e275df98553beb98fac308 reaches both revision prompts unchanged. No first pixel review existed.",
+  "human_review": false,
+  "image_evaluator_observation": "Only attempt2 has an actual GemmaV3 image report. Blind labels Square inside a circle and rates coherence/recognition/composition4/4/3 despite the concrete-subject rubric. Separate target request rejects the sunflower claim with matches_subject=false; normalized3/0/3. Its line description is incomplete relative to the full-width observed line. These are fallible model judgments, not authenticated truth. Attempt1 scores remain unavailable, not zero.",
+  "images": [
+    {
+      "attempt": 2,
+      "claimed_subject_established_in_host_review": false,
+      "image_sha256": "98c2d17b3c2610ce9d9bb4827e96d1c13077c5a759bf22f6fe43cfdcd5a116b3",
+      "observations": "A large circular outline fills the white canvas, with a centered square and a full-width horizontal line across the lower part. No sunflower field, flowers or breeze is established in direct host-model pixel inspection."
+    }
+  ],
+  "independently_authenticated": false,
+  "limitations": "Direct host-model observations are separate from artist prose, Gemma judgments and human evaluation. No human review, authenticated visual truth, matched frozen/no-memory control, weight update, retained-learning benefit or generalization is established.",
+  "observed_at_utc": "2026-12-13T07:24:21.831627+00:00",
+  "raw_geometry_comparison": {
+    "first_primitives": 4,
+    "new_coordinates": false,
+    "removed_first_zero_based_indices": [
+      3
+    ],
+    "second_equals_first_three_primitives_unchanged": true,
+    "second_primitives": 3
+  },
+  "reviewer": "Codex host image and evidence review",
+  "schema": "bean.draw.host_visual_observations.v1",
+  "selection_observation": "Artist selects the only valid attempt2 and falsely claims it was marked satisfactory by independent verification and that subject recognition aligns. The exact supplied evidence says host_reported_not_satisfactory, external satisfactory=false, matches_subject=false, recognition0, independently_authenticated=false and independent_visual_verification=false. The selector did not inspect pixels. The original claim remains unchanged and is not accepted as fact.",
+  "source_and_protocol_observation": "Frozen C32 includes the prior diagnostics repair. Attempt1 actually records No verified PNG available for pixel review, truthfully exercising that missing-preview branch. All six artist calls succeeded; no timeout/transport-failure path was exercised. Both actual-image requests use V3. No inference budget, prompts, geometry or source code was changed for this pass.",
+  "textual_self_review_observation": "Only attempt2 has a coordinate-only textual critic: satisfied=false, changes empty. Attempt1 validation failed before a critic call.",
+  "within_run_comparison": "The revision removes the invalid offset circle and renders the remaining exact three primitives. Bounds correction is observed; no first-image comparison or useful subject correction exists. No host coordinates or preview were substituted.",
+  "within_run_visual_score_delta": null
+}

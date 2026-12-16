@@ -59,9 +59,18 @@ class OllamaClient:
                 data = response.read(2_000_001)
         except HTTPError as exc:
             raise OllamaError(f"Ollama HTTP {exc.code}; check that your model is available") from None
-        except (URLError, OSError, TimeoutError) as exc:
+        except TimeoutError as exc:
             raise OllamaError(
-                "Cannot reach local Ollama. Make sure it is running on 127.0.0.1:11434."
+                "Local Ollama request timed out at the configured endpoint."
+            ) from exc
+        except (URLError, OSError) as exc:
+            if isinstance(exc, URLError) and isinstance(exc.reason, TimeoutError):
+                raise OllamaError(
+                    "Local Ollama request timed out at the configured endpoint."
+                ) from exc
+            raise OllamaError(
+                "Local Ollama request failed at the configured endpoint; "
+                "check the local service and connection."
             ) from exc
         if len(data) > 2_000_000:
             raise OllamaError("Ollama response exceeded the local size limit")

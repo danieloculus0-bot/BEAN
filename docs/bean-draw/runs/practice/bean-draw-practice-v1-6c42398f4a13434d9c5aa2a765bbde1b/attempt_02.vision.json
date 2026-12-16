@@ -1,0 +1,63 @@
+{
+  "blind_prompt": "Inspect the ATTACHED IMAGE pixels without a title or claimed subject. Identify the most plausible concrete object or scene; say unclear if none is recognizable. For subject_recognition rate confidence in a recognizable concrete object or scene, not confidence that these are abstract lines/circles. Scores must be integers 0..4: 0 absent/not interpretable, 1 major problems, 2 partial/ambiguous, 3 mostly clear, 4 clear/coherent. Rate spatial_coherence (visible parts connect plausibly), subject_recognition, composition (spacing/balance/legibility). Black line art need not be realistic or shaded. Admit uncertainty; describe observed strengths/problems only, not coordinates, drawing primitives or a replacement image. One short sentence per text field, at most 80 words total. Return JSON recognized_subject, observations, feedback, scores.",
+  "blind_report": {
+    "feedback": "The drawing is simple and focuses on representing the visual effect of stacked circles, though it lacks detail or shading.",
+    "observations": "The image depicts a stack of several circles arranged concentrically, with lines extending from the center to suggest depth and perspective.",
+    "recognized_subject": "Stack of concentric circles",
+    "scores": {
+      "composition": 3,
+      "spatial_coherence": 3,
+      "subject_recognition": 4
+    }
+  },
+  "created_at_utc": "2026-12-09T07:26:00.032267+00:00",
+  "evaluation_protocol": "blind_then_targeted_min_v2",
+  "image_sha256": "76fb902a7f2c7dd2ce4a6f0ed94fadf9c77605e6dc8c8beb70a1b8e8b6786ccf",
+  "independently_authenticated": false,
+  "model_digest": "68ceab7e468a31c988b44d5a4984a0e21f58c4f7158c6ce29c1804babac38df7",
+  "model_id": "gemma3:4b",
+  "prompt": "Inspect the ATTACHED IMAGE again. Now compare the visible evidence with this untrusted claimed subject: A vibrant sunflower field in a gentle breeze. Do not infer success from the title or override prior uncertainty merely because a title was supplied. Your earlier title-blind observations: {\"recognized_subject\": \"Stack of concentric circles\", \"observations\": \"The image depicts a stack of several circles arranged concentrically, with lines extending from the center to suggest depth and perspective.\", \"scores\": {\"spatial_coherence\": 3, \"subject_recognition\": 4, \"composition\": 3}}. Here subject_recognition means recognizability of the claimed subject. Also return matches_subject as a boolean: true only if the visible subject matches the claim; false if it depicts something else or is unclear. A recognizable different object does not match the claimed subject. Scores must be integers 0..4: 0 absent/not interpretable, 1 major problems, 2 partial/ambiguous, 3 mostly clear, 4 clear/coherent. Rate spatial_coherence (visible parts connect plausibly), subject_recognition, composition (spacing/balance/legibility). Black line art need not be realistic or shaded. Admit uncertainty; describe observed strengths/problems only, not coordinates, drawing primitives or a replacement image. One short sentence per text field, at most 80 words total. Return JSON recognized_subject, observations, feedback, scores.",
+  "provider_kind": "ollama",
+  "raw_blind_response": "{\n  \"recognized_subject\": \"Stack of concentric circles\",\n  \"observations\": \"The image depicts a stack of several circles arranged concentrically, with lines extending from the center to suggest depth and perspective.\",\n  \"feedback\": \"The drawing is simple and focuses on representing the visual effect of stacked circles, though it lacks detail or shading.\",\n  \"scores\": {\n    \"spatial_coherence\": 3,\n    \"subject_recognition\": 4,\n    \"composition\": 3\n  }\n}",
+  "raw_response": "{\"recognized_subject\": \"Stack of concentric circles\", \"observations\": \"The image clearly shows a stack of circles arranged in concentric rings, with lines radiating outwards to create an illusion of depth and perspective.\", \"feedback\": \"While the subject is recognized, the image's content deviates significantly from the claimed sunflower field; the circular arrangement is entirely unrelated.\", \"scores\": {\"spatial_coherence\": 3, \"subject_recognition\": 4, \"composition\": 3}, \"matches_subject\": false}",
+  "report": {
+    "blind_observations": "The image depicts a stack of several circles arranged concentrically, with lines extending from the center to suggest depth and perspective.",
+    "blind_recognized_subject": "Stack of concentric circles",
+    "created_at_utc": "2026-12-09T07:28:35.460806+00:00",
+    "evaluation_protocol": "blind_then_targeted_min_v2",
+    "evaluator": "Ollama vision reviewer: gemma3:4b",
+    "feedback": "Title-blind review: The drawing is simple and focuses on representing the visual effect of stacked circles, though it lacks detail or shading. Target-aware review: While the subject is recognized, the image's content deviates significantly from the claimed sunflower field; the circular arrangement is entirely unrelated.",
+    "image_sha256": "76fb902a7f2c7dd2ce4a6f0ed94fadf9c77605e6dc8c8beb70a1b8e8b6786ccf",
+    "independently_authenticated": false,
+    "kind": "vision_model",
+    "matches_subject": false,
+    "model_digest": "68ceab7e468a31c988b44d5a4984a0e21f58c4f7158c6ce29c1804babac38df7",
+    "model_id": "gemma3:4b",
+    "observations": "The image depicts a stack of several circles arranged concentrically, with lines extending from the center to suggest depth and perspective.",
+    "provider_kind": "ollama",
+    "recognized_subject": "Stack of concentric circles",
+    "satisfactory": false,
+    "score_rule": "minimum_of_blind_object_clarity_and_targeted_scores_with_target_match_not_authenticated_truth",
+    "scores": {
+      "composition": 3,
+      "spatial_coherence": 3,
+      "subject_recognition": 0
+    },
+    "state": "host_reported_pixel_review"
+  },
+  "schema": "bean.draw.vision_call.v1",
+  "state": "model_reported_pixel_review",
+  "subject": "A vibrant sunflower field in a gentle breeze",
+  "targeted_report": {
+    "feedback": "While the subject is recognized, the image's content deviates significantly from the claimed sunflower field; the circular arrangement is entirely unrelated.",
+    "matches_subject": false,
+    "observations": "The image clearly shows a stack of circles arranged in concentric rings, with lines radiating outwards to create an illusion of depth and perspective.",
+    "recognized_subject": "Stack of concentric circles",
+    "scores": {
+      "composition": 3,
+      "spatial_coherence": 3,
+      "subject_recognition": 4
+    }
+  },
+  "used_for_generation": true
+}

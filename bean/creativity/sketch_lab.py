@@ -303,7 +303,7 @@ def drawing_memory_context(prior, budget=2400):
         # Shrink individual quoted fields if needed, never slice serialized JSON.
         for scale in (1, 2, 4, 8, 16):
             item = {key: short(trial.get(key), limit if key != 'error' else max(8, limit // scale))
-                    for key, limit in (('subject', 120), ('task_ref', 120), ('status', 100), ('error', 120))}
+                    for key, limit in (('subject', 120), ('task_ref', 120), ('status', 100), ('error', 400))}
             item['summarized'] = True
             if type(trial.get('attempt')) is int:
                 item['attempt'] = trial['attempt']
@@ -499,7 +499,9 @@ class SketchLab:
             path = out / ('attempt_%02d.svg' % attempt)
             png = path.with_suffix('.png')
             description, digest, self_review = None, None, {}
-            external = {'state': 'unavailable', 'reason': 'No pixel evaluator configured'}
+            external = {'state': 'unavailable',
+                        'reason': ('No pixel evaluator configured' if self.visual_judge is None
+                                   else 'No verified PNG available for pixel review')}
             status, preview, error = 'unverified', {}, None
             start_call = len(self.calls)
             shapes, drawing_instructions = None, None
@@ -568,6 +570,8 @@ class SketchLab:
                     preview = rasterize(path, png)
                 except (OSError, ValueError, RuntimeError, ImportError) as exc:
                     preview = {'preview_error': type(exc).__name__ + ': ' + str(exc)[:300]}
+                if self.visual_judge is not None and preview.get('png_sha256'):
+                    external = {'state': 'unavailable', 'reason': 'Pixel review not completed'}
                 try:
                     review_raw, _, _, _ = self.ask(
                         'Critique YOUR drawing plan. You can read the coordinates '
@@ -585,6 +589,8 @@ class SketchLab:
                 if self_review.get('satisfied') is True:
                     status = 'self_reported_satisfactory_unverified'
                 if self.visual_judge is not None and preview.get('png_sha256'):
+                    external = {'state': 'unavailable',
+                                'reason': 'Pixel evaluator did not provide a usable report'}
                     feedback = self.visual_judge(png, subject)
                     if isinstance(feedback, dict) and feedback.get('state') == 'unavailable':
                         external = {'state': 'unavailable',

@@ -7,6 +7,8 @@ import unittest
 ROOT = Path(__file__).resolve().parents[1] / "docs"
 ERP = "https://danieloculus0-bot.github.io/Axiom_Beta/erp/"
 WORKSHOP = "https://danieloculus0-bot.github.io/BEAN/portfolio/"
+AXIOM_SOURCE = "https://github.com/danieloculus0-bot/Axiom_Beta"
+BEAN_SOURCE = "https://github.com/danieloculus0-bot/BEAN"
 PAGES = (
     "index.html",
     "portfolio/index.html",
@@ -45,17 +47,24 @@ class EcosystemNavigationTests(unittest.TestCase):
         parser.feed(self.page(name))
         return parser
 
-    def test_every_public_entry_point_links_to_the_real_erp(self):
+    def test_entry_points_keep_their_intended_erp_or_source_routes(self):
         for name in PAGES:
             with self.subTest(page=name):
-                self.assertIn(ERP, self.links(name).links)
+                links = self.links(name).links
+                if name == "portfolio/index.html":
+                    # The owner retired commercial demo links in the directory.
+                    self.assertIn(AXIOM_SOURCE, links)
+                    self.assertNotIn(ERP, links)
+                else:
+                    self.assertIn(ERP, links)
 
     def test_home_and_workshop_are_bidirectionally_discoverable(self):
         home = self.links("index.html").links
         directory = self.links("portfolio/index.html").links
         self.assertIn("./portfolio/", home)
         self.assertIn("../", directory)
-        self.assertIn(ERP, directory)
+        self.assertIn(BEAN_SOURCE, directory)
+        self.assertIn(AXIOM_SOURCE, directory)
 
     def test_user_approved_axiom_lab_is_preserved_and_connected(self):
         lab = self.page("portfolio/axiom/index.html")
@@ -70,7 +79,9 @@ class EcosystemNavigationTests(unittest.TestCase):
         self.assertIn('class="side"', lab)
         self.assertIn(ERP, self.links("portfolio/axiom/index.html").links)
         self.assertIn(WORKSHOP, self.links("portfolio/axiom/index.html").links)
-        self.assertIn('axiom/', self.links("portfolio/index.html").links)
+        directory = self.links("portfolio/index.html").links
+        self.assertIn(AXIOM_SOURCE, directory)
+        self.assertNotIn('axiom/', directory)
         self.assertIn('./portfolio/axiom/', self.links("axiom.html").links)
 
     def test_navigation_does_not_steal_record_specific_routes(self):
@@ -84,7 +95,9 @@ class EcosystemNavigationTests(unittest.TestCase):
 
     def test_bean_core_demo_is_reachable_without_fake_service(self):
         self.assertIn("./bean-demo/", self.links("index.html").links)
-        self.assertIn("../bean-demo/", self.links("portfolio/index.html").links)
+        directory = self.links("portfolio/index.html").links
+        self.assertIn(BEAN_SOURCE, directory)
+        self.assertNotIn("../bean-demo/", directory)
         page = self.page("bean-demo/index.html")
         self.assertIn("research/github_brain/manifest.json", page)
         self.assertIn("bean.github.request.v1", page)

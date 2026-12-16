@@ -1,0 +1,63 @@
+{
+  "comparison_with_prior_practice": {
+    "observations": "The initial prior draft used a tiny upper-left circle and strokes; its revision used a large partition with circles and marks. The more recent pair used rows of overlapping circles, then a circle cluster on a horizontal stroke. The new layouts differ, but none of these inspected images establishes a sunflower field in host-model review, and no subject-recognition advantage is established.",
+    "prior_image_sha256s": [
+      "57af0984aaef30124feb2c91f0bbcb7d634f329324c07d07f5cb45e8ce449061",
+      "af9449fe78eff6472da6ff426cabc7330804238eaa371a3eb9c9204b9d304dd1",
+      "772276d3b5adfa0a9a88b87fc66257a0ba3701c93f0f0a794a2a99b52256e82a",
+      "7d55612f2e60d6c852c89652cc77c35fede1dad88e0a6ccd431dd0813008f30c"
+    ]
+  },
+  "feedback_delivery_observation": "Four prior sunflower trials were available, but the bounded formatter retained only the two newest in2398/2400 characters. Their feedback lengths are400 and200 rather than original409 and331; structured matches=false/recognition0 remains. This exact context reaches first and revision planning/geometry prompts. The complete3036-character current correction, including the first negative actual-image report, reaches both revision prompts unchanged. Delivery is verified; useful subject-corrective use is not established.",
+  "human_review": false,
+  "image_evaluator_observation": "Actual v2 Gemma reviews reject the sunflower claim in both images. The first blind/targeted labels are Spiral staircase, normalized coherence/recognition/composition2/0/3; first targeted prose discusses staircase functionality rather than explicit sunflower evidence. The second labels are Stack of concentric circles, normalized3/0/3, with explicit targeted mismatch. Both matches_subject=false force normalized recognition zero despite raw targeted recognition2 and4. Labels and scores remain fallible judgments; actual circle centers differ and all radii equal50, so concentric or increasing-size claims are not promoted to mathematical truth.",
+  "images": [
+    {
+      "attempt": 1,
+      "claimed_subject_established_in_host_review": false,
+      "image_sha256": "79c3eea25e47da8ba3137171606743833e590faead32da79367475a577508e83",
+      "observations": "A sequence of separate diagonal hatch-like strokes rises across the canvas, with four large overlapping outlined circles toward the lower-right and several short strokes to their right. A recognizable sunflower field is not established in this host-model inspection."
+    },
+    {
+      "attempt": 2,
+      "claimed_subject_established_in_host_review": false,
+      "image_sha256": "76fb902a7f2c7dd2ce4a6f0ed94fadf9c77605e6dc8c8beb70a1b8e8b6786ccf",
+      "observations": "The same four overlapping circles remain with a shorter sequence of the same diagonal strokes. A recognizable sunflower field is not established in this host-model inspection."
+    }
+  ],
+  "independently_authenticated": false,
+  "limitations": "Host-model observations are separate from artist textual criticism and actual Gemma image reports. No human evaluation, authenticated visual ground truth, matched controls, causal memory benefit, retained-learning improvement or generalization is established.",
+  "observed_at_utc": "2026-12-09T07:33:55.381176+00:00",
+  "planning_observation": "The first model plan describes30 component primitives, including two circles that would exceed the canvas if copied literally; actual first geometry instead contains24 valid primitives. The second plan describes a long horizontal line and four circles, with prose claiming increasing sizes, but actual geometry contains16 old primitives and no proposed long horizontal line. No host trimming or coordinate repair is introduced or claimed.",
+  "raw_geometry_comparison": {
+    "first_primitive_count": 24,
+    "new_primitives_or_coordinates": false,
+    "removed_primitives": 8,
+    "retained_first_zero_based_indices": [
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      17,
+      18,
+      19,
+      20
+    ],
+    "second_is_exact_ordered_subsequence_of_first": true,
+    "second_primitive_count": 16
+  },
+  "reviewer": "Codex host image review",
+  "schema": "bean.draw.host_visual_observations.v1",
+  "selection_observation": "The artist selects attempt2 and claims increasing circle sizes, seeds/stems and breeze. Those details are not established by the actual image in host-model review; the four actual circle radii are all50. The selector did not inspect pixels. Original English selection is preserved unchanged.",
+  "source_and_protocol_observation": "This frozen aa8f source uses renderer-aligned planning, feedback summary cap400 and image protocol blind_then_targeted_min_v2. Prior sunflower errors are null, so this pass does not demonstrate a meaningful exposure change or benefit from the error-summary cap400 repair. Any later v3 review changes are future-only and were not exercised by these original reports or scores.",
+  "textual_self_review_observation": "Both original artist self-critiques report satisfied=false with empty changes. They read coordinates and descriptions, not rendered pixels.",
+  "within_run_comparison": "The revision removes eight strokes and retains the original circle positions, radii and remaining line coordinates. Neither image establishes the intended subject in host-model review. The new image hash and higher image-model coherence score do not establish artistic improvement."
+}

@@ -1,0 +1,28 @@
+{
+  "feedback_delivery_observation": "Four prior same-subject trials were available; two newest complete summaries occupy2376/2400characters. Their original false-positive and negative image judgments remain unchanged. Exact prior context reaches first planning and geometry. The complete1532-character first-attempt correction, including actual negative image feedback, reaches both revision prompts unchanged. Delivery is verified, helpful use is not.",
+  "human_review": false,
+  "image_evaluator_observation": "Both original actual-image reviews use blind_then_targeted_min_v3. Blind judgments label circles and rate4/4/4 despite the instruction to assess concrete subject recognition; they also mislocate the circles relative to the line. Separate subject-only targeted judgments explicitly reject mountains, matches_subject=false, normalized coherence/recognition/composition1/0/1 then0/0/0. These are fallible model judgments, not independently authenticated quality measurements.",
+  "images": [
+    {
+      "attempt": 1,
+      "claimed_subject_established_in_host_review": false,
+      "image_sha256": "c3cc94be0260b2b77f6a07e6ef72673ff2f96b1ce6bd9934ae368cb9fac44149",
+      "observations": "Two separated outlined circles at the same height above a full-width horizontal black line. No mountain peaks, snow detail or mountain range is established in this direct host-model inspection."
+    },
+    {
+      "attempt": 2,
+      "claimed_subject_established_in_host_review": false,
+      "image_sha256": "79129d7d6bbc3661a93b5d3698b569cb8feba45350784c4f32095bf87c7126fe",
+      "observations": "Two separated circles above a full-width horizontal line, shifted upward relative to the first draft. The shorter additional stroke overlaps the longer line and adds no visible subject feature. No mountain range or snow is established."
+    }
+  ],
+  "independently_authenticated": false,
+  "limitations": "Host-model observations are separate from artist textual critique, Gemma image judgments and human evaluation. No human evaluation, authenticated visual truth, matched controls, weight updates, retained-learning benefit or generalization is established.",
+  "observed_at_utc": "2026-12-12T13:26:21.158509+00:00",
+  "reviewer": "Codex host image review",
+  "schema": "bean.draw.host_visual_observations.v1",
+  "selection_observation": "The artist selects attempt2 and claims that two circles and a horizontal line better depict snow-covered mountains. That claim is contradicted by both target-image reports and direct host-model pixel observations. The selector did not inspect pixels.",
+  "source_and_protocol_observation": "Frozen sourcec4496703 genuinely exercises the existing V3 subject-only target review; both original reports are retained. Different V2/V3 protocols and unmatched sources prevent causal memory or evaluator-accuracy comparisons.",
+  "textual_self_review_observation": "Both coordinate-only textual critics report satisfied=false with empty changes.",
+  "within_run_comparison": "The geometry changes from three to four primitives: the horizontal line moves upward, both circle centers move upward, the right circle moves left, and a shorter collinear segment is added. The same motif remains; no useful subject correction or artistic improvement is established."
+}

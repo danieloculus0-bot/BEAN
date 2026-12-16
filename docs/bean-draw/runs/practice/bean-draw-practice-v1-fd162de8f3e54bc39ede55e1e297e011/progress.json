@@ -1,0 +1,29 @@
+{
+  "history": [
+    {
+      "attempt": 1,
+      "description": "A whimsical flying dragon with a simple yet recognizable outline, composed of lines and circles.",
+      "journal_tip": "1e33241cef51cafabb3577265675c570e55e0347cedfe03ca8feec5b1221ab2e",
+      "metadata": "bean-draw-practice-v1-fd162de8f3e54bc39ede55e1e297e011/attempt_01.json",
+      "metadata_sha256": "d86c239192fe5d6e37038e6e55407c8249daa7955426fdd3a243d3cd90151787",
+      "png": null,
+      "png_sha256": null,
+      "sha256": null,
+      "status": "attempt_failed_ValueError",
+      "svg": null
+    },
+    {
+      "attempt": 2,
+      "description": null,
+      "journal_tip": "24f15328d7e0f858a7d068b28cbb08207cb0c8bd1d7920619eb65468761b7baf",
+      "metadata": "bean-draw-practice-v1-fd162de8f3e54bc39ede55e1e297e011/attempt_02.json",
+      "metadata_sha256": "a769a3ef7c7bf39add3fbd991a895d3625648e301aae3c426868e50347888860",
+      "png": null,
+      "png_sha256": null,
+      "sha256": null,
+      "status": "attempt_failed_RuntimeError",
+      "svg": null
+    }
+  ],
+  "subject": "A whimsical flying dragon"
+}

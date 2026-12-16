@@ -1,0 +1,27 @@
+{
+  "artistic_quality_evaluated": false,
+  "checker_source_sha256": "07f964953139520210474048e2fe3b1a4d663e1d83297ab5f8fad6a7c3c22a55",
+  "files": {
+    "attempt_01.json": "4e1cb50cce694c99b5f8abfb590434e0375845a7b97997a4bfeea15c070dbfb4",
+    "attempt_01.png": "722abc7a831243faacbac71beb91ba0aad35cc612a5d7e4ba21e16132a9e8d4b",
+    "attempt_01.raw.json": "799c964e58bbe46a5ad1c7f89e182d273ed83bbe1159ac9e7a5582807f41b303",
+    "attempt_01.svg": "926cc16ed5f615c87b8e2dcdbc93878a5882e30fcbf7a0f54ad05401a90c838e",
+    "attempt_01.vision.json": "5393cdc20d0fce9e4eafb48d3926a2062ae5da501d83fa4e4d0e1e6f81a276bb",
+    "attempt_02.json": "2b4d21154c54dd592dca788205e9560aa33c43bf30ea60899d0be86e94ab5ba3",
+    "attempt_02.png": "4b41bd120cc7d3d8e93a66016688432446b1d9c68109595c436c7e00d37b53a1",
+    "attempt_02.raw.json": "967bcb0d7e1901b7b0f016c939787899a84f61b32ba0c351252ee8345c290ce8",
+    "attempt_02.svg": "1fe10cd7c73668707755456562693fd8b16a4c0275fdc90a4d706f0094a933e9",
+    "attempt_02.vision.json": "9a0dcec087911b74a44bc94bdf1ac67f7d96065d877a3826b2158510ad012d5f",
+    "model_calls.json": "546e0bcf6c554ef188bc5f704cbe7c97df7b232b77603e0fa759a0f9f0bed055",
+    "progress.json": "88a9b2b0d5cc123cdb6712c2d9f5aa7a300d162ebba9e8f1f47405497fd106a0",
+    "run.json": "ef846d53e9d7fe764df771470f9f96baedbfedc57a9672910b9745fa8b3344f8"
+  },
+  "human_review": false,
+  "learning_improvement_verified": false,
+  "limitations": "Automated scope review is not human confidentiality review or authenticated visual ground truth. No quality or learning guarantee.",
+  "public_safe": true,
+  "review_method": "isolated ART journal, fixed generic owner subjects, no online research, all original SketchLab outputs screened and SHA-256 bound, raw/vision links checked, SVG/PNG security; curator verifies previews and run binding",
+  "reviewed_at_utc": "2026-12-09T01:24:10.333608+00:00",
+  "reviewer": "BEAN automated generic drawing scope checker v2 (not human)",
+  "schema": "bean.draw.public-review.v1"
+}

@@ -117,7 +117,7 @@ def test_core_ollama_draw_uses_scoped_adapter_retains_attempts_and_reopens(
                 assert feedback["model_id"] == VISION
                 evidence = json.loads((Path(result["receipt"]).parent /
                                       feedback["review_file"]).read_text())
-                assert evidence["evaluation_protocol"] == "blind_then_targeted_min_v2"
+                assert evidence["evaluation_protocol"] == "blind_then_targeted_min_v3"
             else:
                 assert feedback["state"] == "unavailable"
                 assert "scores" not in feedback

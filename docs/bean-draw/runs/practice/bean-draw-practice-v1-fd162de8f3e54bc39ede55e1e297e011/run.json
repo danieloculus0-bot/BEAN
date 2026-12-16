@@ -1,0 +1,118 @@
+{
+  "attempts": 2,
+  "completed_at_utc": "2026-12-12T19:23:32.264270+00:00",
+  "created_at_utc": "2026-12-12T19:09:22.643547+00:00",
+  "error": null,
+  "execution_mode": "live_model",
+  "history": [
+    {
+      "attempt": 1,
+      "description": "A whimsical flying dragon with a simple yet recognizable outline, composed of lines and circles.",
+      "journal_tip": "1e33241cef51cafabb3577265675c570e55e0347cedfe03ca8feec5b1221ab2e",
+      "metadata": "bean-draw-practice-v1-fd162de8f3e54bc39ede55e1e297e011/attempt_01.json",
+      "metadata_sha256": "d86c239192fe5d6e37038e6e55407c8249daa7955426fdd3a243d3cd90151787",
+      "png": null,
+      "png_sha256": null,
+      "sha256": null,
+      "status": "attempt_failed_ValueError",
+      "svg": null
+    },
+    {
+      "attempt": 2,
+      "description": null,
+      "journal_tip": "24f15328d7e0f858a7d068b28cbb08207cb0c8bd1d7920619eb65468761b7baf",
+      "metadata": "bean-draw-practice-v1-fd162de8f3e54bc39ede55e1e297e011/attempt_02.json",
+      "metadata_sha256": "a769a3ef7c7bf39add3fbd991a895d3625648e301aae3c426868e50347888860",
+      "png": null,
+      "png_sha256": null,
+      "sha256": null,
+      "status": "attempt_failed_RuntimeError",
+      "svg": null
+    }
+  ],
+  "independent_visual_verification": false,
+  "journal_tip": "9d8cf1bdbfecac106d07c9176bde0897e675ebe5ca41c282532a8a88cfbd8b0b",
+  "learning_improvement_verified": false,
+  "memory_context_records": [
+    {
+      "attempt": 2,
+      "error": null,
+      "external_feedback": {
+        "evaluation_protocol": "blind_then_targeted_min_v2",
+        "evaluator": "Ollama vision reviewer: gemma3:4b",
+        "feedback": "Title-blind review: The drawing effectively conveys the basic form of a bicycle, though it lacks detail and realism. Target-aware review: Despite the title suggesting a dragon, the drawing clearly depicts a bicycle, making it an inaccurate representation of the claimed subject.",
+        "image_sha256": "4b41bd120cc7d3d8e93a66016688432446b1d9c68109595c436c7e00d37b53a1",
+        "matches_subject": false,
+        "model_digest": "68ceab7e468a31c988b44d5a4984a0e21f58c4f7158c6ce29c1804babac38df7",
+        "model_id": "gemma3:4b",
+        "observations": "The image depicts a simple line drawing of a bicycle with three circles representing the wheels and a single circle for the rider; spatial coherence is moderate",
+        "recognized_subject": "bicycle",
+        "scores": {
+          "composition": 3,
+          "spatial_coherence": 3,
+          "subject_recognition": 0
+        }
+      },
+      "self_review": {
+        "changes": "",
+        "satisfied": false
+      },
+      "status": "host_reported_not_satisfactory",
+      "subject": "A whimsical flying dragon",
+      "summarized": true,
+      "task_ref": "bean-draw-practice-v1-32941e17e74748cab2e46b6387aecffb"
+    },
+    {
+      "attempt": 1,
+      "error": null,
+      "external_feedback": {
+        "evaluation_protocol": "blind_then_targeted_min_v2",
+        "evaluator": "Ollama vision reviewer: gemma3:4b",
+        "feedback": "Title-blind review: The drawing is stylized and lacks detail, focusing on the basic components of a bicycle. Further refinement would improve clarity and realism. Target-aware review: Despite the titl",
+        "image_sha256": "722abc7a831243faacbac71beb91ba0aad35cc612a5d7e4ba21e16132a9e8d4b",
+        "matches_subject": false,
+        "model_digest": "68ceab7e468a31c988b44d5a4984a0e21f58c4f7158c6ce29c1804babac38df7",
+        "model_id": "gemma3:4b",
+        "observations": "The image depicts a simple line drawing of a bicycle with three wheels and a fra",
+        "recognized_subject": "bicycle",
+        "scores": {
+          "composition": 2,
+          "spatial_coherence": 2,
+          "subject_recognition": 0
+        }
+      },
+      "self_review": {
+        "changes": "",
+        "satisfied": false
+      },
+      "status": "host_reported_not_satisfactory",
+      "subject": "A whimsical flying dragon",
+      "summarized": true,
+      "task_ref": "bean-draw-practice-v1-32941e17e74748cab2e46b6387aecffb"
+    }
+  ],
+  "memory_context_sha256": "f4c50238713ba00ab2be80d37b88b3034839b0a945cdd7f13b2a7d967ed5be62",
+  "memory_mode": "adaptive",
+  "memory_scope": "same_normalized_subject",
+  "model_calls_sha256": "1b2be3432980cecd82b3f9f9b5b2bb9b3013726beadb2f7b8de86f8579c36673",
+  "model_digest": "357c53fb659c5076de1d65ccb0b397446227b71a42be9d1603d46168015c9e4b",
+  "model_id": "qwen2.5:3b",
+  "provider_kind": "ollama",
+  "run_id": "0a7c41f6-381f-431a-91e2-dcea7a3471c1",
+  "runtime_source_sha256": {
+    "bean/creativity/artifacts.py": "1758c8be5520e69d3dec893c1e7ca73df2aa57eeddf277d64696e73df432d3cf",
+    "bean/creativity/sketch_lab.py": "ca2ce45698cfa000a7921bcd804b6c1da4b02fc84c47dd7cec74ff043784f30e",
+    "bean/voice/ollama.py": "3f852e850e998767f43bd1c0842852c3562aecfce5152d8b8081e8a6ac8d19ee",
+    "scripts/build_bean_draw_gallery.py": "34528fefada9bf6e87784cc7563cd7170f20cd7b91ea0d44c9e38ac25d340d03"
+  },
+  "schema": "bean.draw.run.v1",
+  "seed": null,
+  "selected_attempt": null,
+  "selection_state": "unavailable",
+  "source_git_sha": "114da03ab21a675b6097fbecc21d8455e27c5fce",
+  "state": "attempt_failed_RuntimeError",
+  "subject": "A whimsical flying dragon",
+  "subject_source": "human",
+  "task_ref": "bean-draw-practice-v1-fd162de8f3e54bc39ede55e1e297e011",
+  "weights_updated": false
+}

@@ -1,0 +1,32 @@
+{
+  "authenticated_policy_read": true,
+  "automated_assistance": "Existing generic-scope and security checks assist contextual review; they are not human review or a general confidentiality classifier. The authoritative private policy was retrieved in ephemeral tool data without printing or copying its restricted list.",
+  "files_sha256": {
+    "attempt_01.json": "06cbbfe1160071a3bdb631ef20211ecef13f1784512a24f7c90f4234672fa868",
+    "attempt_01.png": "79c3eea25e47da8ba3137171606743833e590faead32da79367475a577508e83",
+    "attempt_01.raw.json": "d78c59685cfde2a3d948be2a0b9bdd14a29d823e8946369bb1fa5da14d61ce5b",
+    "attempt_01.svg": "156afe6a0cdd447b8528af0503a9779b77b733a9ae279426d1be6d2541feb04c",
+    "attempt_01.vision.json": "ec97000b63e66336c689a802bd6ed5420264b5b191a9bedae56fc97699c892cb",
+    "attempt_02.json": "2e9325a2daf96fcd56ec04e8ee528f2ec24d740a5634cf01f7268b0fd6633eef",
+    "attempt_02.png": "76fb902a7f2c7dd2ce4a6f0ed94fadf9c77605e6dc8c8beb70a1b8e8b6786ccf",
+    "attempt_02.raw.json": "707aa215168db9c474cb2e979dba39dd4109dfa3b4f640e463bb42e0e7c0a8db",
+    "attempt_02.svg": "3bd7c5de6260729097eb4a6a652c2bd6f90ddcb112d382c6164d636835cde194",
+    "attempt_02.vision.json": "6b5b289be512a6b2cf940b2fdd8831690fe925aaf26774cd15f2cce16609640a",
+    "model_calls.json": "332a5109fa1afe8a04573cf8749f7dc9e61275e8f15a07955a28ab60c2775396",
+    "progress.json": "7ae90016952e1e87ebc07e85be4709a345624eef0841a8335092f57a97e463e4",
+    "public-review.json": "c9080be91733920d3871500c272fdea9ea55fb30df7ff3515014fdbb991be945",
+    "run.json": "b017f7f49dfe17294fa828bb0fb634ed322b12abc32453899204adc18e444daa"
+  },
+  "human_review": false,
+  "limitations": "Scoped host-model review of these actual generic drawing inputs/artifacts, not human approval or independently authenticated visual truth.",
+  "original_pngs_directly_viewed": 2,
+  "public_original_files_reviewed": 14,
+  "public_safe_for_scoped_generic_drawing_export": true,
+  "repository_visibility_verified": "private",
+  "review_scope": "All completed original public JSON/SVG outputs, all seven actual artist replies, image-evaluator replies, prompts and retained generic drawing context, filenames, sidecars, final selection, run/progress and automated review; both original PNGs directly inspected. Local operational practice record, runtime-resource receipt and database are excluded.",
+  "reviewed_at_utc": "2026-12-09T07:33:55.381176+00:00",
+  "reviewer": "Codex host-model artifact scope review",
+  "schema": "bean.draw.host_scope_review.v1",
+  "scope_checks": "The actual content remains within the owner-selected generic sunflower drawing experiment. Drawing replies contain description plus validated numeric geometry only; no online research, primary Core history, employer/client/personnel/ERP material, credentials or machine configuration is exported. Allowed file inventory, generic-text assistance, SVG security, PNG decoding and exact hashes were checked alongside contextual review of every actual unique model reply and new metadata.",
+  "text_files_inspected": 12
+}

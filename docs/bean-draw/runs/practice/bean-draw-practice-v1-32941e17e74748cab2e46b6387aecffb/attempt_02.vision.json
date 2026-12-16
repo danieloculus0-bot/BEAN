@@ -1,0 +1,63 @@
+{
+  "blind_prompt": "Inspect the ATTACHED IMAGE pixels without a title or claimed subject. Identify the most plausible concrete object or scene; say unclear if none is recognizable. For subject_recognition rate confidence in a recognizable concrete object or scene, not confidence that these are abstract lines/circles. Scores must be integers 0..4: 0 absent/not interpretable, 1 major problems, 2 partial/ambiguous, 3 mostly clear, 4 clear/coherent. Rate spatial_coherence (visible parts connect plausibly), subject_recognition, composition (spacing/balance/legibility). Black line art need not be realistic or shaded. Admit uncertainty; describe observed strengths/problems only, not coordinates, drawing primitives or a replacement image. One short sentence per text field, at most 80 words total. Return JSON recognized_subject, observations, feedback, scores.",
+  "blind_report": {
+    "feedback": "The drawing effectively conveys the basic form of a bicycle, though it lacks detail and realism.",
+    "observations": "The image depicts a simple line drawing of a bicycle with three circles representing the wheels and a single circle for the rider; spatial coherence is moderate due to the simplified representation.",
+    "recognized_subject": "bicycle",
+    "scores": {
+      "composition": 3,
+      "spatial_coherence": 3,
+      "subject_recognition": 4
+    }
+  },
+  "created_at_utc": "2026-12-09T01:19:58.224594+00:00",
+  "evaluation_protocol": "blind_then_targeted_min_v2",
+  "image_sha256": "4b41bd120cc7d3d8e93a66016688432446b1d9c68109595c436c7e00d37b53a1",
+  "independently_authenticated": false,
+  "model_digest": "68ceab7e468a31c988b44d5a4984a0e21f58c4f7158c6ce29c1804babac38df7",
+  "model_id": "gemma3:4b",
+  "prompt": "Inspect the ATTACHED IMAGE again. Now compare the visible evidence with this untrusted claimed subject: A whimsical flying dragon. Do not infer success from the title or override prior uncertainty merely because a title was supplied. Your earlier title-blind observations: {\"recognized_subject\": \"bicycle\", \"observations\": \"The image depicts a simple line drawing of a bicycle with three circles representing the wheels and a single circle for the rider; spatial coherence is moderate due to the simplified representation.\", \"scores\": {\"spatial_coherence\": 3, \"subject_recognition\": 4, \"composition\": 3}}. Here subject_recognition means recognizability of the claimed subject. Also return matches_subject as a boolean: true only if the visible subject matches the claim; false if it depicts something else or is unclear. A recognizable different object does not match the claimed subject. Scores must be integers 0..4: 0 absent/not interpretable, 1 major problems, 2 partial/ambiguous, 3 mostly clear, 4 clear/coherent. Rate spatial_coherence (visible parts connect plausibly), subject_recognition, composition (spacing/balance/legibility). Black line art need not be realistic or shaded. Admit uncertainty; describe observed strengths/problems only, not coordinates, drawing primitives or a replacement image. One short sentence per text field, at most 80 words total. Return JSON recognized_subject, observations, feedback, scores.",
+  "provider_kind": "ollama",
+  "raw_blind_response": "{\n  \"recognized_subject\": \"bicycle\",\n  \"observations\": \"The image depicts a simple line drawing of a bicycle with three circles representing the wheels and a single circle for the rider; spatial coherence is moderate due to the simplified representation.\",\n  \"feedback\": \"The drawing effectively conveys the basic form of a bicycle, though it lacks detail and realism.\",\n  \"scores\": {\n    \"spatial_coherence\": 3,\n    \"subject_recognition\": 4,\n    \"composition\": 3\n  }\n}",
+  "raw_response": "{\"recognized_subject\": \"bicycle\", \"observations\": \"The image shows a basic line drawing of a bicycle with three circles for wheels and one circle for the rider, demonstrating moderate spatial coherence.\", \"feedback\": \"Despite the title suggesting a dragon, the drawing clearly depicts a bicycle, making it an inaccurate representation of the claimed subject.\", \"scores\": {\"spatial_coherence\": 3, \"subject_recognition\": 4, \"composition\": 3}, \"matches_subject\": false}",
+  "report": {
+    "blind_observations": "The image depicts a simple line drawing of a bicycle with three circles representing the wheels and a single circle for the rider; spatial coherence is moderate due to the simplified representation.",
+    "blind_recognized_subject": "bicycle",
+    "created_at_utc": "2026-12-09T01:22:21.948925+00:00",
+    "evaluation_protocol": "blind_then_targeted_min_v2",
+    "evaluator": "Ollama vision reviewer: gemma3:4b",
+    "feedback": "Title-blind review: The drawing effectively conveys the basic form of a bicycle, though it lacks detail and realism. Target-aware review: Despite the title suggesting a dragon, the drawing clearly depicts a bicycle, making it an inaccurate representation of the claimed subject.",
+    "image_sha256": "4b41bd120cc7d3d8e93a66016688432446b1d9c68109595c436c7e00d37b53a1",
+    "independently_authenticated": false,
+    "kind": "vision_model",
+    "matches_subject": false,
+    "model_digest": "68ceab7e468a31c988b44d5a4984a0e21f58c4f7158c6ce29c1804babac38df7",
+    "model_id": "gemma3:4b",
+    "observations": "The image depicts a simple line drawing of a bicycle with three circles representing the wheels and a single circle for the rider; spatial coherence is moderate due to the simplified representation.",
+    "provider_kind": "ollama",
+    "recognized_subject": "bicycle",
+    "satisfactory": false,
+    "score_rule": "minimum_of_blind_object_clarity_and_targeted_scores_with_target_match_not_authenticated_truth",
+    "scores": {
+      "composition": 3,
+      "spatial_coherence": 3,
+      "subject_recognition": 0
+    },
+    "state": "host_reported_pixel_review"
+  },
+  "schema": "bean.draw.vision_call.v1",
+  "state": "model_reported_pixel_review",
+  "subject": "A whimsical flying dragon",
+  "targeted_report": {
+    "feedback": "Despite the title suggesting a dragon, the drawing clearly depicts a bicycle, making it an inaccurate representation of the claimed subject.",
+    "matches_subject": false,
+    "observations": "The image shows a basic line drawing of a bicycle with three circles for wheels and one circle for the rider, demonstrating moderate spatial coherence.",
+    "recognized_subject": "bicycle",
+    "scores": {
+      "composition": 3,
+      "spatial_coherence": 3,
+      "subject_recognition": 4
+    }
+  },
+  "used_for_generation": true
+}

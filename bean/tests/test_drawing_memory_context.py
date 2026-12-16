@@ -154,6 +154,66 @@ finally:
 """, db, fixture_path)
 
 
+def test_restarted_memory_delivers_complete_computed_bounds_guidance(tmp_path):
+    """Synthetic failed trials survive restart; no genuine artwork is generated."""
+    prior = []
+    for attempt, y in enumerate((256, 250, 240, 230), 1):
+        with pytest.raises(ValueError) as caught:
+            sketch_lab.validate_shapes([{"type": "circle", "cx": 128, "cy": y, "r": 30}])
+        error = str(caught.value)
+        assert "30 <= cy <= 226" in error
+        prior.append({
+            "schema": "bean.adaptive_lab026.v1", "experiment": "bean_sketch_v1",
+            "domain": "sketch", "subject": "a synthetic subject",
+            "task_ref": "synthetic-prior-bounds", "attempt": attempt,
+            "status": "attempt_failed_ValueError", "error": error,
+            "self_review": {}, "external_feedback": {"state": "unavailable"},
+        })
+    original = deepcopy(prior)
+    source = tmp_path / "synthetic.sqlite3"
+    fixture_path = tmp_path / "synthetic-prior.json"
+    fixture_path.write_text(json.dumps(prior), encoding="utf-8")
+    assert _append_in_new_process(source, fixture_path)["events"] == 4
+
+    result = _child("""
+import json, sys
+from pathlib import Path
+from bean.creativity import sketch_lab
+from bean.learning import NativeReasoningService
+from bean.tests.test_sketch_lab import FakeModel
+plan = json.dumps({'intent': 'Synthetic test only', 'components': ['synthetic component'],
+                   'composition': 'Synthetic test only', 'revision_reason': 'Synthetic test only'})
+model = FakeModel([plan, 'Synthetic deliberately invalid drawing reply'])
+assert sketch_lab.execution_mode(model) == 'synthetic_fixture'
+# Test-local live-branch assembly only; no require-live provider gate is changed.
+sketch_lab.execution_mode = lambda model: 'live_model'
+core = NativeReasoningService(sys.argv[1], model=model)
+try:
+    sketch_lab.SketchLab(core).run(task_ref='synthetic-after-restart',
+        output_dir=sys.argv[2], subject='a synthetic subject', max_attempts=1,
+        backend='stdlib', subject_memory_only=True)
+    receipt = json.loads((Path(sys.argv[2]) / 'run.json').read_text())
+    prior = [e['data'] for e in core.bank.journal.events()
+             if e['data'].get('task_ref') == 'synthetic-prior-bounds']
+    print(json.dumps({'requests': model.requests, 'context': receipt['memory_context_records'],
+                      'context_sha256': receipt['memory_context_sha256'], 'prior': prior}))
+finally:
+    core.close()
+""", source, tmp_path / "synthetic-out")
+    records = result["context"]
+    context = json.dumps(records, ensure_ascii=False, sort_keys=True, allow_nan=False)
+    assert len(context) <= 2400
+    assert result["context_sha256"] == sha256(context.encode()).hexdigest()
+    assert [row["attempt"] for row in records] == [4, 3, 2, 1]
+    assert [row["error"] for row in records] == [row["error"] for row in reversed(prior)]
+    planning, geometry = result["requests"]
+    assert planning.startswith("Plan an original line drawing")
+    assert geometry.startswith("Draw your chosen subject")
+    assert all(row["error"] in prompt for row in prior for prompt in (planning, geometry))
+    assert result["prior"] == original
+    assert json.loads(fixture_path.read_text()) == original
+
+
 def test_separate_processes_deliver_recent_feedback_to_second_heldout_prompt(tmp_path):
     """Actual persisted retrieval differs; no score/learning claim is inferred."""
     training = [large_trial("a teapot", "training", i, "TEAPOT_TRAINING_ONLY")

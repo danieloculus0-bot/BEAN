@@ -127,6 +127,18 @@ The pluggable `visual_judge(png_path, subject)` callback receives the rendered
 PNG. A legitimate evaluator must inspect those pixels; comparing the subject
 with the model's own description is not visual evaluation.
 
+Unavailable-review reasons distinguish an unconfigured evaluator, a missing
+verified PNG, an unfinished review and a configured evaluator that failed to
+provide a usable report. The original drawing or review error remains separate.
+Historical receipts keep their original reasons; this does not add a pixel
+review to an earlier failed attempt.
+
+Transport diagnostics identify typed timeouts separately from other local
+request failures and avoid inventing a default endpoint. An error already
+wrapped by older source cannot recover its original exception class. These
+diagnostic repairs preserve the configured request budget, endpoint and model
+options; they do not establish a successful drawing or improved model behavior.
+
 The CLI supports a separate evaluator through a local folder:
 
 ```bash
@@ -352,12 +364,19 @@ evidence, and changed image hashes or saved files never establish learning.
 
 Automatic review uses two actual-image requests: first without the claimed
 subject, then with it. Each final metric is the minimum of that dimension's
-blind and target-aware ratings. Current `blind_then_targeted_min_v2` also
+blind and target-aware ratings. Current `blind_then_targeted_min_v3` also
 requires a boolean `matches_subject`; a false value forces normalized subject
 recognition to zero and satisfaction to false. Both raw and parsed reports
-are retained, including contradictions. Historical v1 receipts remain
+are retained, including contradictions. Historical v1/v2 receipts remain
 unchanged. These rules reduce title priming but do not independently establish
 subject recognition.
+The v3 target request receives the same actual PNG and claimed subject without
+the blind request's label, observations or scores. Earlier v2 target replies
+sometimes evaluated their own blind hypothesis instead of the claimed subject;
+removing that input addresses an avoidable anchoring risk, not a demonstrated
+causal explanation or evaluator-quality improvement. Existing frozen-source
+runs remain v2 and do not exercise this future repair. Both image calls and
+the conservative minimum/false-match score rules are unchanged.
 A pilot false positive remains in the evidence rather than being overwritten.
 Benchmark comparisons require the same evaluator model, digest and protocol,
 and verify the separate vision receipt and its score derivation.
@@ -379,6 +398,12 @@ previous 240-character cap cut off a late target-aware mismatch explanation
 in a retained sunflower review. The total budget remains 2400 characters;
 longer recent feedback can leave less room for older records. This is a
 repair to the evidence passed to the model; it does not establish artistic learning.
+Validation errors also retain up to 400 characters before budget scaling.
+The earlier 120-character error cap removed computed legal-coordinate intervals
+from retained bounds failures even when the shared budget had room. The budget
+remains 2400 characters; longer recent errors can shorten or displace older
+records. Frozen-source runs and their original errors remain unchanged, and
+this recall repair alone does not establish better drawing or retained learning.
 An older implementation sliced an oldest-first serialized string; it cut off
 fresh feedback and invalidated the adaptive-versus-frozen exposure test. Those
 original runs and the audit remain retained. Later matched comparisons must

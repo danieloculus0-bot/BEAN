@@ -1,0 +1,36 @@
+{
+  "comparison_with_prior_practice": "The four prior same-subject practice attempts failed bounds validation without SVG/PNG. Both current attempts fit bounds and render. This is a verified execution difference, but source/prompt changes and the absence of matched controls prevent a causal claim about memory, the planner repair or learning. No visual recognition comparison is available for those absent prior previews.",
+  "feedback_delivery_observation": "The exact 1508-character context from four prior dragon failures reaches both planning and geometry. The newest 196-character errors are shortened to120 characters, omitting their legal-interval suffix despite unused context budget. The complete1945-character current correction, including negative actual-image feedback, reaches both revision prompts unchanged. The revised plan cites earlier bounds failures and claims a recognizable dragon without addressing the bicycle mismatch in its revision reason. Delivery is verified; helpful use of the feedback is not.",
+  "human_review": false,
+  "image_evaluator_observation": "Both real Gemma image reviews identify a bicycle and explicitly reject the claimed dragon. Their normalized coherence/recognition/composition scores are2/0/2 then3/0/3; both matches_subject=false, so v2 forces recognition zero. The bicycle labels and numeric scores remain fallible model judgments, not authenticated ground truth. The host observations describe visible circles/strokes separately.",
+  "images": [
+    {
+      "attempt": 1,
+      "claimed_subject_established_in_host_review": false,
+      "image_sha256": "722abc7a831243faacbac71beb91ba0aad35cc612a5d7e4ba21e16132a9e8d4b",
+      "observations": "Three outlined circles form a cluster in the upper half: two overlap near the top and a third sits below; short angled strokes appear on the left. A recognizable flying dragon is not established in this host-model inspection."
+    },
+    {
+      "attempt": 2,
+      "claimed_subject_established_in_host_review": false,
+      "image_sha256": "4b41bd120cc7d3d8e93a66016688432446b1d9c68109595c436c7e00d37b53a1",
+      "observations": "The same three-circle cluster and short left-hand strokes remain. The small line appearance change is consistent with removal of duplicate overdraw, not a new visible layout. A recognizable flying dragon is not established in this host-model inspection."
+    }
+  ],
+  "independently_authenticated": false,
+  "limitations": "Host-model observations are separate from artist textual criticism and actual Gemma image reports. No human evaluation, authenticated visual ground truth, matched controls, causal memory benefit, retained-learning improvement or generalization is established.",
+  "observed_at_utc": "2026-12-09T01:26:17.665131+00:00",
+  "planning_observation": "Both actual plans receive the new renderer capability limits. The first plan describes stacked heads/wings and circles as eyes; those named parts are not established in the rendered image. The second describes two eye circles but its original geometry has three circles. No host-supplied geometry is introduced.",
+  "raw_geometry_comparison": {
+    "coordinate_or_composition_redesign_established": false,
+    "first_primitive_count": 7,
+    "removed_seventh_primitive_duplicates_first_third": true,
+    "second_equals_first_six_primitives": true,
+    "second_primitive_count": 6
+  },
+  "reviewer": "Codex host image review",
+  "schema": "bean.draw.host_visual_observations.v1",
+  "selection_observation": "The artist selects attempt2. Its original Chinese reply claims a clear flying dragon, bounds compliance and only3 allowed basic graphic elements. This is an English host paraphrase, not a replacement of the preserved original. The image does not establish that subject in host-model review; actual second geometry has6 primitives and the schema allows up to24. The selector did not inspect pixels.",
+  "textual_self_review_observation": "Both original artist self-critiques report satisfied=false with empty changes. These critics read descriptions and coordinates; they did not inspect pixels.",
+  "within_run_comparison": "Both original images fail to establish the intended subject in host-model review. The second removes a duplicate primitive; changed PNG bytes and higher model-reported coherence/composition do not establish artistic improvement."
+}

@@ -17,7 +17,8 @@ HUB = BEAN + "portfolio/"
 # published document and its outward navigation. A 200 alone is insufficient.
 ROUTES = {
     BEAN: (ERP, "Project directory"),
-    HUB: (ERP, "EZ CAM", "EZ Attendance"),
+    HUB: ("https://github.com/danieloculus0-bot/BEAN",
+          "https://github.com/danieloculus0-bot/Axiom_Beta", "EZ CAM", "EZ Attendance"),
     BEAN + "axiom.html": (ERP, "Axiom"),
     BEAN + "portfolio/axiom/": (ERP, HUB, "Command Center", "Job Passport"),
     BEAN + "portfolio/ez-office/": (ERP, "EZ-Office"),

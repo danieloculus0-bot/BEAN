@@ -1,0 +1,111 @@
+{
+  "attempts": 2,
+  "completed_at_utc": "2026-12-09T01:24:10.154435+00:00",
+  "created_at_utc": "2026-12-09T01:12:22.584997+00:00",
+  "error": null,
+  "execution_mode": "live_model",
+  "history": [
+    {
+      "attempt": 1,
+      "description": "A whimsical flying dragon with a simplified and centered composition using black line art, ensuring all elements fit within the 256x256 canvas.",
+      "journal_tip": "bd70e5e40c287a7f234cddd5676ac3dd32f66fff39f344a63360e34a517b1f06",
+      "metadata": "bean-draw-practice-v1-32941e17e74748cab2e46b6387aecffb/attempt_01.json",
+      "metadata_sha256": "4e1cb50cce694c99b5f8abfb590434e0375845a7b97997a4bfeea15c070dbfb4",
+      "png": "bean-draw-practice-v1-32941e17e74748cab2e46b6387aecffb/attempt_01.png",
+      "png_sha256": "722abc7a831243faacbac71beb91ba0aad35cc612a5d7e4ba21e16132a9e8d4b",
+      "sha256": "926cc16ed5f615c87b8e2dcdbc93878a5882e30fcbf7a0f54ad05401a90c838e",
+      "status": "host_reported_not_satisfactory",
+      "svg": "bean-draw-practice-v1-32941e17e74748cab2e46b6387aecffb/attempt_01.svg"
+    },
+    {
+      "attempt": 2,
+      "description": "A whimsical flying dragon composed of three lines forming the body and wings, two circles for the eyes, all within the canvas bounds.",
+      "journal_tip": "9129f904884a3188a4475926482fac3237c3c34100bb04cc211a87e759640418",
+      "metadata": "bean-draw-practice-v1-32941e17e74748cab2e46b6387aecffb/attempt_02.json",
+      "metadata_sha256": "2b4d21154c54dd592dca788205e9560aa33c43bf30ea60899d0be86e94ab5ba3",
+      "png": "bean-draw-practice-v1-32941e17e74748cab2e46b6387aecffb/attempt_02.png",
+      "png_sha256": "4b41bd120cc7d3d8e93a66016688432446b1d9c68109595c436c7e00d37b53a1",
+      "sha256": "1fe10cd7c73668707755456562693fd8b16a4c0275fdc90a4d706f0094a933e9",
+      "status": "host_reported_not_satisfactory",
+      "svg": "bean-draw-practice-v1-32941e17e74748cab2e46b6387aecffb/attempt_02.svg"
+    }
+  ],
+  "independent_visual_verification": false,
+  "journal_tip": "31fbabc9f2138f7118ce9caf2db55ead9f63eebd082cf34ffbbc44fec5b67632",
+  "learning_improvement_verified": false,
+  "memory_context_records": [
+    {
+      "attempt": 2,
+      "error": "ValueError: Drawing primitive 5 circle extends outside 0..256 canvas; bounds (left,top,right,bottom)=(110, 200, 170, 260",
+      "external_feedback": {},
+      "self_review": {
+        "changes": null
+      },
+      "status": "attempt_failed_ValueError",
+      "subject": "A whimsical flying dragon",
+      "summarized": true,
+      "task_ref": "bean-draw-practice-v1-fc7fede16163495ea70915bb024054c1"
+    },
+    {
+      "attempt": 1,
+      "error": "ValueError: Drawing primitive 5 circle extends outside 0..256 canvas; bounds (left,top,right,bottom)=(110, 200, 170, 260",
+      "external_feedback": {},
+      "self_review": {
+        "changes": null
+      },
+      "status": "attempt_failed_ValueError",
+      "subject": "A whimsical flying dragon",
+      "summarized": true,
+      "task_ref": "bean-draw-practice-v1-fc7fede16163495ea70915bb024054c1"
+    },
+    {
+      "attempt": 2,
+      "error": "ValueError: Drawing primitive 2 circle extends outside 0..256 canvas; bounds (left,top,right,bottom)=(42, 226, 102, 286)",
+      "external_feedback": {},
+      "self_review": {
+        "changes": null
+      },
+      "status": "attempt_failed_ValueError",
+      "subject": "A whimsical flying dragon",
+      "summarized": true,
+      "task_ref": "bean-draw-practice-v1-fbc47dc11eea4e2d90bfb616b1d1bd14"
+    },
+    {
+      "attempt": 1,
+      "error": "ValueError: Drawing primitive 2 circle extends outside 0..256 canvas; bounds (left,top,right,bottom)=(50, 226, 110, 286)",
+      "external_feedback": {},
+      "self_review": {
+        "changes": null
+      },
+      "status": "attempt_failed_ValueError",
+      "subject": "A whimsical flying dragon",
+      "summarized": true,
+      "task_ref": "bean-draw-practice-v1-fbc47dc11eea4e2d90bfb616b1d1bd14"
+    }
+  ],
+  "memory_context_sha256": "9188d329ad706bc2a3f6af15159ad65b01aa56530c52fe329fe760c7bc782e0d",
+  "memory_mode": "adaptive",
+  "memory_scope": "same_normalized_subject",
+  "model_calls_sha256": "546e0bcf6c554ef188bc5f704cbe7c97df7b232b77603e0fa759a0f9f0bed055",
+  "model_digest": "357c53fb659c5076de1d65ccb0b397446227b71a42be9d1603d46168015c9e4b",
+  "model_id": "qwen2.5:3b",
+  "provider_kind": "ollama",
+  "run_id": "0ee746a3-47fd-4491-a26c-2ed88a06cc78",
+  "runtime_source_sha256": {
+    "bean/creativity/artifacts.py": "75ecd6144617841df37bdbcb2a1696ba25ac22c0de959e148f6094def413c26f",
+    "bean/creativity/sketch_lab.py": "67bdc1d83f9e0d3c2e62ee0c456d8ef4dff72f3bdf44040c366871c01bd70e27",
+    "bean/voice/ollama.py": "3f852e850e998767f43bd1c0842852c3562aecfce5152d8b8081e8a6ac8d19ee",
+    "scripts/build_bean_draw_gallery.py": "34528fefada9bf6e87784cc7563cd7170f20cd7b91ea0d44c9e38ac25d340d03"
+  },
+  "schema": "bean.draw.run.v1",
+  "seed": null,
+  "selected_attempt": 2,
+  "selection_reason": "尽管之前的尝试由于线条超出画布边界而失败，第二个尝试使用了仅允许的3个基本图形元素来创建一个明确的、具有飞行特质的龙的形象。这个尝试保持在了画布内，并且能够被清晰识别为一个有趣的飞龙图像。",
+  "selection_state": "model_selected_from_recorded_evidence",
+  "source_git_sha": "e08d407a1671024d1bed92c93d46182fb1e955eb",
+  "state": "host_reported_not_satisfactory",
+  "subject": "A whimsical flying dragon",
+  "subject_source": "human",
+  "task_ref": "bean-draw-practice-v1-32941e17e74748cab2e46b6387aecffb",
+  "weights_updated": false
+}

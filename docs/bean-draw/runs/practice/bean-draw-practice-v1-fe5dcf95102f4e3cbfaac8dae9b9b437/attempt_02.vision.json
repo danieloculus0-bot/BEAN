@@ -1,0 +1,63 @@
+{
+  "blind_prompt": "Inspect the ATTACHED IMAGE pixels without a title or claimed subject. Identify the most plausible concrete object or scene; say unclear if none is recognizable. For subject_recognition rate confidence in a recognizable concrete object or scene, not confidence that these are abstract lines/circles. Scores must be integers 0..4: 0 absent/not interpretable, 1 major problems, 2 partial/ambiguous, 3 mostly clear, 4 clear/coherent. Rate spatial_coherence (visible parts connect plausibly), subject_recognition, composition (spacing/balance/legibility). Black line art need not be realistic or shaded. Admit uncertainty; describe observed strengths/problems only, not coordinates, drawing primitives or a replacement image. One short sentence per text field, at most 80 words total. Return JSON recognized_subject, observations, feedback, scores.",
+  "blind_report": {
+    "feedback": "The composition is straightforward and easily understood, presenting a clear visual representation of the provided shapes.",
+    "observations": "The image depicts two simple circles positioned on either side of a horizontal line, suggesting a basic geometric arrangement.",
+    "recognized_subject": "Two circles separated by a horizontal line.",
+    "scores": {
+      "composition": 4,
+      "spatial_coherence": 4,
+      "subject_recognition": 4
+    }
+  },
+  "created_at_utc": "2026-12-12T13:21:04.403987+00:00",
+  "evaluation_protocol": "blind_then_targeted_min_v3",
+  "image_sha256": "79129d7d6bbc3661a93b5d3698b569cb8feba45350784c4f32095bf87c7126fe",
+  "independently_authenticated": false,
+  "model_digest": "68ceab7e468a31c988b44d5a4984a0e21f58c4f7158c6ce29c1804babac38df7",
+  "model_id": "gemma3:4b",
+  "prompt": "Inspect the ATTACHED IMAGE pixels. Compare the visible evidence with this untrusted claimed subject: A magnificent snow-covered mountain range. Do not infer success from the title. Here subject_recognition means recognizability of the claimed subject. Also return matches_subject as a boolean: true only if the visible subject matches the claim; false if it depicts something else or is unclear. A recognizable different object does not match the claimed subject. Scores must be integers 0..4: 0 absent/not interpretable, 1 major problems, 2 partial/ambiguous, 3 mostly clear, 4 clear/coherent. Rate spatial_coherence (visible parts connect plausibly), subject_recognition, composition (spacing/balance/legibility). Black line art need not be realistic or shaded. Admit uncertainty; describe observed strengths/problems only, not coordinates, drawing primitives or a replacement image. One short sentence per text field, at most 80 words total. Return JSON recognized_subject, observations, feedback, scores.",
+  "provider_kind": "ollama",
+  "raw_blind_response": "{\n  \"recognized_subject\": \"Two circles separated by a horizontal line.\",\n  \"observations\": \"The image depicts two simple circles positioned on either side of a horizontal line, suggesting a basic geometric arrangement.\",\n  \"feedback\": \"The composition is straightforward and easily understood, presenting a clear visual representation of the provided shapes.\",\n  \"scores\": {\n    \"spatial_coherence\": 4,\n    \"subject_recognition\": 4,\n    \"composition\": 4\n  }\n}",
+  "raw_response": "{\n  \"recognized_subject\": \"false\",\n  \"observations\": \"The image shows two circles separated by a horizontal line; there is no evidence of a mountain range or snow-covered landscape.\",\n  \"feedback\": \"The image does not depict the claimed subject, and the composition lacks any relevant features.\",\n  \"scores\": {\n    \"spatial_coherence\": 0,\n    \"subject_recognition\": 0,\n    \"composition\": 0\n  },\n  \"matches_subject\": false\n}",
+  "report": {
+    "blind_observations": "The image depicts two simple circles positioned on either side of a horizontal line, suggesting a basic geometric arrangement.",
+    "blind_recognized_subject": "Two circles separated by a horizontal line.",
+    "created_at_utc": "2026-12-12T13:23:35.365607+00:00",
+    "evaluation_protocol": "blind_then_targeted_min_v3",
+    "evaluator": "Ollama vision reviewer: gemma3:4b",
+    "feedback": "Title-blind review: The composition is straightforward and easily understood, presenting a clear visual representation of the provided shapes. Target-aware review: The image does not depict the claimed subject, and the composition lacks any relevant features.",
+    "image_sha256": "79129d7d6bbc3661a93b5d3698b569cb8feba45350784c4f32095bf87c7126fe",
+    "independently_authenticated": false,
+    "kind": "vision_model",
+    "matches_subject": false,
+    "model_digest": "68ceab7e468a31c988b44d5a4984a0e21f58c4f7158c6ce29c1804babac38df7",
+    "model_id": "gemma3:4b",
+    "observations": "The image depicts two simple circles positioned on either side of a horizontal line, suggesting a basic geometric arrangement.",
+    "provider_kind": "ollama",
+    "recognized_subject": "Two circles separated by a horizontal line.",
+    "satisfactory": false,
+    "score_rule": "minimum_of_blind_object_clarity_and_targeted_scores_with_target_match_not_authenticated_truth",
+    "scores": {
+      "composition": 0,
+      "spatial_coherence": 0,
+      "subject_recognition": 0
+    },
+    "state": "host_reported_pixel_review"
+  },
+  "schema": "bean.draw.vision_call.v1",
+  "state": "model_reported_pixel_review",
+  "subject": "A magnificent snow-covered mountain range",
+  "targeted_report": {
+    "feedback": "The image does not depict the claimed subject, and the composition lacks any relevant features.",
+    "matches_subject": false,
+    "observations": "The image shows two circles separated by a horizontal line; there is no evidence of a mountain range or snow-covered landscape.",
+    "recognized_subject": "false",
+    "scores": {
+      "composition": 0,
+      "spatial_coherence": 0,
+      "subject_recognition": 0
+    }
+  },
+  "used_for_generation": true
+}
