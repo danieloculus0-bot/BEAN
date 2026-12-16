@@ -1,0 +1,429 @@
+"""Self-knowledge: what BEAN has learned, folded back into who BEAN is.
+
+History (see docs/BEAN_SELF_KNOWLEDGE.md): June-July 2026 built the brain -
+Memory Core ("nothing is deleted, everything is logged"), Self/World Model,
+Autobiography, Uncertainty Garden, Brain 0.13 hypothesis discipline. October-
+December built learning - SpongeTD, ExperienceCycle, transfer gates, neural
+learning, method selection - each in its own SHA-chained journal. None of the
+learning modules wrote to the event spine, and the self-model kept describing
+BEAN from June tables. BEAN could learn, but it could not know that it had.
+
+This module closes that gap without a new memory system:
+
+* **Read** every learning journal read-only (SQLite ``mode=ro``), verifying each
+  SHA chain with the same digest rule as ``bean.optimization.autodev.Journal``.
+* **Translate** what they record into Brain 0.13's vocabulary: an evidence level
+  (observed ... contradicted) and an action permission, computed from counts and
+  intervals, never from wording.
+* **Remember** the result as ``self.*`` world claims (``ModelStore``: superseded,
+  never deleted, so the history of BEAN's beliefs about itself is kept), as
+  Brain 0.13 hypotheses with evidence links (``SpeculativeEngine``), and as
+  events on the canonical event spine - only when something actually changed.
+
+Everything reported is derived from records with a source reference. Absence of
+a source is reported as absence, not as incompetence. Host-attested outcomes in
+those journals are not independently verified here.
+"""
+from __future__ import annotations
+
+import hashlib
+import json
+import math
+import re
+import sqlite3
+from pathlib import Path
+
+from ..memory.event_logger import EventType, Severity, Source, log_event
+from ..world.claim import ClaimCategory, ClaimSource, make_claim
+from ..world.model_store import ModelStore
+
+SCHEMA = "bean.self_knowledge.v1"
+LEVEL_CONFIDENCE = {"observed": 0.95, "strongly_supported": 0.9, "supported": 0.75, "weakly_supported": 0.5,
+                    "speculative": 0.3, "hypothetical": 0.25, "unknown": 0.2, "contradicted": 0.1}
+
+INDEX_SCHEMA = """
+CREATE TABLE IF NOT EXISTS self_knowledge_index (
+    key TEXT PRIMARY KEY,
+    hypothesis_id TEXT NOT NULL,
+    evidence_level TEXT NOT NULL,
+    updated_at TEXT NOT NULL DEFAULT (datetime('now','utc'))
+);
+"""
+
+
+# ----------------------------------------------------------------- reading
+def _canonical(value):
+    return json.dumps(value, sort_keys=True, separators=(",", ":"), allow_nan=False).encode()
+
+
+def read_journal(path):
+    """Read an autodev Journal without writing to it; verify its SHA chain.
+
+    Returns {"status": "absent"|"verified", "events": [...], "tip": str}.
+    Raises ValueError on a broken chain (tampering is never silently ignored).
+    """
+    p = Path(path)
+    if not p.exists():
+        return {"status": "absent", "events": [], "tip": None, "path": str(p)}
+    conn = sqlite3.connect(f"file:{p}?mode=ro", uri=True)
+    try:
+        has = conn.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='attempts'").fetchone()
+        if not has:
+            return {"status": "absent", "events": [], "tip": None, "path": str(p)}
+        prior, events = "GENESIS", []
+        for previous, payload, entry in conn.execute(
+                "SELECT previous_digest, payload, entry_digest FROM attempts ORDER BY id"):
+            body = json.loads(payload)
+            expected = hashlib.sha256(_canonical({"previous": prior, "payload": body})).hexdigest()
+            if expected != entry or previous != prior:
+                raise ValueError(f"altered or discontinuous learning journal: {p.name}")
+            events.append(body)
+            prior = expected
+        return {"status": "verified", "events": events, "tip": prior, "path": str(p)}
+    finally:
+        conn.close()
+
+
+def _ro(path, sql, params=()):
+    p = Path(path)
+    if not p.exists():
+        return None
+    conn = sqlite3.connect(f"file:{p}?mode=ro", uri=True)
+    try:
+        return conn.execute(sql, params).fetchall()
+    except sqlite3.OperationalError:
+        return None
+    finally:
+        conn.close()
+
+
+def wilson(successes, n, z=1.6449):
+    """90% Wilson interval for a success proportion."""
+    if n == 0:
+        return 0.0, 1.0
+    phat = successes / n
+    denom = 1 + z * z / n
+    centre = (phat + z * z / (2 * n)) / denom
+    half = z * math.sqrt(phat * (1 - phat) / n + z * z / (4 * n * n)) / denom
+    return max(0.0, centre - half), min(1.0, centre + half)
+
+
+def evidence_level(successes, n):
+    """Evidence for 'this works' from verified trials (pre-declared thresholds)."""
+    lo, hi = wilson(successes, n)
+    if n < 3:
+        return "speculative"
+    if hi < 0.5:
+        return "contradicted"
+    if lo >= 0.5 and n >= 30 and hi - lo <= 0.25:
+        return "strongly_supported"
+    if lo >= 0.5 and n >= 10:
+        return "supported"
+    return "weakly_supported"
+
+
+def _slug(text):
+    return re.sub(r"[^a-z0-9]+", "_", str(text).casefold()).strip("_")[:48] or "unnamed"
+
+
+# -------------------------------------------------------------- derivation
+class Finding(dict):
+    """One thing BEAN can say about itself, with its evidence."""
+
+
+def selector_findings(path):
+    j = read_journal(path)
+    if j["status"] == "absent":
+        return [], j
+    trials = [e for e in j["events"] if e.get("objective") == "bean.method_selection.trial.v1"]
+    by = {}
+    contradictions = set()
+    for e in trials:
+        if e["method"] == "ask" or e.get("correct") is None:
+            continue
+        k = (e["method"], e["family"])
+        row = by.setdefault(k, {"s": 0, "n": 0, "p": 0.0, "pn": 0})
+        row["n"] += 1
+        row["s"] += 1 if e["correct"] else 0
+        if e.get("predicted_p") is not None:
+            row["p"] += e["predicted_p"]
+            row["pn"] += 1
+        for c in e.get("conflicts_filed", []):
+            contradictions.add(tuple(c))
+    out = []
+    for (method, family), r in sorted(by.items()):
+        lo, hi = wilson(r["s"], r["n"])
+        level = "contradicted" if (method, family) in contradictions and hi < 0.75 else evidence_level(r["s"], r["n"])
+        rate = r["s"] / r["n"]
+        predicted = r["p"] / r["pn"] if r["pn"] else None
+        works = lo >= 0.5
+        # Selection bias, stated: a learner uses a method mostly where it expects it to work.
+        text = (f"Using {method} on {family} tasks succeeded in {r['s']} of {r['n']} verified trials "
+                f"(90% interval {lo:.2f}-{hi:.2f}), measured only in the situations where I chose it.")
+        if (method, family) in contradictions:
+            text += f" I trusted it more than that (mean prediction {predicted:.2f}); trust was formally contested."
+        out.append(Finding(key=f"self.competence.{_slug(method)}.{_slug(family)}",
+                           kind="competence", text=text, level=level,
+                           hypothesis=f"Using {method} on {family} tasks succeeds more often than not",
+                           value={"method": method, "family": family, "successes": r["s"], "trials": r["n"],
+                                  "rate": round(rate, 4), "interval_90": [round(lo, 4), round(hi, 4)],
+                                  "mean_predicted": None if predicted is None else round(predicted, 4),
+                                  "works": works, "measured_on": "situations where I chose this method"},
+                           source=f"selector:{Path(path).name}@{j['tip'][:16]}"))
+    # Calibration of BEAN's own pre-action predictions, judged prequentially against
+    # a running base rate (what it would have said knowing only its overall record).
+    sse, sse_base, n, seen_s, seen_n = 0.0, 0.0, 0, 0, 0
+    for e in trials:
+        if e["method"] == "ask" or e.get("correct") is None or e.get("predicted_p") is None:
+            continue
+        y = 1.0 if e["correct"] else 0.0
+        base = (seen_s + 1) / (seen_n + 2)
+        sse += (e["predicted_p"] - y) ** 2
+        sse_base += (base - y) ** 2
+        n += 1
+        seen_s += int(y)
+        seen_n += 1
+    if n:
+        brier, base_brier = sse / n, sse_base / n
+        better = brier < base_brier
+        out.append(Finding(key="self.calibration.method_selection", kind="calibration",
+                           text=(f"Before acting I predicted my own success {n} times. My Brier score was "
+                                 f"{brier:.3f} against {base_brier:.3f} for my running base rate: my "
+                                 f"self-predictions were {'better' if better else 'not better'} than knowing "
+                                 "only my overall record."),
+                           level=("supported" if better and n >= 30 else "weakly_supported" if better
+                                  else "contradicted" if n >= 30 else "speculative"),
+                           hypothesis="My predictions of my own success beat my base rate",
+                           value={"predictions": n, "brier": round(brier, 5), "base_rate_brier": round(base_brier, 5)},
+                           source=f"selector:{Path(path).name}@{j['tip'][:16]}"))
+    return out, j
+
+
+TRANSFER_LEVEL = {"accepted": "strongly_supported", "accepted_constant": "supported",
+                  "rejected": "contradicted", "inconclusive": "hypothetical"}
+
+
+def experience_findings(path):
+    j = read_journal(path)
+    if j["status"] == "absent":
+        return [], j
+    latest, episodes = {}, {}
+    for e in j["events"]:
+        if e.get("kind") == "transfer":
+            d = e["data"]
+            latest[(d["space"], d["target_family"])] = d
+        elif e.get("kind") == "episode":
+            d = e["data"]
+            k = d.get("space", "?")
+            row = episodes.setdefault(k, {"n": 0, "correct": 0})
+            row["n"] += 1
+            row["correct"] += 1 if (d.get("outcome") or {}).get("correct") else 0
+    out = []
+    for (space, family), d in sorted(latest.items()):
+        meaning = {"accepted": "transfers there as a learned distinction (beat every control and constant)",
+                   "accepted_constant": "is usable there but acts as a family-wide default, not a distinction",
+                   "rejected": "does not transfer there",
+                   "inconclusive": "has not been shown either way there"}[d["decision"]]
+        out.append(Finding(key=f"self.lessons.{_slug(space)}.transfer.{_slug(family)}", kind="transfer",
+                           text=f"My lesson '{space}' {meaning}: {d['reason']}.",
+                           level=TRANSFER_LEVEL[d["decision"]],
+                           hypothesis=f"My lesson '{space}' applies to {family}",
+                           value={"space": space, "family": family, "decision": d["decision"],
+                                  "selection_sha256": d.get("selection_sha256"), "audit_sha256": d.get("audit_sha256")},
+                           source=f"experience:{Path(path).name}@{j['tip'][:16]}"))
+    for space, r in sorted(episodes.items()):
+        out.append(Finding(key=f"self.lessons.{_slug(space)}.experience", kind="experience",
+                           text=f"I have {r['n']} recorded episodes in '{space}'; {r['correct']} were verified correct.",
+                           level="observed", hypothesis=None,
+                           value={"space": space, "episodes": r["n"], "correct": r["correct"]},
+                           source=f"experience:{Path(path).name}@{j['tip'][:16]}"))
+    return out, j
+
+
+def neural_findings(path):
+    j = read_journal(path)
+    if j["status"] == "absent":
+        return [], j
+    out = []
+    ck = [e for e in j["events"] if e.get("objective") == "bean.neural.recall.checkpoint.v2"]
+    ver = [e for e in j["events"] if e.get("objective") == "bean.neural.verification.v2" and e.get("kind") == "recall"]
+    decisions = _ro(path, "SELECT decision FROM neural_decisions_v2 WHERE kind='recall' ORDER BY id") or []
+    if ck or decisions:
+        digest = ck[-1]["weight_digest"] if ck else None
+        verified = bool(digest and any(v["weight_digest"] == digest and v["passed"] for v in ver))
+        names = [d[0] for d in decisions]
+        level = "strongly_supported" if verified else "supported" if digest else "hypothetical"
+        text = (("My learned recall is verified by an independent final evaluation." if verified else
+                 "My learned recall passed my promotion gate (full-store, held-out) but has no independent "
+                 "final verification yet." if digest else "I have no consolidated learned recall model."))
+        text += f" Recall sleep decisions so far: {names.count('promoted')} promoted, " \
+                f"{sum(n.startswith('rejected') for n in names)} rejected, " \
+                f"{sum(n.startswith('insufficient') for n in names)} insufficient evidence."
+        out.append(Finding(key="self.neural.recall", kind="neural", text=text, level=level,
+                           hypothesis="My learned recall beats lexical recall",
+                           value={"weight_digest": digest, "verified": verified, "decisions": names},
+                           source=f"neural:{Path(path).name}@{j['tip'][:16]}"))
+    return out, j
+
+
+def ledger_findings(path):
+    p = Path(path)
+    if not p.exists():
+        return [], {"status": "absent", "path": str(p), "tip": None}
+    rows = [json.loads(line) for line in p.read_text(encoding="utf-8").splitlines() if line.strip()]
+    digest = hashlib.sha256(p.read_bytes()).hexdigest()
+    statuses = {}
+    for r in rows:
+        statuses[r["status"]] = statuses.get(r["status"], 0) + 1
+    causal = [r["lesson_id"] for r in rows if r.get("causal_learning_demonstrated")]
+    text = (f"My research ledger records {len(rows)} lessons ({', '.join(f'{k}: {v}' for k, v in sorted(statuses.items()))}). "
+            + (f"{len(causal)} meet the ledger's causal-learning proof contract ({', '.join(causal)})."
+               if causal else "None yet meets the ledger's causal-learning proof contract."))
+    return [Finding(key="self.research.lessons", kind="ledger", text=text, level="observed", hypothesis=None,
+                    value={"lessons": len(rows), "statuses": statuses, "causal": causal},
+                    source=f"ledger:{p.name}@{digest[:16]}")], {"status": "verified", "path": str(p), "tip": digest}
+
+
+READERS = {"selector": selector_findings, "experience": experience_findings,
+           "neural": neural_findings, "ledger": ledger_findings}
+
+
+# ------------------------------------------------------------------ engine
+class SelfKnowledge:
+    """Fold verified learning records into BEAN's self-model, hypotheses and event spine."""
+
+    def __init__(self, sources: dict, *, model_store=None, speculation_conn=None):
+        unknown = set(sources) - set(READERS)
+        if unknown:
+            raise ValueError(f"unknown self-knowledge sources: {sorted(unknown)}")
+        self.sources = {k: str(v) for k, v in sources.items() if v}
+        self.models = model_store or ModelStore()
+        from ..memory.store import get_store
+        self._conn = speculation_conn or get_store()._conn()
+        self._conn.executescript(INDEX_SCHEMA)
+        self._conn.commit()
+
+    def gather(self):
+        findings, sources = [], {}
+        for name, path in sorted(self.sources.items()):
+            try:
+                found, meta = READERS[name](path)
+            except ValueError as exc:  # broken chain: report, never use
+                sources[name] = {"status": "rejected", "reason": str(exc), "path": path}
+                continue
+            sources[name] = {k: meta.get(k) for k in ("status", "tip", "path")}
+            findings.extend(found)
+        return findings, sources
+
+    def _summary(self, findings, sources):
+        levels = {}
+        for f in findings:
+            levels[f["level"]] = levels.get(f["level"], 0) + 1
+        works = [f["value"]["method"] + "@" + f["value"]["family"] for f in findings
+                 if f["kind"] == "competence" and f["level"] in ("supported", "strongly_supported")]
+        fails = [f["value"]["method"] + "@" + f["value"]["family"] for f in findings
+                 if f["kind"] == "competence" and f["level"] == "contradicted"]
+        absent = sorted(k for k, v in sources.items() if v["status"] != "verified")
+        text = (f"I hold {len(findings)} evidence-backed beliefs about my own learning "
+                f"({', '.join(f'{k}: {v}' for k, v in sorted(levels.items())) or 'none'}). "
+                f"Methods I can rely on: {', '.join(works) or 'none established'}. "
+                f"Methods shown not to work where I tried them: {', '.join(fails) or 'none'}."
+                + (f" Sources I could not read: {', '.join(absent)}." if absent else ""))
+        return Finding(key="self.knowledge.summary", kind="summary", text=text, level="observed", hypothesis=None,
+                       value={"levels": levels, "reliable": works, "unreliable": fails,
+                              "sources": {k: v["status"] for k, v in sources.items()}},
+                       source="self_knowledge:" + hashlib.sha256(_canonical(
+                           sorted((k, v.get("tip")) for k, v in sources.items())).decode().encode()).hexdigest()[:16])
+
+    def sync(self, session_uuid):
+        """Bring self-claims, hypotheses and the event spine up to date. Idempotent."""
+        findings, sources = self.gather()
+        findings.append(self._summary(findings, sources))
+        changed, events = [], 0
+        for f in findings:
+            prior = self.models.get_active(f["key"])
+            prior_value = prior.parsed_value() if prior else None
+            if prior and prior.content == f["text"] and prior_value == f["value"]:
+                continue
+            claim = make_claim(f["key"], f["text"],
+                               ClaimCategory.UNCERTAINTY if f["level"] in ("contradicted", "speculative", "hypothetical")
+                               else ClaimCategory.SELF,
+                               ClaimSource.INFERENCE if f["kind"] in ("competence", "calibration") else ClaimSource.EVENT_LOG,
+                               LEVEL_CONFIDENCE[f["level"]], f["value"], source_ref=f["source"],
+                               evidence=[f["source"]], notes=f"evidence_level={f['level']}")
+            self.models.save(claim)
+            hyp = self._mirror_hypothesis(session_uuid, f) if f.get("hypothesis") else None
+            prior_level = (prior.notes or "").replace("evidence_level=", "") if prior else None
+            etype = (EventType.FACT_LEARNED if prior is None else
+                     EventType.CAPABILITY_CHANGE if f["kind"] == "competence" and prior_level != f["level"]
+                     else EventType.SELF_MODEL_UPDATE)
+            severity = Severity.WARN if f["level"] == "contradicted" and prior_level != "contradicted" else Severity.INFO
+            log_event(session_uuid, etype, f["text"][:500], Source.SYSTEM, subtype="self_knowledge",
+                      data={"schema": SCHEMA, "key": f["key"], "evidence_level": f["level"],
+                            "previous_level": prior_level, "value": f["value"], "source_ref": f["source"],
+                            "hypothesis_id": hyp, "claim_id": claim.claim_id}, severity=severity)
+            events += 1
+            changed.append({"key": f["key"], "level": f["level"], "previous_level": prior_level})
+        return {"schema": SCHEMA, "findings": len(findings), "changed": changed, "events_logged": events,
+                "sources": sources}
+
+    def _mirror_hypothesis(self, session_uuid, f):
+        """Keep a Brain 0.13 hypothesis in step with the evidence for this self-claim."""
+        from ..speculation.speculative_engine import SpeculativeEngine
+        engine = SpeculativeEngine(self._conn)
+        row = self._conn.execute("SELECT hypothesis_id, evidence_level FROM self_knowledge_index WHERE key=?",
+                                 (f["key"],)).fetchone()
+        if row is None:
+            hid = engine.create_hypothesis(session_uuid, f["hypothesis"], claim_type="hypothesis",
+                                           evidence_level="hypothetical", confidence=0.3,
+                                           source="self_knowledge")["hypothesis_id"]
+            previous = None
+        else:
+            hid, previous = row[0], row[1]
+        if previous != f["level"]:
+            ref = [{"source_type": "learning_journal", "source_id": f["source"], "note": f["text"][:200]}]
+            engine.promote_or_demote_hypothesis(
+                hid, evidence_level=f["level"], confidence=LEVEL_CONFIDENCE[f["level"]],
+                supporting=ref if f["level"] != "contradicted" else (),
+                contradicting=ref if f["level"] == "contradicted" else (), reviewer="self_knowledge")
+            self._conn.execute("INSERT OR REPLACE INTO self_knowledge_index(key, hypothesis_id, evidence_level)"
+                               " VALUES (?,?,?)", (f["key"], hid, f["level"]))
+            self._conn.commit()
+        return hid
+
+    # ------------------------------------------------------------ asking
+    def query(self, topic=""):
+        """What do I know about ``topic``? Grouped by how well it is supported."""
+        words = [w for w in re.findall(r"[a-z0-9]+", topic.casefold()) if len(w) > 2]
+        groups = {"established": [], "supported": [], "uncertain": [], "contradicted": []}
+        for claim in self.models.get_all_active():
+            if not claim.key.startswith(("self.competence", "self.lessons", "self.neural", "self.calibration",
+                                         "self.research", "self.knowledge")):
+                continue
+            hay = (claim.key + " " + claim.content).casefold()
+            if words and not all(w in hay for w in words):
+                continue
+            level = (claim.notes or "").replace("evidence_level=", "")
+            bucket = ("contradicted" if level == "contradicted" else
+                      "established" if level in ("observed", "strongly_supported") else
+                      "supported" if level == "supported" else "uncertain")
+            groups[bucket].append({"key": claim.key, "belief": claim.content, "evidence_level": level,
+                                   "source_ref": claim.source_ref})
+        found = sum(len(v) for v in groups.values())
+        return {"schema": SCHEMA, "topic": topic, "beliefs": groups,
+                "answer": (f"I have {found} recorded belief(s) about this." if found else
+                           "I have no recorded evidence about this. I do not know.")}
+
+    def history(self, key):
+        """Every version of one self-belief, oldest first (claims are superseded, never deleted)."""
+        from ..memory.store import get_store
+        rows = get_store().fetchall("SELECT content, confidence, notes, source_ref, created_at, active FROM world_claims"
+                                    " WHERE key=? ORDER BY id", (key,))
+        return [dict(r) for r in rows]
+
+
+def register_self_knowledge_handlers(inbox, engine, session_uuid_fn):
+    inbox.register("self_knowledge_sync", lambda msg, _: engine.sync(session_uuid_fn()))
+    inbox.register("self_knowledge_query", lambda msg, _: engine.query(**msg.args))
+    inbox.register("self_knowledge_history", lambda msg, _: engine.history(**msg.args))
+    return inbox

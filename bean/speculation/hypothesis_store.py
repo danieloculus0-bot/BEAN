@@ -111,3 +111,40 @@ def record_review(conn, hypothesis_id: str, reviewer="system", review_type="auto
 def count_by_status(conn):
     rows = conn.execute("SELECT status, COUNT(*) AS n FROM speculative_hypotheses GROUP BY status").fetchall()
     return {r["status"]: r["n"] for r in rows}
+
+
+def add_evidence_link(conn, hypothesis_id: str, source_type: str, source_id, polarity: str, note: str = "") -> str:
+    """Attach one piece of evidence (supporting or contradicting) to a hypothesis."""
+    if polarity not in ("supporting", "contradicting"):
+        raise ValueError("polarity must be supporting or contradicting")
+    if get_hypothesis(conn, hypothesis_id) is None:
+        raise ValueError("unknown hypothesis")
+    lid = f"evl_{uuid.uuid4().hex[:12]}"
+    conn.execute("INSERT INTO speculative_evidence_links (link_id, hypothesis_id, source_type, source_id, polarity, note)"
+                 " VALUES (?, ?, ?, ?, ?, ?)", (lid, hypothesis_id, source_type, source_id, polarity, note))
+    column = "supporting_evidence_json" if polarity == "supporting" else "contradicting_evidence_json"
+    current = json.loads(conn.execute(f"SELECT {column} FROM speculative_hypotheses WHERE hypothesis_id=?",
+                                      (hypothesis_id,)).fetchone()[0])
+    current.append({"source_type": source_type, "source_id": source_id, "note": note, "link_id": lid})
+    conn.execute(f"UPDATE speculative_hypotheses SET {column}=?, updated_at=datetime('now','utc') WHERE hypothesis_id=?",
+                 (json.dumps(current), hypothesis_id))
+    conn.commit()
+    return lid
+
+
+def evidence_links(conn, hypothesis_id: str) -> list:
+    rows = conn.execute("SELECT * FROM speculative_evidence_links WHERE hypothesis_id=? ORDER BY id",
+                        (hypothesis_id,)).fetchall()
+    return [dict(r) for r in rows]
+
+
+def set_epistemic_state(conn, hypothesis_id: str, *, evidence_level: str, action_permission: str, confidence: float,
+                        status: str):
+    if (evidence_level not in VALID_EVIDENCE_LEVELS or action_permission not in VALID_ACTION_PERMISSIONS
+            or status not in VALID_HYPOTHESIS_STATUSES):
+        raise ValueError("invalid hypothesis vocabulary")
+    conn.execute("UPDATE speculative_hypotheses SET evidence_level=?, action_permission=?, confidence=?, status=?,"
+                 " updated_at=datetime('now','utc') WHERE hypothesis_id=?",
+                 (evidence_level, action_permission, max(0.0, min(1.0, float(confidence))), status, hypothesis_id))
+    conn.commit()
+    return get_hypothesis(conn, hypothesis_id)

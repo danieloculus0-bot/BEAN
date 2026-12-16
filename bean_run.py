@@ -311,6 +311,29 @@ def main():
                                      claims_conn=lambda: get_store()._conn())
             ctx["neural_service"] = neural_service
 
+        # Self-knowledge: fold every configured learning journal back into
+        # BEAN's self-model, Brain 0.13 hypotheses and the canonical event
+        # spine (read-only, chain-verified, logged only on change).
+        from bean.cognition.self_knowledge import SelfKnowledge, register_self_knowledge_handlers
+        default_ledger = Path(__file__).resolve().parent / "research" / "learning_ledger.jsonl"
+        sk_sources = {
+            "selector": os.environ.get("BEAN_SELECTOR_DB"),
+            "experience": os.environ.get("BEAN_EXPERIENCE_DB"),
+            "neural": neural_db,
+            "ledger": os.environ.get("BEAN_RESEARCH_LEDGER") or (str(default_ledger) if default_ledger.exists() else None),
+        }
+        self_knowledge = SelfKnowledge({k: v for k, v in sk_sources.items() if v})
+        register_self_knowledge_handlers(inbox, self_knowledge, lambda: session_uuid)
+        ctx["self_knowledge"] = self_knowledge
+        try:
+            self_knowledge.sync(session_uuid)
+        except Exception as exc:  # never block boot on self-knowledge
+            log_event(session_uuid, EventType.WARNING, f"self-knowledge sync failed at boot: {exc}", Source.SYSTEM)
+        handlers.register(
+            "self_knowledge",
+            lambda tick, sid, c: self_knowledge.sync(sid),
+            interval=int(os.environ.get("BEAN_SELF_KNOWLEDGE_TICKS", "300")))
+
         # BEAN Core's owned reasoning path: generation, reflection, source-
         # linked memory, measured comparison and selected future decisions.
         # Separate SQLite from the Q learner; no automatic mock inference.

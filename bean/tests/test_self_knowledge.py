@@ -1,0 +1,176 @@
+"""Self-knowledge: BEAN's learning records become evidence-qualified beliefs about itself.
+
+All data synthetic. Uses the real MethodSelector journal, a real ExperienceCycle
+(SpongeTD + transfer audit), the repository's research ledger and the canonical
+memory store / world-claim / hypothesis tables.
+"""
+import random
+import sqlite3
+from pathlib import Path
+
+import pytest
+
+from bean.cognition.self_knowledge import SelfKnowledge, evidence_level, read_journal, wilson
+from bean.learning.method_selection import MethodSelector
+from bean.memory.identity import bootstrap_identity
+from bean.memory.session import begin_session
+from bean.memory.store import get_store, init_store
+from bean.speculation.hypothesis_store import get_hypothesis
+from bean.world.model_store import ModelStore
+from bean.world.self_model import SelfModel
+
+ROOT = Path(__file__).resolve().parents[2]
+COSTS = {"cheap": 0.0, "costly": 6.0, "ask": None}
+
+
+@pytest.fixture
+def core(tmp_path):
+    init_store(str(tmp_path / "bean.sqlite3"))
+    bootstrap_identity()
+    session = begin_session()
+    ModelStore()
+    yield tmp_path, session
+    get_store().close()
+
+
+def feed(sel, n, rule, family="f", start=0, seed=0):
+    rng = random.Random(seed)
+    for i in range(n):
+        ctx = {"easy": i % 2}
+        m, plan = sel.choose(ctx, COSTS, family=family, explore=True)
+        ok = None if m == "ask" else rule(m, ctx, rng)
+        cost = {"cheap": 1.0, "costly": 7.0, "ask": 1.0}[m]
+        sel.record(trial_id=f"{family}-{start + i}", context=ctx, method=m, family=family, correct=ok, cost=cost,
+                   reward=-cost if ok is None else (10.0 if ok else -20.0) - cost, predicted=plan)
+
+
+def events(kind=None):
+    rows = get_store().fetchall("SELECT event_type, severity, data FROM events WHERE subtype='self_knowledge'")
+    return [r for r in rows if kind is None or r["event_type"] == kind]
+
+
+def test_evidence_levels_are_computed_from_counts_not_words():
+    assert evidence_level(1, 2) == "speculative"
+    assert evidence_level(40, 40) == "strongly_supported"
+    assert evidence_level(9, 10) == "supported"
+    assert evidence_level(0, 12) == "contradicted"
+    assert evidence_level(5, 9) == "weakly_supported"
+    lo, hi = wilson(50, 100)
+    assert lo < 0.5 < hi
+
+
+def test_no_sources_means_i_do_not_know(core):
+    root, session = core
+    sk = SelfKnowledge({"selector": root / "missing.sqlite"})
+    report = sk.sync(session)
+    assert report["sources"]["selector"]["status"] == "absent"
+    assert sk.query("richardson")["answer"].endswith("I do not know.")
+    summary = ModelStore().get_active("self.knowledge.summary")
+    assert "could not read: selector" in summary.content
+
+
+def test_learning_becomes_self_belief_once_and_changes_are_versioned(core):
+    root, session = core
+    sel = MethodSelector(root / "sel.sqlite", court=False)
+    feed(sel, 120, lambda m, c, r: m == "costly" or bool(c["easy"]))
+    sel.close()
+    sk = SelfKnowledge({"selector": root / "sel.sqlite"})
+    first = sk.sync(session)
+    assert first["events_logged"] >= 2
+    claim = ModelStore().get_active("self.competence.costly.f")
+    assert claim is not None and "succeeded in" in claim.content
+    assert claim.notes.startswith("evidence_level=") and claim.source_ref.startswith("selector:sel.sqlite@")
+    # Idempotent: nothing new, nothing logged.
+    assert sk.sync(session)["events_logged"] == 0
+    # New experience changes the belief; the old version is kept.
+    sel = MethodSelector(root / "sel.sqlite", court=False)
+    feed(sel, 60, lambda m, c, r: m == "costly" or bool(c["easy"]), start=1000, seed=3)
+    sel.close()
+    again = sk.sync(session)
+    assert again["events_logged"] >= 1
+    versions = sk.history("self.competence.costly.f")
+    assert len(versions) == 2 and [v["active"] for v in versions] == [0, 1]
+    # The self-model, which used to know only June tables, now carries what was learned.
+    snap = SelfModel().snapshot()["claims"]
+    assert any(k.startswith("self.competence.") for k in snap)
+    assert any(k == "self.calibration.method_selection" for k in snap)
+
+
+def test_broken_trust_is_contradicted_logged_as_warning_and_forbidden_for_action(core):
+    root, session = core
+    sel = MethodSelector(root / "sel.sqlite", court=True)
+    feed(sel, 150, lambda m, c, r: m == "costly" or bool(c["easy"]))
+    feed(sel, 80, lambda m, c, r: m == "costly", family="g", start=5000, seed=1)
+    sel.close()
+    sk = SelfKnowledge({"selector": root / "sel.sqlite"})
+    sk.sync(session)
+    bad = ModelStore().get_active("self.competence.cheap.g")
+    assert bad is not None and bad.notes == "evidence_level=contradicted"
+    assert "trust was formally contested" in bad.content
+    hid = sk._conn.execute("SELECT hypothesis_id FROM self_knowledge_index WHERE key='self.competence.cheap.g'").fetchone()[0]
+    hyp = get_hypothesis(sk._conn, hid)
+    assert hyp["status"] == "contradicted" and hyp["action_permission"] == "forbidden_for_action"
+    assert hyp["contradicting_evidence"]
+    assert any(r["severity"] == "warn" for r in events())
+    ans = sk.query("cheap")
+    assert ans["beliefs"]["contradicted"] and "self.competence.cheap.g" in [b["key"] for b in ans["beliefs"]["contradicted"]]
+
+
+def test_tampered_journal_is_rejected_not_believed(core):
+    root, session = core
+    sel = MethodSelector(root / "sel.sqlite", court=False)
+    feed(sel, 20, lambda m, c, r: True)
+    sel.close()
+    db = sqlite3.connect(root / "sel.sqlite")
+    import json
+    payload = json.loads(db.execute("SELECT payload FROM attempts WHERE id=3").fetchone()[0])
+    payload["reward"] = 999.0  # rewrite history: a better outcome than what happened
+    db.execute("UPDATE attempts SET payload=? WHERE id=3", (json.dumps(payload, sort_keys=True, separators=(",", ":")),))
+    db.commit()
+    db.close()
+    with pytest.raises(ValueError):
+        read_journal(root / "sel.sqlite")
+    report = SelfKnowledge({"selector": root / "sel.sqlite"}).sync(session)
+    assert report["sources"]["selector"]["status"] == "rejected"
+    assert ModelStore().get_active("self.competence.cheap.f") is None
+
+
+def test_transfer_decisions_and_research_ledger_become_beliefs(core):
+    root, session = core
+    from bean.evaluation import universal_transfer_lab as lab
+    from bean.learning.experience_cycle import ExperienceCycle
+    from bean.runtime.ecosystem_tools import ToolRegistry
+    from bean.runtime.estimation_tools import register_estimation_tools
+    reg = ToolRegistry()
+    register_estimation_tools(reg)
+    cycle = ExperienceCycle(space=lab.SPACE, actions=lab.ACTIONS, policy_path=str(root / "p.sqlite"),
+                            bank_path=str(root / "bank.sqlite"), registry=reg, safe_action="fine")
+    cycle.snapshot("before")
+    for t in lab.spatial_tasks(7, 160):
+        cycle.run(t, learn=True)
+    m, p = lab.math_tasks(7, 52), lab.periodic_tasks(7, 52)
+    cycle.transfer("math", probes=m[:12], holdouts=m[12:], frozen_snapshot="before")
+    cycle.transfer("periodic", probes=p[:12], holdouts=p[12:], frozen_snapshot="before")
+    cycle.close()
+    sk = SelfKnowledge({"experience": root / "bank.sqlite", "ledger": ROOT / "research" / "learning_ledger.jsonl"})
+    sk.sync(session)
+    store = ModelStore()
+    assert store.get_active("self.lessons.estimate_trust.transfer.math").notes == "evidence_level=strongly_supported"
+    assert store.get_active("self.lessons.estimate_trust.transfer.periodic").notes == "evidence_level=contradicted"
+    assert "160 recorded episodes" in store.get_active("self.lessons.estimate_trust.experience").content
+    assert "lessons" in store.get_active("self.research.lessons").content
+    established = sk.query("math")["beliefs"]["established"]
+    assert established and established[0]["source_ref"].startswith("experience:")
+
+
+def test_autobiography_tells_what_i_learned(core):
+    root, session = core
+    from bean.cognition.autobiography import AutobiographyEngine
+    sel = MethodSelector(root / "sel.sqlite", court=False)
+    feed(sel, 60, lambda m, c, r: m == "costly" or bool(c["easy"]))
+    sel.close()
+    SelfKnowledge({"selector": root / "sel.sqlite"}).sync(session)
+    entries = AutobiographyEngine().build_snapshot(session)
+    learned = [e for e in entries if e.entry_type.value == "capability_change"]
+    assert learned and any("verified trials" in e.content for e in learned)
+    assert all(any(x.startswith("event:") for x in e.evidence_refs) for e in learned)
