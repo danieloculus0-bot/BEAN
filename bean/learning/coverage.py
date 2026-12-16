@@ -67,6 +67,9 @@ MATRIX = (
     ("Method selector", "bean/learning/method_selection.py", "predict / select method / revise", RESEARCH,
      None, "predicts success and utility of each method (SpongeTD lesson, NeuralQ, deterministic tools, ask) "
      "before acting; journal-backed; Contradiction Court on broken trust; see Lab033"),
+    ("Self-knowledge", "bean/cognition/self_knowledge.py", "retain / recall / challenge (about itself)", INTEGRATED,
+     "bean_run.py", "reads every learning journal read-only (chain-verified) and keeps evidence-levelled self.* claims, "
+     "Brain 0.13 hypotheses and event-spine events in step; Lab036 measured its calibration"),
     ("Persistent research ledger", "research/learning_ledger.jsonl", "research history", RESEARCH,
      None, "the anticipatory persistent_ledger lives on experiment branches; its scoreboard itself says "
      "repeatability only, not independent learning progress"),

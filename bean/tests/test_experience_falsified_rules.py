@@ -30,7 +30,7 @@ class ExperienceFalsifiedRuleTests(unittest.TestCase):
         self.temp = tempfile.TemporaryDirectory()
         self.addCleanup(self.temp.cleanup)
         self.db = Path(self.temp.name) / "bean.sqlite3"
-        self.core = NativeReasoningService(self.db)
+        self.core = NativeReasoningService(self.db, refute_after=1)  # strict single-label mode (Dec 4 semantics)
         learned = self.core.learn_local(domain=DOMAIN, task_ref="dev", examples=TEACH,
                                         evidence_refs=["fixture:teach"])
         self.assertEqual(learned["operation"], "digit_desc")
@@ -98,7 +98,7 @@ class ExperienceFalsifiedRuleTests(unittest.TestCase):
         self.assertEqual(revised["origin"], "host_feedback_revision")
         # Restart: the revised rule, not the refuted one, decides.
         self.core.close()
-        self.core = NativeReasoningService(self.db)
+        self.core = NativeReasoningService(self.db, refute_after=1)  # strict single-label mode (Dec 4 semantics)
         unseen = self.ask("ORCHID-7 tags W2 V7 Y4")
         self.assertEqual(unseen["answer"], "VWY")
         self.assertEqual(unseen["rules_used"], [revised["rule_id"]])
@@ -157,3 +157,45 @@ class ExperienceFalsifiedRuleTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class SustainedContradictionTests(unittest.TestCase):
+    """Default refute_after=2: one stray label cannot silence a supported rule (Dec 16)."""
+
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temp.cleanup)
+        self.core = NativeReasoningService(Path(self.temp.name) / "bean.sqlite3")
+        self.core.learn_local(domain=DOMAIN, task_ref="dev", examples=TEACH, evidence_refs=["fixture:teach"])
+
+    def tearDown(self):
+        self.core.close()
+
+    def ask(self, q, domain=DOMAIN):
+        return self.core.reason_local(domain=domain, task_ref="t", query=q)
+
+    def report(self, out, expected):
+        return self.core.feedback(receipt_id=out["receipt_id"], expected=expected, evidence_refs=["fixture:x"],
+                                  adjustment_hypothesis="label")
+
+    def test_one_false_label_does_not_silence_the_rule(self):
+        for q, truth in [("ORCHID-7 tags A1 B7 C4", "BCA"), ("ORCHID-7 tags G9 H1 J5", "GJH")]:
+            self.report(self.ask(q), truth)
+        self.report(self.ask("ORCHID-7 tags D1 E5 F9"), "DEF")        # a single wrong label
+        after = self.ask("ORCHID-7 tags K2 L8 M5")
+        self.assertEqual(after["status"], "locally_solved")
+        self.assertEqual(after["answer"], "LMK")
+        self.assertEqual(after["refuted_rule_ids"], [])
+
+    def test_sustained_contradiction_refutes_and_revises(self):
+        self.core.learn_local(domain="gauge", task_ref="dev", evidence_refs=["fixture:g"], examples=GAUGE_MAX)
+        statuses = []
+        for q, truth in [("HARBOR-4 K=3 L=9 M=6", "K"), ("HARBOR-4 N=8 P=2 Q=5", "P"),
+                         ("HARBOR-4 R=1 S=7 T=4", "R"), ("HARBOR-4 A=5 B=1 C=9", "B")]:
+            out = self.ask(q, domain="gauge")
+            if out["status"] != "locally_solved":
+                statuses.append("abstained")
+                continue
+            statuses.append(self.report(out, truth)["rule_revision"]["status"])
+        self.assertIn("revised_local_rule", statuses)
+        self.assertEqual(self.ask("HARBOR-4 U=40 V=11 W=25", domain="gauge")["answer"], "V")

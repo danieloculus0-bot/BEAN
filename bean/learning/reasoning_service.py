@@ -66,11 +66,11 @@ def _model_response(model, query, context, *, json_object=False, schema=None):
 class NativeReasoningService:
     """Unified callable Core surface: generate, remember, evaluate, decide."""
 
-    def __init__(self, path, *, model=None):
+    def __init__(self, path, *, model=None, refute_after=2):
         self.path = Path(path)
         self.bank = ExperienceBank(self.path)
         self.skills = BEANReasoningSkills(self.bank)
-        self.local = LocalReasoner(self.bank)
+        self.local = LocalReasoner(self.bank, refute_after=refute_after)
         self.compositions = CompositionLearner(self.bank)
         self.model = model
         self.closed = False

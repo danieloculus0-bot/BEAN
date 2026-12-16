@@ -175,6 +175,12 @@ These experiments demonstrate task-family learning and reusable mechanisms, **no
 
 **AI contributors: [Read and acknowledge the BEAN activity gatekeeper](docs/AI_GATEKEEPER.md)** (also referenced by [`AGENTS.md`](AGENTS.md)). Check connected BEAN memory where available, inventory existing branches/PRs and their CI, and read the compressed ledger before designing or modifying anything. This is a context-and-evidence gate, not a new runtime behavioral filter.
 
+## BEAN knows what it has learned (December 16, 2026)
+
+**[How the learning half rejoined the brain](docs/BEAN_SELF_KNOWLEDGE.md)** | **[Lab036 pre-registration](experiments/self_knowledge/PREREGISTRATION.md)** | **[Lab036 result](experiments/self_knowledge/evidence/RESULT.md)**
+
+BEAN's June brain (memory spine, self-model, autobiography, Brain 0.13 hypothesis discipline) and its autumn learning systems were built apart: no learning module wrote to the event spine, and the self-model knew nothing BEAN had learned. `SelfKnowledge` now reads every learning journal (read-only, SHA-verified) and keeps evidence-levelled beliefs about BEAN's own competence, lessons, rules and calibration in the self-model, the hypothesis store, the event spine and the autobiography. In a pre-registered 10-seed test, after a restart, BEAN's predictions of its own success on new tasks beat its own base rate (9/10 seeds, AUC 0.82), while a shuffled-outcome twin never did; it is more uncertain where it has no experience, but still overconfident there. The two Brain 0.13 fixes pending since July have landed, and the Dec 4 rule-falsification work is merged with a repair: one false label no longer makes BEAN abstain on everything (0 → 2400 of 2400 correct). Synthetic tasks; not a consciousness claim.
+
 ## Learning integrity, method selection and longitudinal growth — Pass III (December 16, 2026)
 
 **[Pass III report](docs/BEAN_LEARNING_INTEGRITY_PASS_III_2026-12-16.md)** | **[Generated scoreboard](experiments/learning_integrity/evidence/SCOREBOARD.md)**

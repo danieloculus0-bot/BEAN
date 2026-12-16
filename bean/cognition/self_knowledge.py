@@ -266,6 +266,37 @@ def neural_findings(path):
     return out, j
 
 
+def reasoning_findings(path, refute_after=2):
+    """Native symbolic rules (procedural memory): taught-only, confirmed by experience, or refuted."""
+    j = read_journal(path)
+    if j["status"] == "absent":
+        return [], j
+    from ..learning.local_reasoner import LocalReasoner, _agreements, _refuted
+    reader = LocalReasoner(bank=None, refute_after=refute_after)
+    events = [{"kind": e.get("kind"), "data": e.get("data")} for e in j["events"] if e.get("kind")]
+    rules = [e["data"] for e in events if e["kind"] == "local_rule"]
+    out = []
+    for r in rules:
+        obs = reader.labeled_observations(r["domain"], r["grammar"], events)
+        agree = _agreements(r["grammar"], r["operation"], obs)
+        refuted = _refuted(r["grammar"], r["operation"], obs, refute_after)
+        n, s_ = len(agree), sum(agree)
+        level = "contradicted" if refuted else "hypothetical" if n == 0 else evidence_level(s_, n)
+        state = ("refuted by sustained contradiction in host feedback" if refuted else
+                 "taught but never tested by labelled experience" if n == 0 else
+                 f"agreed with {s_} of {n} labelled outcomes")
+        origin = r.get("origin", "teaching")
+        out.append(Finding(key=f"self.skills.rule.{_slug(r['domain'])}.{_slug(r['grammar'])}.{r['rule_id'][:10]}",
+                           kind="rule", text=(f"My native rule '{r['operation']}' for {r['domain']} ({r['grammar']}, "
+                                              f"from {origin}) is {state}."),
+                           level=level, hypothesis=f"Rule '{r['operation']}' answers {r['domain']} {r['grammar']} questions",
+                           value={"domain": r["domain"], "grammar": r["grammar"], "operation": r["operation"],
+                                  "rule_id": r["rule_id"], "labelled": n, "agreed": s_, "refuted": refuted,
+                                  "origin": origin, "refute_after": refute_after},
+                           source=f"reasoning:{Path(path).name}@{j['tip'][:16]}"))
+    return out, j
+
+
 def ledger_findings(path):
     p = Path(path)
     if not p.exists():
@@ -285,7 +316,7 @@ def ledger_findings(path):
 
 
 READERS = {"selector": selector_findings, "experience": experience_findings,
-           "neural": neural_findings, "ledger": ledger_findings}
+           "neural": neural_findings, "reasoning": reasoning_findings, "ledger": ledger_findings}
 
 
 # ------------------------------------------------------------------ engine
@@ -398,7 +429,7 @@ class SelfKnowledge:
         groups = {"established": [], "supported": [], "uncertain": [], "contradicted": []}
         for claim in self.models.get_all_active():
             if not claim.key.startswith(("self.competence", "self.lessons", "self.neural", "self.calibration",
-                                         "self.research", "self.knowledge")):
+                                         "self.research", "self.knowledge", "self.skills")):
                 continue
             hay = (claim.key + " " + claim.content).casefold()
             if words and not all(w in hay for w in words):

@@ -174,3 +174,28 @@ def test_autobiography_tells_what_i_learned(core):
     learned = [e for e in entries if e.entry_type.value == "capability_change"]
     assert learned and any("verified trials" in e.content for e in learned)
     assert all(any(x.startswith("event:") for x in e.evidence_refs) for e in learned)
+
+
+def test_native_rules_are_known_as_taught_confirmed_or_refuted(core):
+    root, session = core
+    from bean.learning.reasoning_service import NativeReasoningService
+    teach = [{"question": "ORCHID-7 tags A1 B7 C4", "answer": "BCA"},
+             {"question": "ORCHID-7 tags D5 E2 F9", "answer": "FDE"},
+             {"question": "ORCHID-7 tags G3 H8 J6", "answer": "HJG"}]
+    gauge = [{"question": "HARBOR-4 A=12 B=7 C=19", "answer": "C"},
+             {"question": "HARBOR-4 D=10 E=20 F=15", "answer": "E"},
+             {"question": "HARBOR-4 G=15 H=22 J=4", "answer": "H"}]
+    svc = NativeReasoningService(root / "reasoning.sqlite3")
+    svc.learn_local(domain="orchid", task_ref="dev", examples=teach, evidence_refs=["fixture:t"])
+    svc.learn_local(domain="harbor", task_ref="dev", examples=gauge, evidence_refs=["fixture:g"])
+    for q, truth in [("HARBOR-4 K=3 L=9 M=6", "K"), ("HARBOR-4 N=8 P=2 Q=5", "P"), ("HARBOR-4 R=1 S=7 T=4", "R")]:
+        out = svc.reason_local(domain="harbor", task_ref="t", query=q)
+        if out["status"] == "locally_solved":
+            svc.feedback(receipt_id=out["receipt_id"], expected=truth, evidence_refs=["fixture:o"],
+                         adjustment_hypothesis="world changed")
+    svc.close()
+    SelfKnowledge({"reasoning": root / "reasoning.sqlite3"}).sync(session)
+    rules = {c.parsed_value()["domain"] + "/" + c.parsed_value()["operation"]: c.notes
+             for c in ModelStore().get_all_active() if c.key.startswith("self.skills.rule.")}
+    assert rules["orchid/digit_desc"] == "evidence_level=hypothetical"        # taught, never tested
+    assert rules["harbor/maximum"] == "evidence_level=contradicted"           # refuted by experience

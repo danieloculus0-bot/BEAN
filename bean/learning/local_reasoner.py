@@ -69,24 +69,60 @@ def _solve(grammar, values, operation):
     raise ValueError("Unknown rule or unsupported even-sized median")
 
 
-def _consistent(grammar, operation, observations):
-    """True unless a host-labelled observation contradicts the operation.
+def _agreements(grammar, operation, observations):
+    """Per applicable labelled observation, in order: True if the operation agrees.
 
     An operation that is *inapplicable* to an observation (even-sized median)
     is neither supported nor refuted by it.
     """
+    out = []
     for row in observations:
         predicted = _solve(grammar, row["values"], operation)
-        if predicted is not None and predicted != row["expected"]:
-            return False
-    return True
+        if predicted is not None:
+            out.append(predicted == row["expected"])
+    return out
+
+
+def _consistent(grammar, operation, observations):
+    """Strict single-label rule: no host-labelled observation contradicts the operation."""
+    return all(_agreements(grammar, operation, observations))
+
+
+def _refuted(grammar, operation, observations, k):
+    """Sustained contradiction: >= k contradictions among the last 2k-1 applicable outcomes.
+
+    k=1 reproduces the strict rule. k>=2 means one stray (possibly false) host
+    label cannot silence a rule that experience otherwise supports - the
+    Dec 4 benchmark recorded that a single corrupted label made BEAN abstain on
+    every later question. A real change in the world still refutes after k
+    consistent contradictions.
+    """
+    if k == 1:
+        return not _consistent(grammar, operation, observations)
+    window = _agreements(grammar, operation, observations)[-(2 * k - 1):]
+    return sum(not ok for ok in window) >= k
+
+
+def _survives(grammar, operation, observations, k):
+    """May this operation answer or be (re)learned? No contradiction in its recent window.
+
+    k=1: never contradicted at all (strict). k>=2: no contradiction among the last
+    2k-1 applicable outcomes, so an old false label ages out instead of blocking
+    revision forever.
+    """
+    if k == 1:
+        return _consistent(grammar, operation, observations)
+    return all(_agreements(grammar, operation, observations)[-(2 * k - 1):])
 
 
 class LocalReasoner:
     """A deterministic local experimental reasoner sharing Core ExperienceBank."""
 
-    def __init__(self, bank):
+    def __init__(self, bank, *, refute_after=2):
+        if type(refute_after) is not int or not 1 <= refute_after <= 10:
+            raise ValueError("refute_after must be 1..10")
         self.bank = bank
+        self.k = refute_after
 
     def labeled_observations(self, domain, grammar, events=None):
         """Host-labelled outcomes for questions of this domain and grammar.
@@ -135,13 +171,13 @@ class LocalReasoner:
                  and e["data"]["domain"] == domain
                  and e["data"]["grammar"] == grammar]
         observations = self.labeled_observations(domain, grammar, events)
-        if not rules or any(_consistent(grammar, r["operation"], observations)
+        if not rules or any(not _refuted(grammar, r["operation"], observations, self.k)
                             for r in rules):
             return {"schema": VERSION, "status": "no_revision_needed",
                     "lesson_retained": False, "model_invoked": False}
         refuted = [r["rule_id"] for r in rules]
         survivors = [op for op in OPS[grammar]
-                     if _consistent(grammar, op, observations)]
+                     if _survives(grammar, op, observations, self.k)]
         distinct = {row["question"].casefold() for row in observations}
         base = {"schema": VERSION, "refuted_rule_ids": refuted,
                 "surviving_hypotheses": survivors,
@@ -213,7 +249,7 @@ class LocalReasoner:
         if experience:
             dev_viable = viable
             viable = [op for op in viable
-                      if _consistent(grammar, op, experience)]
+                      if not _refuted(grammar, op, experience, self.k)]
             if dev_viable and not viable:
                 return {"schema": VERSION, "status": "abstain",
                         "reason": "candidate_refuted_by_prior_experience",
@@ -279,7 +315,7 @@ class LocalReasoner:
             return self._abstain("no_learned_rule_in_domain")
         observations = self.labeled_observations(domain, grammar, events)
         active = [r for r in rules
-                  if _consistent(grammar, r["operation"], observations)]
+                  if not _refuted(grammar, r["operation"], observations, self.k)]
         refuted_ids = [r["rule_id"] for r in rules if r not in active]
         if not active:
             return self._version_space(domain, task_ref, question, grammar,
@@ -332,7 +368,7 @@ class LocalReasoner:
         rather than guess. Nothing is retained here; see revise().
         """
         survivors = [op for op in OPS[grammar]
-                     if _consistent(grammar, op, observations)]
+                     if _survives(grammar, op, observations, self.k)]
         predictions = {_solve(grammar, values, op) for op in survivors}
         if not survivors or None in predictions or len(predictions) != 1:
             result = self._abstain("retained_rules_refuted_by_host_feedback")

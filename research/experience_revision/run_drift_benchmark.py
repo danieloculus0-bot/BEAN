@@ -115,9 +115,14 @@ def main():
     ap.add_argument("--arm", required=True)
     ap.add_argument("--out", required=True)
     ap.add_argument("--seeds", type=int, default=30)
+    ap.add_argument("--refute-after", type=int, default=None,
+                    help="pass refute_after to NativeReasoningService (sources that support it)")
     a = ap.parse_args()
     sys.path.insert(0, str(Path(a.source).resolve()))
     from bean.learning.reasoning_service import NativeReasoningService
+    if a.refute_after is not None:
+        import functools
+        NativeReasoningService = functools.partial(NativeReasoningService, refute_after=a.refute_after)
     with open(a.out, "w") as fh:
         for condition in ("drift", "stationary", "false_label"):
             for grammar in ("tags", "gauge"):
