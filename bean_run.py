@@ -340,6 +340,19 @@ def main():
         self_knowledge = SelfKnowledge({k: v for k, v in sk_sources.items() if v}, selector=sk_selector,
                                        trust_model=sk_trust, self_correct=sk_selector is not None,
                                        generalize=sk_selector is not None, use_patterns=sk_selector is not None)
+        # The universal interface (ASK / TELL / KNOW) over THIS running Core: same store, same selector, same
+        # self-knowledge. Reachable through the CommandInbox (core_ask / core_tell / core_know, the transport
+        # the Bridge and EZ-FEA already use). For HTTP/MCP run `python -m bean.interface serve` on the same
+        # BEAN_CORE_HOME instead of a second live host.
+        if sk_selector is not None and os.environ.get("BEAN_CORE_INTERFACE") == "1":
+            from bean.interface import BeanCore
+            core_interface = BeanCore(home=Path(ctx["db_path"]).parent, core_db=ctx["db_path"],
+                                      selector_db=sk_sources["selector"],
+                                      attach_store=True, selector=sk_selector, self_knowledge=self_knowledge,
+                                      session_uuid=session_uuid)
+            inbox.register("core_ask", lambda msg, _: core_interface.ask(msg.sender, **msg.args))
+            inbox.register("core_tell", lambda msg, _: core_interface.tell(msg.sender, **msg.args))
+            inbox.register("core_know", lambda msg, _: core_interface.know(msg.sender, **msg.args))
         register_self_knowledge_handlers(inbox, self_knowledge, lambda: session_uuid)
         ctx["self_knowledge"] = self_knowledge
         try:
