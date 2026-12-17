@@ -1,0 +1,19 @@
+{
+  "P1": {
+    "mean_diff": 1.89,
+    "pass": true,
+    "seeds_better": 20
+  },
+  "P2": {
+    "mean_diff": 0.039,
+    "pass": true
+  },
+  "P3": {
+    "generalised_seeds": 20,
+    "lifted": 20,
+    "pass": true
+  },
+  "all_pass": true,
+  "generalised_before_family4_transfer_world": 20,
+  "seeds": 20
+}

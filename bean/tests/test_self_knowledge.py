@@ -432,6 +432,9 @@ def test_recurring_conclusions_become_wisdom_patterns_and_actions_repairs(core):
     sel.close()
 
 
+from bean.learning.method_selection import _key  # noqa: E402
+
+
 def test_a_source_wrong_in_two_families_is_distrusted_everywhere_until_it_proves_reliable(core):
     root, session = core
     path = root / "sel.sqlite"
@@ -446,9 +449,10 @@ def test_a_source_wrong_in_two_families_is_distrusted_everywhere_until_it_proves
     _force(sel, "c", [0] * 3, sources=["rater"] * 3)           # set aside at once in a new family
     assert sel.posterior("cheap", ctx, "c")["p_success"] == before
     _force(sel, "c", [1] * 20, sources=["rater", "checker2"] * 10, start=50)  # rater agrees here
+    counted = sum(sel.ctxfam[("cheap", _key(ctx), "c")])
     out = sk.sync(session)
     assert {"action": "trust_source", "source": "rater", "family": "c"} in out["actions"]
-    assert sel.posterior("cheap", ctx, "c")["p_success"] > before
+    assert sum(sel.ctxfam[("cheap", _key(ctx), "c")]) == counted + 13      # rater's 13 reports count again
     digest = sel.digest()
     sel.close()
     assert MethodSelector(path, court=False).digest() == digest
