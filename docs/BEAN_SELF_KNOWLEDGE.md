@@ -133,6 +133,12 @@ BEAN's invariants (`sentience_claimed=False`, no fake emotion) are unchanged.
 
 Cost: drift stream errors 60 → 121 while the change is confirmed. [Details](../research/experience_revision/2026-12-16/README.md).
 
+**Does use fix the overconfidence? (Lab037 exploratory, Lab038 pre-registered on fresh seeds.)** Working through
+never-trained families while recording outcomes, BEAN's self-prediction Brier after each family's 10th task fell
+to 0.151 against 0.353 for a frozen copy (10/10 fresh seeds). On the family where its favoured method always fails,
+a contradiction opened an Uncertainty Garden question by a median of the 5th task. Cost: +0.023 Brier on an easy
+family from exploration. [Lab038](../experiments/self_knowledge/evidence_lab038/README.md) · ledger LESSON-0017.
+
 ## 4. Still disconnected (measured, December 16)
 
 148 of 291 Core modules are reachable from `bean_run.py`. The rest are evaluation labs (expected) plus:

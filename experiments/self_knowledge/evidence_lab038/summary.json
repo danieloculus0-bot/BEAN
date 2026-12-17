@@ -1,0 +1,55 @@
+{
+  "after_task": 10,
+  "families": {
+    "ALL": {
+      "asked_online": 0.3508,
+      "brier_frozen": 0.3527,
+      "brier_online": 0.1509,
+      "seeds": 10,
+      "seeds_online_better_brier": 10,
+      "success_frozen": 0.3925,
+      "success_online": 0.46
+    },
+    "cad-undeclared": {
+      "asked_online": 0.04,
+      "brier_frozen": 0.2298,
+      "brier_online": 0.1768,
+      "seeds": 10,
+      "seeds_online_better_brier": 9,
+      "success_frozen": 0.6733,
+      "success_online": 0.6967
+    },
+    "fea": {
+      "asked_online": 0.02,
+      "brier_frozen": 0.0387,
+      "brier_online": 0.0618,
+      "seeds": 10,
+      "seeds_online_better_brier": 1,
+      "success_frozen": 0.8967,
+      "success_online": 0.92
+    },
+    "periodic": {
+      "asked_online": 0.4367,
+      "brier_frozen": 0.7598,
+      "brier_online": 0.2872,
+      "seeds": 10,
+      "seeds_online_better_brier": 10,
+      "success_frozen": 0.0,
+      "success_online": 0.2233
+    }
+  },
+  "uncertainty_question_opened": {
+    "cad-undeclared": {
+      "median_task": 13.5,
+      "seeds": 8
+    },
+    "periodic": {
+      "median_task": 5.0,
+      "seeds": 10
+    },
+    "tight-spatial": {
+      "median_task": 30.0,
+      "seeds": 2
+    }
+  }
+}
