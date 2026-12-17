@@ -40,7 +40,7 @@
             ],
             "minimum": 0
           },
-          "description": "method -> declared cost; the key 'ask' (value null) means asking a person"
+          "description": "method -> declared cost; the key 'ask' means escalating to a person, its value the cost of doing so (or null for 0)"
         },
         "stakes": {
           "type": "object",

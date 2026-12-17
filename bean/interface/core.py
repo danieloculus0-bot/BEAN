@@ -261,9 +261,9 @@ class BeanCore:
         opts = {}
         for m, c in options.items():
             m = ASK if m == ASK else _ident(m, "option")
-            if m != ASK and (isinstance(c, bool) or not isinstance(c, (int, float)) or c < 0):
+            if (m != ASK or c is not None) and (isinstance(c, bool) or not isinstance(c, (int, float)) or c < 0):
                 raise InterfaceError("invalid_field", f"cost of {m} must be a non-negative number")
-            opts[m] = None if m == ASK else float(c)
+            opts[m] = None if c is None else float(c)          # "ask": cost of escalating to a person (or null)
         stakes = stakes or {}
         win = float(stakes.get("success", self.selector.correct))
         lose = float(stakes.get("failure", self.selector.wrong))
@@ -275,7 +275,10 @@ class BeanCore:
                 self.selector.describe(kind, desc)
             plan = self.selector.predict(ctx, opts, family=kind)
             for m, info in plan["methods"].items():         # re-score with this decision's stakes
-                if m != ASK:
+                if m == ASK:
+                    info["cost"] = opts[ASK] or 0.0
+                    info["expected_utility"] = -info["cost"]
+                else:
                     info["expected_utility"] = info["p_success"] * win + (1 - info["p_success"]) * lose - info["cost"]
             best = max(plan["methods"], key=lambda m: (plan["methods"][m]["expected_utility"], -list(opts).index(m)))
             plan["best"] = best
@@ -284,7 +287,7 @@ class BeanCore:
                 sampled = {}
                 for m, info in plan["methods"].items():
                     if m == ASK:
-                        sampled[m] = 0.0
+                        sampled[m] = -(opts[ASK] or 0.0)
                     else:
                         p = self.selector.rng.betavariate(info["alpha"], info["beta"])
                         sampled[m] = p * win + (1 - p) * lose - info["cost"]
