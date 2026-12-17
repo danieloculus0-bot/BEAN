@@ -175,6 +175,18 @@ These experiments demonstrate task-family learning and reusable mechanisms, **no
 
 **AI contributors: [Read and acknowledge the BEAN activity gatekeeper](docs/AI_GATEKEEPER.md)** (also referenced by [`AGENTS.md`](AGENTS.md)). Check connected BEAN memory where available, inventory existing branches/PRs and their CI, and read the compressed ledger before designing or modifying anything. This is a context-and-evidence gate, not a new runtime behavioral filter.
 
+## One BEAN for every application: ASK, TELL, KNOW (December 17, 2026)
+
+**[BEAN Core Interface v1](docs/BEAN_CORE_INTERFACE.md)** | **[Lab049: EZ-FEA through the interface](experiments/core_interface/evidence/README.md)**
+
+Any authorized application (AXIOM, EZ CAD, EZ CAM, EZ FEA, Claude, ChatGPT, the Bridge) can now talk to the same persistent BEAN Core through Python, HTTP, the CLI, MCP or the existing CommandInbox:
+
+* **ASK** which method to use. BEAN answers with its confidence and reasons, and with what it needs: missing information, an independent check, an open investigation, or a chance to learn.
+* **TELL** what happened and who judged it. BEAN reports what it learned.
+* **KNOW** what BEAN believes, what it is waiting for, and the full trace of any decision.
+
+Every decision has a persistent id linking situation, prediction, choice, outcome, feedback source and learning, across restarts. In a pre-registered test, EZ-FEA's real solver asked BEAN how to mesh tapered bars and an independent closed-form check judged the results. After a server restart, BEAN beat a cold Core in 10/10 seeds and accepted no more wrong analyses. Quick start: `python -m bean.interface register-app <name>` then `python -m bean.interface serve`.
+
 ## BEAN knows what it has learned (December 16, 2026)
 
 **[How the learning half rejoined the brain](docs/BEAN_SELF_KNOWLEDGE.md)** | **[Lab036 pre-registration](experiments/self_knowledge/PREREGISTRATION.md)** | **[Lab036 result](experiments/self_knowledge/evidence/RESULT.md)**
