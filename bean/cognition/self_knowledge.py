@@ -170,6 +170,12 @@ def selector_findings(path):
     for (method, family), r in sorted(by.items()):
         lo, hi = wilson(r["s"], r["n"])
         level = "contradicted" if (method, family) in contradictions and hi < 0.75 else evidence_level(r["s"], r["n"])
+        series = _series_stats(r["seq"], r["src"], r["srcctx"])
+        probe = diagnose({"successes": r["s"], "trials": r["n"], **series})
+        # A belief is also contradicted when it stopped holding (worked, then failed) or when feedback
+        # sources disagree about the same situation, even if the overall record still looks good.
+        if probe["decisive"] and probe["option"] in (1, 2):
+            level = "contradicted"
         rate = r["s"] / r["n"]
         predicted = r["p"] / r["pn"] if r["pn"] else None
         works = lo >= 0.5
@@ -185,7 +191,7 @@ def selector_findings(path):
                                   "rate": round(rate, 4), "interval_90": [round(lo, 4), round(hi, 4)],
                                   "mean_predicted": None if predicted is None else round(predicted, 4),
                                   "works": works, "measured_on": "situations where I chose this method",
-                                  **_series_stats(r["seq"], r["src"], r["srcctx"])},
+                                  **series},
                            source=f"selector:{Path(path).name}@{j['tip'][:16]}"))
     # Calibration of BEAN's own pre-action predictions, judged prequentially against
     # a running base rate (what it would have said knowing only its overall record).
