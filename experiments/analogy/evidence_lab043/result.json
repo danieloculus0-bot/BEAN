@@ -1,0 +1,34 @@
+{
+  "G1": {
+    "mean_diff": 1.9167,
+    "pass": true,
+    "seeds_better": 16
+  },
+  "G2": {
+    "mean_diff": 1.9083,
+    "pass": true,
+    "seeds_better": 16
+  },
+  "G3": {
+    "null_mean_diff": 0.1917,
+    "pass": true
+  },
+  "all_pass": true,
+  "descriptions_judged_predictive": {
+    "descriptive": 17,
+    "null": 6
+  },
+  "relevant_features": {
+    "descriptive": {
+      "periodic": 13,
+      "tight": 10,
+      "vendor": 4
+    },
+    "null": {
+      "periodic": 3,
+      "tight": 3,
+      "vendor": 1
+    }
+  },
+  "seeds": 20
+}

@@ -1,0 +1,40 @@
+name: BEAN Core Interface (ASK/TELL/KNOW)
+
+on:
+  push:
+    paths: ["bean/interface/**", "bean/learning/method_selection.py", "bean/cognition/self_knowledge.py",
+            "integrations/ezfea/**", "integrations/chatgpt/server.py", "experiments/core_interface/**",
+            "bean_run.py", ".github/workflows/bean-core-interface.yml"]
+  pull_request:
+    paths: ["bean/interface/**", "bean/learning/method_selection.py", "bean/cognition/self_knowledge.py",
+            "integrations/ezfea/**", "integrations/chatgpt/server.py", "experiments/core_interface/**",
+            "bean_run.py", ".github/workflows/bean-core-interface.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  interface:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: danieloculus0-bot/EZ-FEA
+          ref: 544498b1d658bbded0e606a76f48d83cef6cf160
+          path: ez-fea
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m pip install pytest
+      - name: Interface tests (Python, HTTP, CLI, inbox)
+        run: python -m pytest bean/tests/test_core_interface.py -q -p no:cacheprovider
+      - name: EZ-FEA round trip through the interface (smoke, seed 99, not the pre-registered seeds)
+        env:
+          EZFEA_PATH: ${{ github.workspace }}/ez-fea
+        run: python experiments/core_interface/lab049_ezfea.py --seeds 99 --jobs 20 --output smoke_lab049

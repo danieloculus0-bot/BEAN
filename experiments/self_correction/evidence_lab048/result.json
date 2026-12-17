@@ -1,0 +1,27 @@
+{
+  "S1": {
+    "fading_not_vigilant": 20,
+    "pass": true,
+    "persistent_not_vigilant": 8
+  },
+  "S2": {
+    "fading_vigilant": 19,
+    "mean_diff": 1.6778,
+    "pass": true,
+    "seeds_better_than_none": 20
+  },
+  "S3": {
+    "pass": true,
+    "surprise_checks_families_9_12": {
+      "fading": 0.35,
+      "persistent": 7.8
+    }
+  },
+  "all_pass": true,
+  "seeds": 20,
+  "settled_world_mean_reward_families_4_12": {
+    "fading": 3.0009,
+    "none": 2.9991,
+    "persistent": 2.9949
+  }
+}

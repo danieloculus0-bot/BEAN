@@ -1,0 +1,169 @@
+{
+  "ez_fair_extractions": 341,
+  "null_shuffled_outcomes": {
+    "agreement_with_human_bit": null,
+    "best_constant_action": {
+      "beaten": false,
+      "means": {
+        "clarify": -5.75,
+        "proceed": -7.75
+      },
+      "paired": {
+        "constant": "clarify",
+        "lower_95": 0.0,
+        "mean_advantage": 0.0,
+        "n": 40
+      },
+      "refined": null
+    },
+    "certification": {
+      "decision": "inconclusive",
+      "holdout_means": null,
+      "probe_advantage": 0.0,
+      "reason": "probe tasks could not separate the lesson from no memory"
+    },
+    "certified": false,
+    "chosen": null,
+    "family": "info-standard-mixed",
+    "pool_size": 7,
+    "schema": "bean.state_refinement.v1",
+    "scores": [
+      {
+        "feature": null,
+        "selection_mean_reward": -0.9688
+      },
+      {
+        "feature": "review.discrepancies[].extractor.tooling=CALIPER",
+        "selection_mean_reward": -0.9688
+      },
+      {
+        "feature": "review.requirements[].text=2.000 \u00b1.010",
+        "selection_mean_reward": -0.9688
+      },
+      {
+        "feature": "review.requirements[].text=4.000 \u00b1.010",
+        "selection_mean_reward": -0.9688
+      },
+      {
+        "feature": "review.requirements[].text=5.000 \u00b1.010",
+        "selection_mean_reward": -0.9688
+      },
+      {
+        "feature": "review.requirements[].text=6.000 \u00b1.010",
+        "selection_mean_reward": -0.9688
+      },
+      {
+        "feature": "rfi.items[].proposed_resolution.basis=None",
+        "selection_mean_reward": -0.9688
+      },
+      {
+        "feature": "rfi.items[].proposed_resolution.citations[].delegated=True",
+        "selection_mean_reward": -0.9688
+      }
+    ],
+    "source_no_forgetting": {
+      "base": 8.25,
+      "held": true,
+      "refined": 8.25
+    },
+    "tied_with": [
+      "review.discrepancies[].extractor.tooling=CALIPER",
+      "review.requirements[].text=2.000 \u00b1.010",
+      "review.requirements[].text=4.000 \u00b1.010",
+      "review.requirements[].text=5.000 \u00b1.010",
+      "review.requirements[].text=6.000 \u00b1.010",
+      "rfi.items[].proposed_resolution.basis=None",
+      "rfi.items[].proposed_resolution.citations[].delegated=True"
+    ]
+  },
+  "real": {
+    "agreement_with_human_bit": 1.0,
+    "best_constant_action": {
+      "beaten": true,
+      "means": {
+        "clarify": -7.25,
+        "proceed": -6.25
+      },
+      "paired": {
+        "constant": "proceed",
+        "lower_95": 10.8204,
+        "mean_advantage": 14.4375,
+        "n": 40
+      },
+      "refined": 8.1875
+    },
+    "certification": {
+      "decision": "accepted",
+      "holdout_means": {
+        "experienced": 8.1875,
+        "frozen": -7.25,
+        "grammar_matched": -6.6875,
+        "no_memory": -7.25,
+        "strong": -7.25
+      },
+      "probe_advantage": 18.958333333333332,
+      "reason": "beat every control on held-out tasks"
+    },
+    "certified": true,
+    "chosen": "rfi.items[].proposed_resolution.citations[].delegated=True",
+    "family": "info-standard-mixed",
+    "pool_size": 7,
+    "random_candidate_control": {
+      "agreement_with_human_bit": 0.3654,
+      "decision": "inconclusive",
+      "feature": "review.requirements[].text=6.000 \u00b1.010",
+      "holdout_means": null
+    },
+    "schema": "bean.state_refinement.v1",
+    "scores": [
+      {
+        "feature": "rfi.items[].proposed_resolution.citations[].delegated=True",
+        "selection_mean_reward": 8.4583
+      },
+      {
+        "feature": "rfi.items[].proposed_resolution.basis=None",
+        "selection_mean_reward": 5.0208
+      },
+      {
+        "feature": "review.discrepancies[].extractor.tooling=CALIPER",
+        "selection_mean_reward": 0.4375
+      },
+      {
+        "feature": "review.requirements[].text=6.000 \u00b1.010",
+        "selection_mean_reward": -0.3438
+      },
+      {
+        "feature": "review.requirements[].text=2.000 \u00b1.010",
+        "selection_mean_reward": -0.7604
+      },
+      {
+        "feature": null,
+        "selection_mean_reward": -3.0
+      },
+      {
+        "feature": "review.requirements[].text=4.000 \u00b1.010",
+        "selection_mean_reward": -3.4167
+      },
+      {
+        "feature": "review.requirements[].text=5.000 \u00b1.010",
+        "selection_mean_reward": -5.2917
+      }
+    ],
+    "source_no_forgetting": {
+      "base": -5.5,
+      "held": true,
+      "refined": 8.25
+    },
+    "tied_with": []
+  },
+  "schema": "bean.state_discovery_lab.v1",
+  "seed": 31,
+  "toolbox_programs": [
+    "ez-cad",
+    "ez-cam",
+    "ez-fair",
+    "ez-fea",
+    "ezstimate",
+    "pm-tracker"
+  ]
+}

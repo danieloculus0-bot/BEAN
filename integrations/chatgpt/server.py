@@ -163,6 +163,69 @@ if LOCAL_MEMORY_ENABLED:
         return _local_memory_status()
 
 
+# Explicit opt-in: ASK / TELL / KNOW against the ONE persistent BEAN Core (real writes). Uses the running
+# Core server when BEAN_CORE_URL + BEAN_CORE_TOKEN are set (recommended), otherwise opens BEAN_CORE_HOME
+# directly. BEAN_MCP_APP_ID names this MCP client (e.g. "claude", "chatgpt"); it must be registered.
+CORE_INTERFACE_ENABLED = os.getenv("BEAN_CORE_INTERFACE_ENABLED", "0") == "1"
+if CORE_INTERFACE_ENABLED:
+    _MCP_APP = os.getenv("BEAN_MCP_APP_ID", "claude")
+    if os.getenv("BEAN_CORE_URL"):
+        from bean.interface.client import BeanClient as _BeanClient
+        _core_client = _BeanClient()
+
+        def _core(op, **body):
+            return getattr(_core_client, op)(**body)
+    else:
+        # BEAN Core's SQLite connections are per-thread: create and use it on ONE worker thread.
+        from concurrent.futures import ThreadPoolExecutor as _Pool
+        from bean.interface import BeanCore as _BeanCore
+        _core_thread = _Pool(max_workers=1, thread_name_prefix="bean-core")
+        _core_local = _core_thread.submit(_BeanCore).result()
+
+        def _core(op, **body):
+            return _core_thread.submit(lambda: getattr(_core_local, op)(_MCP_APP, **body)).result()
+
+    @mcp.tool(structured_output=True, annotations=ToolAnnotations(
+        title="BEAN: Ask which method to use", readOnlyHint=False,
+        destructiveHint=False, idempotentHint=False, openWorldHint=False,
+    ))
+    def bean_ask(task_kind: str, situation: dict[str, Any], options: dict[str, float | None],
+                 stakes: dict[str, float] | None = None, description: dict[str, Any] | None = None,
+                 explore: bool = True, request_ref: str | None = None) -> dict[str, Any]:
+        """Ask BEAN's persistent Core to choose among methods for a task, with confidence and reasons.
+
+        options maps method names to declared costs ("ask": null means asking a person). The answer has a
+        decision_id: report the result later with bean_tell so BEAN learns. BEAN may also list needs
+        (information it wants), investigations and learning opportunities. Never send secrets or customer data.
+        """
+        return _core("ask", task_kind=task_kind, situation=situation, options=options, stakes=stakes,
+                     description=description, explore=explore, request_ref=request_ref)
+
+    @mcp.tool(structured_output=True, annotations=ToolAnnotations(
+        title="BEAN: Tell the outcome of a decision", readOnlyHint=False,
+        destructiveHint=False, idempotentHint=True, openWorldHint=False,
+    ))
+    def bean_tell(decision_id: str, success: bool | None = None, source: str | None = None,
+                  shadow: dict[str, bool] | None = None, evidence_refs: list[str] | None = None,
+                  note: str | None = None) -> dict[str, Any]:
+        """Report what happened for a decision_id and who judged it; BEAN records and reports what it learned.
+
+        Only report outcomes actually observed or checked; say who checked them in source.
+        """
+        return _core("tell", decision_id=decision_id, success=success, source=source, shadow=shadow,
+                     evidence_refs=evidence_refs or [], note=note)
+
+    @mcp.tool(structured_output=True, annotations=ToolAnnotations(
+        title="BEAN: What do you know?", readOnlyHint=True,
+        destructiveHint=False, idempotentHint=True, openWorldHint=False,
+    ))
+    def bean_know(topic: str | None = None, decision_id: str | None = None) -> dict[str, Any]:
+        """BEAN's evidence-levelled beliefs about a topic, the full trace of a decision, or (no arguments) its
+        agenda: decisions awaiting outcomes, open questions and patterns it has noticed about itself."""
+        body = {k: v for k, v in (("topic", topic), ("decision_id", decision_id)) if v}
+        return _core("know", **body)
+
+
 def main() -> None:
     port_raw = os.getenv("BEAN_MCP_PORT", "8000")
     try:

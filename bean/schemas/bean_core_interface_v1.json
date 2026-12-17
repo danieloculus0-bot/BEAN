@@ -1,0 +1,235 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/danieloculus0-bot/BEAN/bean/schemas/bean_core_interface_v1.json",
+  "title": "BEAN Core Interface v1 (bean.core/1)",
+  "description": "ASK / TELL / KNOW requests to the one persistent BEAN Core. Responses carry interface='bean.core/1'. Additive fields may appear in later 1.x versions; removals or meaning changes require bean.core/2.",
+  "$defs": {
+    "AskRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "task_kind",
+        "situation",
+        "options"
+      ],
+      "properties": {
+        "task_kind": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_.:-]{1,80}$"
+        },
+        "situation": {
+          "type": "object",
+          "maxProperties": 32,
+          "additionalProperties": {
+            "type": [
+              "string",
+              "number",
+              "boolean",
+              "null"
+            ]
+          }
+        },
+        "options": {
+          "type": "object",
+          "minProperties": 1,
+          "maxProperties": 16,
+          "additionalProperties": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "description": "method -> declared cost; the key 'ask' means escalating to a person, its value the cost of doing so (or null for 0)"
+        },
+        "stakes": {
+          "type": "object",
+          "properties": {
+            "success": {
+              "type": "number"
+            },
+            "failure": {
+              "type": "number"
+            }
+          }
+        },
+        "description": {
+          "type": "object",
+          "maxProperties": 32,
+          "additionalProperties": {
+            "type": [
+              "string",
+              "number",
+              "boolean",
+              "null"
+            ]
+          }
+        },
+        "explore": {
+          "type": "boolean"
+        },
+        "request_ref": {
+          "type": "string",
+          "maxLength": 200
+        }
+      }
+    },
+    "AskResponse": {
+      "type": "object",
+      "required": [
+        "interface",
+        "decision_id",
+        "choice",
+        "alternatives",
+        "reasons",
+        "needs",
+        "investigations",
+        "learning_opportunities"
+      ],
+      "properties": {
+        "interface": {
+          "const": "bean.core/1"
+        },
+        "decision_id": {
+          "type": "string",
+          "pattern": "^dec_[0-9a-f]{24}$"
+        },
+        "choice": {
+          "type": "object",
+          "required": [
+            "method",
+            "expected_utility"
+          ]
+        },
+        "alternatives": {
+          "type": "array"
+        },
+        "reasons": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "needs": {
+          "type": "array",
+          "description": "information BEAN requests: missing_situation, describe_task_kind, answer_and_grades, independent_check"
+        },
+        "investigations": {
+          "type": "array",
+          "description": "open questions BEAN is pursuing in this kind of task"
+        },
+        "learning_opportunities": {
+          "type": "array",
+          "description": "few_outcomes, exploring"
+        }
+      }
+    },
+    "TellRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "decision_id"
+      ],
+      "properties": {
+        "decision_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_.:-]{1,80}$"
+        },
+        "success": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "source": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_.:-]{1,80}$"
+        },
+        "cost": {
+          "type": "number",
+          "minimum": 0
+        },
+        "shadow": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "boolean"
+          }
+        },
+        "evidence_refs": {
+          "type": "array",
+          "maxItems": 12,
+          "items": {
+            "type": "string",
+            "maxLength": 300
+          }
+        },
+        "note": {
+          "type": "string",
+          "maxLength": 500
+        }
+      }
+    },
+    "TellResponse": {
+      "type": "object",
+      "required": [
+        "interface",
+        "decision_id",
+        "recorded"
+      ],
+      "properties": {
+        "learning": {
+          "type": "object",
+          "description": "belief before/after, selector digests, journal tip, self-knowledge changes, actions"
+        },
+        "follow_up": {
+          "type": "object"
+        }
+      }
+    },
+    "KnowRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "topic": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "decision_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_.:-]{1,80}$"
+        }
+      },
+      "description": "no fields: agenda; topic: beliefs; decision_id: full decision trace"
+    },
+    "Error": {
+      "type": "object",
+      "required": [
+        "error"
+      ],
+      "properties": {
+        "error": {
+          "type": "object",
+          "required": [
+            "code",
+            "message"
+          ],
+          "properties": {
+            "code": {
+              "enum": [
+                "invalid_field",
+                "invalid_body",
+                "unauthorized_app",
+                "unknown_decision",
+                "not_found",
+                "too_large"
+              ]
+            },
+            "message": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    }
+  }
+}

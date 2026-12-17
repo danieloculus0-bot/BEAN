@@ -1,0 +1,22 @@
+{
+  "G1": {
+    "mean_diff": 0.55,
+    "pass": false,
+    "seeds_better": 8
+  },
+  "G2": {
+    "mean_diff": 1.1542,
+    "pass": false,
+    "seeds_better": 15
+  },
+  "G3": {
+    "null_mean_diff": 0.0042,
+    "pass": true
+  },
+  "all_pass": false,
+  "descriptions_judged_predictive": {
+    "descriptive": 6,
+    "null": 0
+  },
+  "seeds": 20
+}

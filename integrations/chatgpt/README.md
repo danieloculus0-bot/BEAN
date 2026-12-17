@@ -177,3 +177,11 @@ the actual Axiom source at a pinned commit and exercises the real Flask
 database and HTTP endpoints on both Windows and Linux. These results prove
 local integration only; no real-user authentication or ChatGPT deployment
 has been established.
+
+
+## ASK / TELL / KNOW against the persistent BEAN Core (opt-in, real writes)
+
+Set `BEAN_CORE_INTERFACE_ENABLED=1` and `BEAN_MCP_APP_ID` (a registered app, e.g. `claude`) to add the tools
+`bean_ask`, `bean_tell` and `bean_know`. Point them at the running Core server with `BEAN_CORE_URL` and
+`BEAN_CORE_TOKEN` (recommended), or at `BEAN_CORE_HOME`. See [docs/BEAN_CORE_INTERFACE.md](../../docs/BEAN_CORE_INTERFACE.md).
+Never enable this on a public host.

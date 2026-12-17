@@ -1,0 +1,21 @@
+{
+  "C1": {
+    "seeds_better": 10,
+    "mean_online": 0.1509,
+    "pass": true
+  },
+  "C2": {
+    "seeds_better": 10,
+    "pass": true
+  },
+  "C3": {
+    "seeds": 10,
+    "median_task": 5.0,
+    "pass": true
+  },
+  "C4": {
+    "fea_mean_delta": 0.0232,
+    "pass": true
+  },
+  "mean_frozen_all": 0.3527
+}

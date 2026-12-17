@@ -1,5 +1,11 @@
 # BEAN — Behavior Enabled Avatar Node
 
+## Founding learning principle
+
+**Maturity means accumulated judgment, not accumulated data.** BEAN must preserve relevant experience, learn from measured outcomes, challenge its earlier conclusions, and transfer qualified lessons to new contexts. Retain mistakes, uncertainty, corrections and counterexamples. Experience must improve future decisions, not merely inflate memory counts. AXIOM is one operational environment in which this principle can be tested; its humans-first QCDSM philosophy requires adaptation to people rather than forcing conformity for software convenience. This is an engineering objective, not a claim of consciousness or demonstrated general wisdom.
+
+See [experience-based judgment](docs/EXPERIENCE_BASED_JUDGMENT.md).
+
 ## Current build snapshot | November 24, 2026
 
 **The research is moving, and the evidence is public.** BEAN is a persistent, model-independent cognitive architecture with a working local Python Core, bounded reasoning and learning mechanisms, source-linked outcomes, and real local-model execution. It is not an AGI, a conscious system, or a fully autonomous general-purpose agent.
@@ -12,6 +18,17 @@
 | **Physical local inference** | Jetson Orin Nano Super executed local Qwen inference, logged cognition and recovered SQLite journal state. [On-device evidence](docs/JETSON_DEPLOYMENT_MILESTONE_2026-11-01.md). | The integrated vision, speech, face and motion system is not yet demonstrated end to end. |
 | **Reasoning quality controls** | Current main includes stricter fact-checking on real-model CPU smoke tests and a local [challenge preflight](docs/BEAN_CHALLENGE_PREFLIGHT.md) with persistent objections/overrides. | A test harness is not an independent reality checker; the challenge CLI is not universal host-enforced gating. |
 | **Persistent learning experiments** | Source contains tabular Q-learning, measured signed feedback, skill incubation, evidence-backed reasoning and frozen holdouts. [Learning guide](docs/BEAN_LEARNING_CORE_INTEGRATION_2026-10-22.md). | Bounded task performance is not demonstrated continual open-world learning or model-weight retraining. |
+
+## Development Pass II (December 8, 2026): one toolbox, one acceptance part, lessons carried into new workflows
+
+**Status: local runs green, not yet published or CI-verified at this head.** [Handoff and PR dependencies](docs/DEVELOPMENT_PASS_II_HANDOFF.md).
+
+| What | Verified record | What remains open |
+| --- | --- | --- |
+| **Portfolio as a toolbox** | 36 read-only operations from EZ-CAD, EZ-CAM, EZ-FEA, EZstimate, EZ-FAIR and PM Tracker, reached through their `axiom-capability/1` manifests; a registry defect that hid EZstimate's and EZ-FAIR's manifests is fixed. | EZ-PPAP (roadmap only) and EZ-Office (no headless manifest) are not callable. Companion manifest branches must merge. |
+| **Mounting-plate acceptance** | Executable tests: plate A becomes a reviewed package (EZ-FAIR → BEAN review → EZ-CAD → PM-aware routing → AXIOM method plan → EZstimate → inspection plan); plate B, a PO/drawing revision mismatch and an unrecognized note each stop at a traceable RFI on controlled letterhead, filed for human approval. [Details](docs/MANUFACTURING_ACCEPTANCE.md). | CAM programs, FAIR form, PPAP, shipping and PDM are manual or unavailable; real PDFs untested. |
+| **BEAN finds its own state distinctions** | When a lesson can't separate cases, BEAN proposes features from its own tool receipts, picks one by experience and certifies it on fresh tasks. On 6 of 6 seeds it found the exact distinction a person had added by hand (held-out 8.1–8.3 vs ≤ −4.75 for the best constant action); a shuffled-outcome null certified 0 of 6. [Lab](docs/STATE_DISCOVERY_LAB.md). | One lesson space and one constructed family; synthetic outcomes; where BEAN looks is still chosen by people. The existing transfer gate accepted noise on 2 of 6 null runs; a best-constant control is the next fix. |
+| **Lessons in unfamiliar workflows** | On 3 seeds, a lesson learned on curve length is certified on drilled-plate volume workflows (using EZ-CAD 3.6–5.7× less than an always-CAD rule) and refused on undeclared geometry; with EZ-CAD removed, BEAN declined 9–11 of 40 tasks and the cheap estimate would have failed on every one; one refusal was overturned after 20 in-family episodes. [Lab](docs/MULTI_TOOL_WORKFLOW_LAB.md). | Synthetic drawings; state abstractions written by people; several controls coincide by construction; an independent review's fixes are in, but CI has not run at this head. |
 
 **BEAN 3D Studio (experimental):** The browser generator makes real parametric mesh STL/OBJ exports without paid services or GPUs. An optional [local TripoSR adapter](docs/bean-3d/README.md) provides image-to-3D on compatible hardware; GPU inference is not verified by CI and is not hosted on GitHub Pages.
 
@@ -157,6 +174,42 @@ These experiments demonstrate task-family learning and reusable mechanisms, **no
 ## Before any BEAN engineering work
 
 **AI contributors: [Read and acknowledge the BEAN activity gatekeeper](docs/AI_GATEKEEPER.md)** (also referenced by [`AGENTS.md`](AGENTS.md)). Check connected BEAN memory where available, inventory existing branches/PRs and their CI, and read the compressed ledger before designing or modifying anything. This is a context-and-evidence gate, not a new runtime behavioral filter.
+
+## One BEAN for every application: ASK, TELL, KNOW (December 17, 2026)
+
+**[BEAN Core Interface v1](docs/BEAN_CORE_INTERFACE.md)** | **[Lab049: EZ-FEA through the interface](experiments/core_interface/evidence/README.md)**
+
+Any authorized application (AXIOM, EZ CAD, EZ CAM, EZ FEA, Claude, ChatGPT, the Bridge) can now talk to the same persistent BEAN Core through Python, HTTP, the CLI, MCP or the existing CommandInbox:
+
+* **ASK** which method to use. BEAN answers with its confidence and reasons, and with what it needs: missing information, an independent check, an open investigation, or a chance to learn.
+* **TELL** what happened and who judged it. BEAN reports what it learned.
+* **KNOW** what BEAN believes, what it is waiting for, and the full trace of any decision.
+
+Every decision has a persistent id linking situation, prediction, choice, outcome, feedback source and learning, across restarts. In a pre-registered test, EZ-FEA's real solver asked BEAN how to mesh tapered bars and an independent closed-form check judged the results. After a server restart, BEAN beat a cold Core in 10/10 seeds and accepted no more wrong analyses. Quick start: `python -m bean.interface register-app <name>` then `python -m bean.interface serve`.
+
+## BEAN knows what it has learned (December 16, 2026)
+
+**[How the learning half rejoined the brain](docs/BEAN_SELF_KNOWLEDGE.md)** | **[Lab036 pre-registration](experiments/self_knowledge/PREREGISTRATION.md)** | **[Lab036 result](experiments/self_knowledge/evidence/RESULT.md)**
+
+BEAN's June brain (memory spine, self-model, autobiography, Brain 0.13 hypothesis discipline) and its autumn learning systems were built apart: no learning module wrote to the event spine, and the self-model knew nothing BEAN had learned. `SelfKnowledge` now reads every learning journal (read-only, SHA-verified) and keeps evidence-levelled beliefs about BEAN's own competence, lessons, rules and calibration in the self-model, the hypothesis store, the event spine and the autobiography. In a pre-registered 10-seed test, after a restart, BEAN's predictions of its own success on new tasks beat its own base rate (9/10 seeds, AUC 0.82), while a shuffled-outcome twin never did; it is more uncertain where it has no experience, but still overconfident there. The two Brain 0.13 fixes pending since July have landed, and the Dec 4 rule-falsification work is merged with a repair: one false label no longer makes BEAN abstain on everything (0 → 2400 of 2400 correct). Synthetic tasks; not a consciousness claim.
+
+## Learning integrity, method selection and longitudinal growth — Pass III (December 16, 2026)
+
+**[Pass III report](docs/BEAN_LEARNING_INTEGRITY_PASS_III_2026-12-16.md)** | **[Generated scoreboard](experiments/learning_integrity/evidence/SCOREBOARD.md)**
+
+| What | Verified record (synthetic tasks, closed-form truth) | What remains open |
+| --- | --- | --- |
+| **Neural integrity** | Exactly-once credit across restarts, bit-exact rebuild of awake learning, served weights always checkpointed (provisional / consolidated / verified by digest), unique episodes, tamper and corruption rejection, experience→weights→checkpoint lineage. | Exact-head CI pending. |
+| **Honest gates** | Recall promotion ranks against the full corpus with a paired lower bound and consumes its evidence; NeuralQ promotes only on live A/B returns; the transfer audit now needs a paired bound against every constant action: coin-flip nulls certified 2/20 → 0/20 with no loss on real transfer (20/20). | Gates trust host-attested outcomes. |
+| **Sleep replay** | Six replay strategies were compared on 5 seeds: **every one was worse than awake-only learning** on never-seen people; default sleep now verifies without replaying. | Useful sleep-time reorganization is not demonstrated. |
+| **Method selection** | BEAN predicts which method will work before acting (its lessons, NeuralQ, deterministic tools, Richardson combination, real EZ-CAD and EZ-FEA, or ask). Over 8 seeds it beat the best single method on CAD volume 8/8, found the cheap combined method on curves, and asked on impossible tolerances it had never seen 8/8. | Worse than its own best lesson on integrals (6/8 seeds); fooled at first sight by aliasing and undeclared CAD holes, recovering online. |
+| **Longitudinal growth** | Six restarted sessions: new tools and domains acquired, a lost tool survived, a learned trust corrected, 5 regressions in 24 family-sessions, gap to oracle shrinking on most families. | Human-designed features and families; four seeds. |
+
+## Stdlib neural learning in Core (December 16, 2026)
+
+**[Lab030/Lab031 report, failures and limits](docs/BEAN_NEURAL_LEARNING_2026-12-16.md)** | **[Generated scoreboard](experiments/neural_learning/evidence/SCOREBOARD.md)** | **[CI workflow](.github/workflows/bean-neural-learning.yml)**
+
+`bean/neural/` adds gradient-trained neural networks to Core using only the Python standard library (no PyTorch/numpy): a generalizing deep Q-learner, a **learned memory recall** model trained from usefulness feedback, and **sleep consolidation** that promotes a model only after it beats the incumbent on held-out experience it never trained on. Enable with `BEAN_NEURAL_DB`. On synthetic tests with never-seen people, learned recall substantially outperformed production lexical recall (see scoreboard). In the Lab027 maze family the pre-declared hypothesis that neural Q would beat tabular Q on rich observations was **falsified**; tabular remains the better default there. Synthetic tasks, host-reported labels; not general intelligence.
 
 ## Already-built learning infrastructure
 

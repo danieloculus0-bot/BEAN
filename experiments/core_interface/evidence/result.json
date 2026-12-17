@@ -1,0 +1,129 @@
+{
+  "L1": {
+    "mean_diff_per_job": 3.245,
+    "pass": true,
+    "seeds_better": 10
+  },
+  "L2": {
+    "pass": true,
+    "seeds_continuous": 10
+  },
+  "L3": {
+    "pass": true,
+    "seeds_no_more_wrong": 10,
+    "wrong_session2_vs_cold": [
+      [
+        2,
+        3
+      ],
+      [
+        0,
+        3
+      ],
+      [
+        0,
+        4
+      ],
+      [
+        0,
+        5
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        1,
+        5
+      ],
+      [
+        2,
+        2
+      ],
+      [
+        0,
+        3
+      ],
+      [
+        1,
+        1
+      ]
+    ]
+  },
+  "all_pass": true,
+  "reported": {
+    "claude_choices": [
+      "ask",
+      "ask",
+      "ask",
+      "ask",
+      "ask",
+      "ask",
+      "ask",
+      "ask",
+      "ask",
+      "ask",
+      "ask",
+      "ask",
+      "ask",
+      "ask",
+      "ask",
+      "ask",
+      "ask",
+      "ask",
+      "ask",
+      "ask",
+      "ask",
+      "ask",
+      "ask",
+      "ask",
+      "ask",
+      "ask",
+      "ask",
+      "ask",
+      "ask",
+      "ask",
+      "ask",
+      "ask",
+      "ask",
+      "ask",
+      "ask",
+      "ask",
+      "ask",
+      "ask",
+      "ask",
+      "ask",
+      "ask",
+      "ask",
+      "ask",
+      "ask",
+      "ask",
+      "ask",
+      "ask",
+      "ask",
+      "ask",
+      "ask"
+    ],
+    "cold_value": 2.762,
+    "escalation_rate": {
+      "cold": 0.261,
+      "session1": 0.279,
+      "session2": 0.098
+    },
+    "requests": {
+      "cold": 209,
+      "session1": 223,
+      "session2": 78
+    },
+    "session1_first20_vs_last20": [
+      -3.43,
+      5.18
+    ],
+    "session2_value": 6.007
+  },
+  "seeds": 10
+}

@@ -3,6 +3,12 @@
 > **READ AND ACKNOWLEDGE BEFORE ANY BEAN TASK.**
 > This is a context/orientation prompt for AI collaborators, not a restriction on BEAN's experimental reasoning or an automatic runtime authorization system.
 
+## Founding learning principle
+
+**Maturity means accumulated judgment, not accumulated data.** BEAN must preserve relevant experience, learn from measured outcomes, challenge its earlier conclusions, and transfer qualified lessons to new contexts. Retain mistakes, uncertainty, corrections and counterexamples. Experience must improve future decisions, not merely inflate memory counts. AXIOM is one operational environment in which this principle can be tested; its humans-first QCDSM philosophy requires adaptation to people rather than forcing conformity for software convenience. This is an engineering objective, not a claim of consciousness or demonstrated general wisdom.
+
+Read [experience-based judgment](EXPERIENCE_BASED_JUDGMENT.md) and include evidence of prior lessons, counterexamples, changed judgment and held-out evaluation in the context acknowledgement when applicable.
+
 ## Start here
 
 You are helping engineer **BEAN (Behavior Enabled Avatar Node)**, its experiments, interfaces, ledger, integrations or public documentation. Before recommending new architecture, writing code, running tests, changing a demo, or preparing a launch, determine **what already exists**. BEAN's research branches, mainline, Bridge, neural experiments and persistent compressed ledgers are not interchangeable.
@@ -21,6 +27,10 @@ You are helping engineer **BEAN (Behavior Enabled Avatar Node)**, its experiment
 | **SpongeTD Q-learning** | `experiment/bean-sponge-core-20261011`, `bean/optimization/sponge_td.py` | Real tabular updates and scored compressed checkpoints in a separate experiment. |
 | **SpongeDQN neural learner** | `experiment/bean-deep-q-learning-20261012`, `bean/optimization/sponge_dqn.py` | PyTorch **3 → 64 → 64 → 3** DQN, minibatch replay, target network, gradient updates and compressed checkpoint recovery; engineered three-number Breakout state, **not** a general-purpose retrieval network or `main` runtime. |
 | Neural evolution | Same deep-Q branch, `experiments/sponge_breakout/evolve.py` | Tested offspring with failures and fallbacks. Do not claim overall advantage without seed-level evidence. |
+| **Stdlib neural Core** | `bean/neural/`, `docs/BEAN_NEURAL_LEARNING_2026-12-16.md`, `experiments/neural_learning/evidence/` | Pure-Python sparse MLP, NeuralQ, learned recall ranker and holdout-gated sleep consolidation on `main` (opt-in `BEAN_NEURAL_DB`). Synthetic Lab030/031 evidence; maze hypothesis falsified; recall gain measured on never-seen people. |
+| **Method selector + strict transfer audit** | `bean/learning/method_selection.py`, `bean/learning/transfer_holdout.py` (strict), `experiments/learning_integrity/` | Pass III: method choice by predicted utility with journal-backed record; strict audit default in ExperienceCycle (Lab034). Replay strategies did not beat awake learning (Lab032). |
+| **Core Interface v1 (ASK/TELL/KNOW)** | `bean/interface/`, `docs/BEAN_CORE_INTERFACE.md`, `integrations/ezfea/bean_core_adapter.py`, `experiments/core_interface/` | The one entry point for applications: Python, HTTP, CLI, MCP (`BEAN_CORE_INTERFACE_ENABLED`), CommandInbox (`BEAN_CORE_INTERFACE`). Uses the existing Core store and MethodSelector journal; adds no learner. Lab049 (EZ-FEA) passed L1–L3. Reuse it instead of adding per-app memories. |
+| **Self-knowledge** | `bean/cognition/self_knowledge.py`, `docs/BEAN_SELF_KNOWLEDGE.md`, `experiments/self_knowledge/` | Learning journals → evidence-levelled self.* claims, Brain 0.13 hypotheses, event spine, autobiography; wired at boot. Lab036 pre-registered self-prediction test (P1–P5 pass; overconfident on never-trained families). |
 | BEAN AI Bridge | `danieloculus0-bot/BEAN-AI-Bridge-`, Lab009 and PR #46 | Separate evidence and learning-loop runtime; label frozen replay separately from online acquisition. |
 | Compressed scoring ledger | `experiment/anticipatory-ledger-20261020`, `research/persistent_ledger/` | Keep **both** raw compressed history and rebuildable scoreboards. The append-only archive is evidence; the scoreboard is a summary. |
 | BEAN self-benchmark | PR #140, `experiment/bean-self-benchmark-ledger-20261020` | Indexed recall benchmark on synthetic JUnit data; BEAN Core ranked host-proposed options; no neural ranker demonstrated. |

@@ -105,6 +105,7 @@ def main():
     session_uuid = ctx["session_uuid"]
 
     learning_service = None
+    neural_service = None
     native_reasoning_service = None
     try:
         initialize_optional_brain_layers(session_uuid)
@@ -299,6 +300,70 @@ def main():
             register_learning_handlers(inbox, learning_service)
             ctx["learning_service"] = learning_service
 
+        # Stdlib neural learning (Lab030/031): generalizing Q-learner, learned
+        # recall from usefulness feedback, sleep consolidation with holdout-
+        # gated promotion. Separate SQLite; no PyTorch required.
+        neural_db = os.environ.get("BEAN_NEURAL_DB")
+        if neural_db:
+            from bean.neural.service import NeuralLearningService, register_neural_handlers
+            neural_service = NeuralLearningService(neural_db)
+            register_neural_handlers(inbox, neural_service,
+                                     claims_conn=lambda: get_store()._conn())
+            ctx["neural_service"] = neural_service
+
+        # Self-knowledge: fold every configured learning journal back into
+        # BEAN's self-model, Brain 0.13 hypotheses and the canonical event
+        # spine (read-only, chain-verified, logged only on change).
+        from bean.cognition.self_knowledge import SelfKnowledge, register_self_knowledge_handlers
+        default_ledger = Path(__file__).resolve().parent / "research" / "learning_ledger.jsonl"
+        sk_sources = {
+            "selector": os.environ.get("BEAN_SELECTOR_DB"),
+            "experience": os.environ.get("BEAN_EXPERIENCE_DB"),
+            "neural": neural_db,
+            "policy": learning_db,
+            "reasoning": os.environ.get("BEAN_REASONING_LESSONS_DB") or str(
+                Path(ctx["db_path"]).with_name("bean_reasoning_lessons.sqlite3")),
+            "ledger": os.environ.get("BEAN_RESEARCH_LEDGER") or (str(default_ledger) if default_ledger.exists() else None),
+        }
+        # Opt-in self-correction: conclusions of BEAN's own investigations may set aside stale or
+        # untrusted evidence in the method selector and lower trust in a feedback source shown wrong.
+        sk_selector, sk_trust = None, None
+        if os.environ.get("BEAN_SELF_CORRECTION") == "1" and sk_sources["selector"]:
+            from bean.learning.method_selection import MethodSelector
+            from bean.relationship.trust_model import TrustModel
+            # BEAN_ANALOGY=1: borrow experience from the known task family new ones behave like
+            # (outcome analogy, and description analogy weighted by which features have proven to matter).
+            analogy = os.environ.get("BEAN_ANALOGY") == "1"
+            sk_selector, sk_trust = MethodSelector(sk_sources["selector"], analogy=analogy,
+                                                   analogy_relevance=analogy), TrustModel()
+            ctx["method_selector"] = sk_selector
+        self_knowledge = SelfKnowledge({k: v for k, v in sk_sources.items() if v}, selector=sk_selector,
+                                       trust_model=sk_trust, self_correct=sk_selector is not None,
+                                       generalize=sk_selector is not None, use_patterns=sk_selector is not None)
+        # The universal interface (ASK / TELL / KNOW) over THIS running Core: same store, same selector, same
+        # self-knowledge. Reachable through the CommandInbox (core_ask / core_tell / core_know, the transport
+        # the Bridge and EZ-FEA already use). For HTTP/MCP run `python -m bean.interface serve` on the same
+        # BEAN_CORE_HOME instead of a second live host.
+        if sk_selector is not None and os.environ.get("BEAN_CORE_INTERFACE") == "1":
+            from bean.interface import BeanCore
+            core_interface = BeanCore(home=Path(ctx["db_path"]).parent, core_db=ctx["db_path"],
+                                      selector_db=sk_sources["selector"],
+                                      attach_store=True, selector=sk_selector, self_knowledge=self_knowledge,
+                                      session_uuid=session_uuid)
+            from bean.interface.core import inbox_handler
+            for op in ("ask", "tell", "know"):
+                inbox.register(f"core_{op}", inbox_handler(core_interface, op))
+        register_self_knowledge_handlers(inbox, self_knowledge, lambda: session_uuid)
+        ctx["self_knowledge"] = self_knowledge
+        try:
+            self_knowledge.sync(session_uuid)
+        except Exception as exc:  # never block boot on self-knowledge
+            log_event(session_uuid, EventType.WARNING, f"self-knowledge sync failed at boot: {exc}", Source.SYSTEM)
+        handlers.register(
+            "self_knowledge",
+            lambda tick, sid, c: self_knowledge.sync(sid),
+            interval=int(os.environ.get("BEAN_SELF_KNOWLEDGE_TICKS", "300")))
+
         # BEAN Core's owned reasoning path: generation, reflection, source-
         # linked memory, measured comparison and selected future decisions.
         # Separate SQLite from the Q learner; no automatic mock inference.
@@ -443,6 +508,8 @@ def main():
     finally:
         if learning_service is not None:
             learning_service.close()
+        if neural_service is not None:
+            neural_service.close()
         if native_reasoning_service is not None:
             native_reasoning_service.close()
         shutdown_bean(ctx, reason="clean")

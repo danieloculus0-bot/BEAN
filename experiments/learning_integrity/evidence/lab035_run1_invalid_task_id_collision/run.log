@@ -1,0 +1,31 @@
+1 1 {'spatial': (6.2, 6.8, 8.4), 'math': (5.8, 6.2, 7.6)} {} []
+1 2 {'spatial': (5.6, 9.0, 9.0), 'math': (6.467, 3.0, 7.6), 'cad-plate': (3.467, 3.0, 6.6)} {'cad-plate': -8.0} []
+1 3 {'spatial': (7.8, 6.0, 8.4), 'math': (5.133, 3.0, 7.4), 'cad-plate': (6.0, 3.0, 6.6), 'fea': (7.267, 5.0, 8.2)} {'fea': 3.0} []
+1 4 {'spatial': (8.0, 5.0, 8.2), 'math': (6.067, 6.0, 8.8), 'cad-plate': (4.0, 0.0, 6.0), 'fea': (7.8, 8.0, 8.8)} {} []
+1 5 {'spatial': (8.6, 8.0, 8.8), 'math': (4.067, 3.0, 7.6), 'cad-plate': (7.4, 3.0, 7.6), 'fea': (6.2, 4.0, 8.0), 'cad-drift': (3.867, 3.0, 7.0)} {'cad-drift': -7.0} []
+1 6 {'spatial': (7.2, 6.0, 8.4), 'math': (7.2, 5.0, 8.4), 'cad-plate': (6.0, 3.0, 7.0), 'fea': (6.533, 6.0, 8.4), 'cad-drift': (-1.2, 3.0, 5.8), 'periodic': (2.067, 3.0, 3.0), 'tight': (-1.0, -1.0, -1.0)} {'periodic': -21.0, 'tight': -21.0} ['cad-drift']
+2 1 {'spatial': (6.0, 7.6, 8.4), 'math': (3.2, 5.4, 8.0)} {} []
+2 2 {'spatial': (7.8, 9.0, 9.0), 'math': (4.4, 3.0, 7.2), 'cad-plate': (6.8, 3.0, 7.0)} {'cad-plate': 2.0} []
+2 3 {'spatial': (8.067, 7.0, 8.6), 'math': (4.867, 3.0, 7.8), 'cad-plate': (5.467, 3.0, 6.4), 'fea': (5.467, 5.0, 8.2)} {'fea': 3.0} []
+2 4 {'spatial': (8.8, 9.0, 9.0), 'math': (5.2, 3.0, 7.4), 'cad-plate': (5.0, -1.0, 5.667), 'fea': (7.333, 5.0, 8.2)} {} []
+Traceback (most recent call last):
+  File "<repo>/experiments/learning_integrity/longitudinal_growth.py", line 202, in <module>
+    sys.exit(main())
+             ~~~~^^
+  File "<repo>/experiments/learning_integrity/longitudinal_growth.py", line 198, in main
+    target.write_text(json.dumps(run_seed(seed, a.budget, a.test), sort_keys=True) + "\n")
+                                 ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/experiments/learning_integrity/longitudinal_growth.py", line 160, in run_seed
+    m, out = run_arm(ex, selector, t, costs_for(t.family, spec["cad"]), explore=True, learn=True)
+             ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/experiments/learning_integrity/longitudinal_growth.py", line 85, in run_arm
+    out = ex.run(task, m)
+  File "<repo>/experiments/learning_integrity/method_selection_lab.py", line 196, in run
+    res = self.base(task, action)
+  File "<repo>/experiments/learning_integrity/method_selection_lab.py", line 179, in base
+    self.act_cache[key] = task.act(self.registry, action)
+                          ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/experiments/learning_integrity/method_selection_lab.py", line 99, in act
+    return {"answer": self.e_n, "cost": 0.0, "tool": "bean.polygon_estimate@8"}
+                      ^^^^^^^^
+AttributeError: 'CadVolume' object has no attribute 'e_n'

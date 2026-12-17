@@ -1,0 +1,19 @@
+{
+  "F1": {
+    "mean_diff": 0.4583,
+    "pass": false,
+    "seeds_better": 13
+  },
+  "F2": {
+    "applications": 1146,
+    "pass": true,
+    "same_archetype": 963,
+    "share": 0.8403
+  },
+  "F3": {
+    "null_mean_diff": -0.0375,
+    "pass": true
+  },
+  "all_pass": false,
+  "seeds": 20
+}

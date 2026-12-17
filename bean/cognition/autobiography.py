@@ -84,6 +84,7 @@ class AutobiographyEngine:
         entries: list[AutobiographyEntry] = []
         entries.extend(self._boot_entries(session_uuid))
         entries.extend(self._claim_change_entries(session_uuid))
+        entries.extend(self._learning_entries(session_uuid))
         entries.extend(self._uncertainty_entries(session_uuid))
         entries.extend(self._conflict_entries(session_uuid))
         entries.extend(self._dream_entries(session_uuid))
@@ -130,6 +131,25 @@ class AutobiographyEngine:
         from ..memory.store import get_store
         rows = get_store().fetchall("SELECT key, content, active, superseded_by, claim_id FROM world_claims WHERE active=0 OR superseded_by IS NOT NULL ORDER BY id DESC LIMIT 10")
         return [AutobiographyEntry(AutobiographyEntryType.CLAIM_CHANGE, f"Claim changed: {r['key']}", f"A prior claim was superseded or deactivated: {r['content']}", [f"claim:{r['claim_id']}", f"superseded_by:{r['superseded_by']}"], session_uuid, 0.8) for r in rows]
+
+    def _learning_entries(self, session_uuid: str | None) -> list[AutobiographyEntry]:
+        """What I learned about myself: self-knowledge events, each citing its journal record."""
+        from ..memory.store import get_store
+        rows = get_store().fetchall(
+            "SELECT event_uuid, event_type, summary, data FROM events WHERE subtype='self_knowledge' "
+            "ORDER BY id DESC LIMIT 10")
+        out = []
+        for r in rows:
+            try:
+                data = json.loads(r["data"] or "{}")
+            except json.JSONDecodeError:
+                data = {}
+            title = ("Learned about myself" if r["event_type"] == "fact_learned" else
+                     "My competence changed" if r["event_type"] == "capability_change" else "Self-knowledge updated")
+            evidence = [f"event:{r['event_uuid']}"] + ([data["source_ref"]] if data.get("source_ref") else [])
+            out.append(AutobiographyEntry(AutobiographyEntryType.CAPABILITY_CHANGE, title, r["summary"], evidence,
+                                          session_uuid, 0.9 if data.get("evidence_level") in ("observed", "strongly_supported") else 0.7))
+        return out
 
     def _uncertainty_entries(self, session_uuid: str | None) -> list[AutobiographyEntry]:
         entries = []
