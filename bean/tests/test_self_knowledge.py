@@ -456,3 +456,21 @@ def test_a_source_wrong_in_two_families_is_distrusted_everywhere_until_it_proves
     digest = sel.digest()
     sel.close()
     assert MethodSelector(path, court=False).digest() == digest
+
+
+def test_established_change_pattern_lowers_the_evidence_needed_for_a_change(core):
+    root, session = core
+    path = root / "sel.sqlite"
+    sel = MethodSelector(path, court=False)
+    for fam in ("d1", "d2", "d3"):
+        _force(sel, fam, [1] * 8 + [0] * 24)
+    sk = SelfKnowledge({"selector": path}, selector=sel, self_correct=True, use_patterns=True)
+    assert not sk.expects_change()
+    sk.sync(session)
+    assert sk.expects_change()
+    plain = SelfKnowledge({"selector": path}, selector=sel, self_correct=True)
+    assert not plain.expects_change()
+    _force(sel, "late", [1] * 8 + [0] * 3)               # 3 failures after the split
+    sk.sync(session)
+    assert any(r["kind"] == "forget_before" and r["family"] == "late" for r in sel.revisions)
+    sel.close()

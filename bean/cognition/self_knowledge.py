@@ -139,7 +139,7 @@ class Finding(dict):
     """One thing BEAN can say about itself, with its evidence."""
 
 
-def selector_findings(path):
+def selector_findings(path, change_min_side=4):
     j = read_journal(path)
     if j["status"] == "absent":
         return [], j
@@ -176,7 +176,7 @@ def selector_findings(path):
         lo, hi = wilson(r["s"], r["n"])
         level = "contradicted" if (method, family) in contradictions and hi < 0.75 else evidence_level(r["s"], r["n"])
         series = _series_stats(r["seq"], r["src"], r["srcctx"])
-        probe = diagnose({"successes": r["s"], "trials": r["n"], **series})
+        probe = diagnose({"successes": r["s"], "trials": r["n"], **series}, change_min_side)
         # A belief is also contradicted when it stopped holding (worked, then failed) or when feedback
         # sources disagree about the same situation, even if the overall record still looks good.
         if probe["decisive"] and probe["option"] in (1, 2):
@@ -250,7 +250,7 @@ DIAGNOSES = ("It does not work in this situation", "The situation changed after 
              "The feedback I received was wrong", "It was transient (noise or a passing change)")
 
 
-def diagnose(value):
+def diagnose(value, change_min_side=4):
     """Which explanation does the evidence favour for a contradicted competence belief?
 
     Uses only the recorded verified outcomes. Returns the favoured option index (or None), whether the
@@ -289,7 +289,7 @@ def diagnose(value):
         return {"option": 3, "decisive": True, "tests": tests,
                 "reason": f"The most recent {rn} outcomes recovered ({rs}/{rn})."}
     # Change: good before some point, bad after it (best split; both sides need >= 4 outcomes).
-    split = _best_split(seq)
+    split = _best_split(seq, change_min_side)
     if split:
         gap, k, es, en, ls, ln = split
         elo, ehi = wilson(es, en)
@@ -478,7 +478,7 @@ class SelfKnowledge:
     """Fold verified learning records into BEAN's self-model, hypotheses and event spine."""
 
     def __init__(self, sources: dict, *, model_store=None, speculation_conn=None, selector=None,
-                 trust_model=None, self_correct=False, generalize=False):
+                 trust_model=None, self_correct=False, generalize=False, use_patterns=False):
         unknown = set(sources) - set(READERS)
         if unknown:
             raise ValueError(f"unknown self-knowledge sources: {sorted(unknown)}")
@@ -489,6 +489,8 @@ class SelfKnowledge:
         # Generalise a source shown wrong in >= 2 families to all families; lift it per family when it proves
         # reliable there. Requires self_correct and a writable selector.
         self.generalize = bool(generalize)
+        # Let established patterns about myself change how I check (Lab046).
+        self.use_patterns = bool(use_patterns)
         self.models = model_store or ModelStore()
         from ..memory.store import get_store
         self._conn = speculation_conn or get_store()._conn()
@@ -499,7 +501,8 @@ class SelfKnowledge:
         findings, sources = [], {}
         for name, path in sorted(self.sources.items()):
             try:
-                found, meta = READERS[name](path)
+                found, meta = (selector_findings(path, self._change_min_side()) if name == "selector"
+                               else READERS[name](path))
             except ValueError as exc:  # broken chain: report, never use
                 sources[name] = {"status": "rejected", "reason": str(exc), "path": path}
                 continue
@@ -607,7 +610,7 @@ class SelfKnowledge:
         row = get_store().fetchone("SELECT status FROM uncertainty_records WHERE uncertainty_id=?", (uid,))
         if row is None or row["status"] != "open":
             return None
-        d = diagnose(f["value"])
+        d = diagnose(f["value"], self._change_min_side())
         signature = hashlib.sha256(_canonical([d["option"], d["decisive"], d["tests"]])).hexdigest()
         prev = self._conn.execute("SELECT signature FROM self_knowledge_investigations WHERE uncertainty_id=?",
                                   (uid,)).fetchone()
@@ -640,6 +643,17 @@ class SelfKnowledge:
                         "decisive": d["decisive"], "tests": d["tests"], "source_ref": f["source"],
                         "actions": d.get("actions", [])})
         return d
+
+    def expects_change(self):
+        """True once I have concluded >= 3 times that a situation changed under me (and patterns are in use)."""
+        if not self.use_patterns:
+            return False
+        from ..wisdom import list_loop_signatures
+        return any(l["name"] == "self:situation_changed" and int(l["recurrence_count"]) >= 3
+                   for l in list_loop_signatures(limit=50))
+
+    def _change_min_side(self):
+        return 3 if self.expects_change() else 4
 
     def _lift_generalisations(self, findings):
         """Where an everywhere-distrusted source agrees with another source in the same situations, trust it there."""
