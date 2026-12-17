@@ -334,3 +334,19 @@ def test_without_self_correction_nothing_is_revised(core):
     SelfKnowledge({"selector": root / "sel.sqlite"}, selector=sel).sync(session)
     assert sel.revisions == []
     sel.close()
+
+
+def test_a_checker_who_only_judges_hard_tasks_is_not_blamed(core):
+    root, session = core
+    sel = MethodSelector(root / "sel.sqlite", court=False)
+    for i in range(24):
+        hard = i % 4 != 0                         # senior judges the hard tasks, where cheap really fails
+        ctx = {"easy": 0 if hard else 1}
+        plan = sel.predict(ctx, {"cheap": 0.0, "costly": 6.0}, family="split")
+        sel.record(trial_id=f"s{i}", context=ctx, method="cheap", family="split", correct=not hard, cost=1.0,
+                   reward=0.0, predicted=plan, feedback_source="senior" if hard else "junior")
+    sel.close()
+    sk = SelfKnowledge({"selector": root / "sel.sqlite"})
+    sk.sync(session)
+    status, conclusion = _conclusion(sk, "split")
+    assert conclusion != "The feedback I received was wrong"

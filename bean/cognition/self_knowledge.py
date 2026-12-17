@@ -150,13 +150,17 @@ def selector_findings(path):
         if e["method"] == "ask" or e.get("correct") is None:
             continue
         k = (e["method"], e["family"])
-        row = by.setdefault(k, {"s": 0, "n": 0, "p": 0.0, "pn": 0, "seq": [], "src": {}})
+        row = by.setdefault(k, {"s": 0, "n": 0, "p": 0.0, "pn": 0, "seq": [], "src": {}, "srcctx": {}})
         row["n"] += 1
         row["s"] += 1 if e["correct"] else 0
         row["seq"].append(1 if e["correct"] else 0)
         src = row["src"].setdefault(e.get("feedback_source", "host"), [0, 0])
         src[0] += 1 if e["correct"] else 0
         src[1] += 1
+        sc = row["srcctx"].setdefault(json.dumps(e["context"], sort_keys=True), {}).setdefault(
+            e.get("feedback_source", "host"), [0, 0])
+        sc[0] += 1 if e["correct"] else 0
+        sc[1] += 1
         if e.get("predicted_p") is not None:
             row["p"] += e["predicted_p"]
             row["pn"] += 1
@@ -181,7 +185,7 @@ def selector_findings(path):
                                   "rate": round(rate, 4), "interval_90": [round(lo, 4), round(hi, 4)],
                                   "mean_predicted": None if predicted is None else round(predicted, 4),
                                   "works": works, "measured_on": "situations where I chose this method",
-                                  **_series_stats(r["seq"], r["src"])},
+                                  **_series_stats(r["seq"], r["src"], r["srcctx"])},
                            source=f"selector:{Path(path).name}@{j['tip'][:16]}"))
     # Calibration of BEAN's own pre-action predictions, judged prequentially against
     # a running base rate (what it would have said knowing only its overall record).
@@ -212,8 +216,11 @@ def selector_findings(path):
     return out, j
 
 
-def _series_stats(seq, by_source):
-    return {"outcomes": "".join(map(str, seq[-200:])), "by_source": {k: list(v) for k, v in sorted(by_source.items())}}
+def _series_stats(seq, by_source, by_source_ctx=None):
+    shared = {c: v for c, v in (by_source_ctx or {}).items() if len(v) >= 2}
+    return {"outcomes": "".join(map(str, seq[-200:])), "by_source": {k: list(v) for k, v in sorted(by_source.items())},
+            "by_source_in_shared_contexts": {c: {k: list(x) for k, x in sorted(v.items())}
+                                            for c, v in sorted(shared.items())}}
 
 
 def _best_split(seq, min_side=4):
@@ -243,14 +250,25 @@ def diagnose(value):
     recent = seq[-10:]
     rs, rn = sum(recent), len(recent)
     sources = value.get("by_source", {})
-    # Wrong feedback: one feedback source reports success where another reports failure.
-    if len(sources) >= 2:
-        good = [k for k, (a, b) in sources.items() if b >= 5 and wilson(a, b)[0] >= 0.5]
-        bad = [k for k, (a, b) in sources.items() if b >= 5 and wilson(a, b)[1] < 0.5]
-        tests.append(f"feedback sources disagree: reliable-looking {good or 'none'}, failing {bad or 'none'}")
+    # Wrong feedback: in the SAME situation, one feedback source reports success where another reports
+    # failure. Comparing across situations would blame a source for the tasks it happened to judge.
+    shared = value.get("by_source_in_shared_contexts", {})
+    if shared:
+        good, bad = set(), set()
+        for ctx_key, srcs in shared.items():
+            g = [k for k, (a, b) in srcs.items() if b >= 5 and wilson(a, b)[0] >= 0.5]
+            bd = [k for k, (a, b) in srcs.items() if b >= 5 and wilson(a, b)[1] < 0.5]
+            if g and bd:
+                good.update(g)
+                bad.update(bd)
+        good, bad = sorted(good - bad), sorted(bad - good)
+        tests.append(f"feedback sources compared within the same situations: success reported by "
+                     f"{good or 'none'}, failure by {bad or 'none'}")
         if good and bad:
             return {"option": 2, "decisive": True, "tests": tests, "bad_sources": bad, "good_sources": good,
-                    "reason": f"Failures come only from feedback source(s) {bad}; {good} report success on the same kind of task."}
+                    "reason": (f"In the same situations, {bad} reported failure where {good} reported success.")}
+    elif len(sources) >= 2:
+        tests.append("several feedback sources, but never on the same situation, so they cannot be compared")
     else:
         tests.append("only one feedback source, so a wrong label cannot be separated from a real failure")
     # Recovery.
