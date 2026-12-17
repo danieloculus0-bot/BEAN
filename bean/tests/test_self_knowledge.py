@@ -293,3 +293,44 @@ def test_too_little_evidence_keeps_the_question_open(core):
     sk.sync(session)
     status, conclusion = _conclusion(sk, "thin")
     assert status == "open" and conclusion is None
+
+
+def test_conclusions_change_what_counts_as_evidence(core):
+    """Situation changed -> stale outcomes set aside; wrong feedback -> source distrusted and trust lowered."""
+    from bean.relationship.trust_model import TrustModel
+    from bean.relationship.relationship_store import RelationshipStore
+    root, session = core
+    path = root / "sel.sqlite"
+    sel = MethodSelector(path, court=False)
+    _force(sel, "drift", [1] * 8 + [0] * 24)
+    _force(sel, "labels", [1, 0, 0, 0] * 5, sources=["checker", "intern", "intern", "intern"] * 5)
+    ctx = {"easy": 1}
+    before_drift = sel.posterior("cheap", ctx, "drift")["p_success"]
+    before_labels = sel.posterior("cheap", ctx, "labels")["p_success"]
+    sk = SelfKnowledge({"selector": path}, selector=sel, trust_model=TrustModel(), self_correct=True)
+    sk.sync(session)
+    after_drift = sel.posterior("cheap", ctx, "drift")["p_success"]
+    after_labels = sel.posterior("cheap", ctx, "labels")["p_success"]
+    assert after_drift < before_drift            # early successes no longer describe the situation
+    assert after_labels > before_labels          # the intern's labels no longer count
+    assert [r["kind"] for r in sel.revisions] == ["forget_before", "distrust_source"] or \
+        sorted(r["kind"] for r in sel.revisions) == ["distrust_source", "forget_before"]
+    assert RelationshipStore().get_relationship("intern")["trust_score"] < 0.5
+    digest = sel.digest()
+    sel.close()
+    again = MethodSelector(path, court=False)    # restart replays trials and revisions identically
+    assert again.digest() == digest
+    n = len(again.revisions)
+    sk2 = SelfKnowledge({"selector": path}, selector=again, trust_model=TrustModel(), self_correct=True)
+    sk2.sync(session)
+    assert len(again.revisions) == n             # already concluded: no repeated actions
+    again.close()
+
+
+def test_without_self_correction_nothing_is_revised(core):
+    root, session = core
+    sel = MethodSelector(root / "sel.sqlite", court=False)
+    _force(sel, "drift", [1] * 8 + [0] * 24)
+    SelfKnowledge({"selector": root / "sel.sqlite"}, selector=sel).sync(session)
+    assert sel.revisions == []
+    sel.close()

@@ -325,7 +325,16 @@ def main():
                 Path(ctx["db_path"]).with_name("bean_reasoning_lessons.sqlite3")),
             "ledger": os.environ.get("BEAN_RESEARCH_LEDGER") or (str(default_ledger) if default_ledger.exists() else None),
         }
-        self_knowledge = SelfKnowledge({k: v for k, v in sk_sources.items() if v})
+        # Opt-in self-correction: conclusions of BEAN's own investigations may set aside stale or
+        # untrusted evidence in the method selector and lower trust in a feedback source shown wrong.
+        sk_selector, sk_trust = None, None
+        if os.environ.get("BEAN_SELF_CORRECTION") == "1" and sk_sources["selector"]:
+            from bean.learning.method_selection import MethodSelector
+            from bean.relationship.trust_model import TrustModel
+            sk_selector, sk_trust = MethodSelector(sk_sources["selector"]), TrustModel()
+            ctx["method_selector"] = sk_selector
+        self_knowledge = SelfKnowledge({k: v for k, v in sk_sources.items() if v}, selector=sk_selector,
+                                       trust_model=sk_trust, self_correct=sk_selector is not None)
         register_self_knowledge_handlers(inbox, self_knowledge, lambda: session_uuid)
         ctx["self_knowledge"] = self_knowledge
         try:

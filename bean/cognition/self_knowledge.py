@@ -249,7 +249,7 @@ def diagnose(value):
         bad = [k for k, (a, b) in sources.items() if b >= 5 and wilson(a, b)[1] < 0.5]
         tests.append(f"feedback sources disagree: reliable-looking {good or 'none'}, failing {bad or 'none'}")
         if good and bad:
-            return {"option": 2, "decisive": True, "tests": tests,
+            return {"option": 2, "decisive": True, "tests": tests, "bad_sources": bad, "good_sources": good,
                     "reason": f"Failures come only from feedback source(s) {bad}; {good} report success on the same kind of task."}
     else:
         tests.append("only one feedback source, so a wrong label cannot be separated from a real failure")
@@ -267,7 +267,7 @@ def diagnose(value):
         tests.append(f"best split after outcome {k}: before {es}/{en} (90% {elo:.2f}-{ehi:.2f}), "
                      f"after {ls}/{ln} (90% {llo:.2f}-{lhi:.2f})")
         if elo >= 0.5 and lhi < 0.5:
-            return {"option": 1, "decisive": True, "tests": tests,
+            return {"option": 1, "decisive": True, "tests": tests, "split_at": k + (n - len(seq)),
                     "reason": (f"It worked for its first {en} outcomes ({es}/{en}) and then failed ({ls}/{ln}): "
                                "the situation changed.")}
         changed = elo > lhi
@@ -447,11 +447,15 @@ READERS = {"selector": selector_findings, "experience": experience_findings,
 class SelfKnowledge:
     """Fold verified learning records into BEAN's self-model, hypotheses and event spine."""
 
-    def __init__(self, sources: dict, *, model_store=None, speculation_conn=None):
+    def __init__(self, sources: dict, *, model_store=None, speculation_conn=None, selector=None,
+                 trust_model=None, self_correct=False):
         unknown = set(sources) - set(READERS)
         if unknown:
             raise ValueError(f"unknown self-knowledge sources: {sorted(unknown)}")
         self.sources = {k: str(v) for k, v in sources.items() if v}
+        # Acting on conclusions is opt-in: a writable selector (to set aside stale or untrusted evidence)
+        # and the relationship trust model (to lower trust in a feedback source shown to be wrong).
+        self.selector, self.trust_model, self.self_correct = selector, trust_model, bool(self_correct)
         self.models = model_store or ModelStore()
         from ..memory.store import get_store
         self._conn = speculation_conn or get_store()._conn()
@@ -494,7 +498,7 @@ class SelfKnowledge:
         """Bring self-claims, hypotheses and the event spine up to date. Idempotent."""
         findings, sources = self.gather()
         findings.append(self._summary(findings, sources))
-        changed, events = [], 0
+        changed, events, actions = [], 0, []
         for f in findings:
             prior = self.models.get_active(f["key"])
             prior_value = prior.parsed_value() if prior else None
@@ -520,10 +524,13 @@ class SelfKnowledge:
             events += 1
             question = self._tend_garden(f, prior_level)
             if question and f["kind"] == "competence":
-                self.investigate(session_uuid, f, question)
+                d = self.investigate(session_uuid, f, question)
+                if d and d.get("actions"):
+                    actions.extend(d["actions"])
             changed.append({"key": f["key"], "level": f["level"], "previous_level": prior_level,
                             "uncertainty_id": question})
         return {"schema": SCHEMA, "findings": len(findings), "changed": changed, "events_logged": events,
+                "actions": actions,
                 "sources": sources}
 
     _GARDEN_NS = uuid.UUID("6b1f6f0e-5f2b-4f37-9c55-0b8a2f1d7e11")
@@ -585,13 +592,42 @@ class SelfKnowledge:
         self._conn.execute("INSERT OR REPLACE INTO self_knowledge_investigations(uncertainty_id, key, signature,"
                            " conclusion) VALUES (?,?,?,?)", (uid, f["key"], signature, conclusion))
         self._conn.commit()
+        if conclusion and self.self_correct:
+            d["actions"] = self._act(session_uuid, f, d, uid)
         log_event(session_uuid, EventType.REFLECTION,
                   (f"I investigated why '{f['key']}' was contradicted: " +
                    (f"concluded '{conclusion}'. {d['reason']}" if conclusion else d["reason"]))[:500],
                   Source.SYSTEM, subtype="self_investigation",
                   data={"schema": SCHEMA, "key": f["key"], "uncertainty_id": uid, "conclusion": conclusion,
-                        "decisive": d["decisive"], "tests": d["tests"], "source_ref": f["source"]})
+                        "decisive": d["decisive"], "tests": d["tests"], "source_ref": f["source"],
+                        "actions": d.get("actions", [])})
         return d
+
+    def _act(self, session_uuid, f, d, uid):
+        """Change what counts as evidence, as the conclusion says. Every change is a journal entry."""
+        actions = []
+        method, family = f["value"]["method"], f["value"]["family"]
+        ref = f"uncertainty:{uid}"
+        if d["option"] == 1 and self.selector is not None:
+            r = self.selector.revise(kind="forget_before", family=family, method=method,
+                                     before_index=d["split_at"], reason=d["reason"], evidence_ref=ref)
+            actions.append({"action": "forget_before", "method": method, "family": family,
+                            "before_index": d["split_at"], "recorded": r["recorded"]})
+        if d["option"] == 2:
+            for src in d["bad_sources"]:
+                if self.selector is not None:
+                    r = self.selector.revise(kind="distrust_source", family=family, source=src,
+                                             reason=d["reason"], evidence_ref=ref)
+                    actions.append({"action": "distrust_source", "source": src, "family": family,
+                                    "recorded": r["recorded"]})
+                if self.trust_model is not None:
+                    t = self.trust_model.apply_evidence(
+                        src, "contradiction_created",
+                        f"Feedback from {src} on {family} disagreed with {', '.join(d['good_sources'])}: {d['reason']}",
+                        session_uuid=session_uuid)
+                    actions.append({"action": "lower_trust", "source": src, "old": t["old_score"],
+                                    "new": t["new_score"]})
+        return actions
 
     def _mirror_hypothesis(self, session_uuid, f):
         """Keep a Brain 0.13 hypothesis in step with the evidence for this self-claim."""

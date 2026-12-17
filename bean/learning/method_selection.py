@@ -35,6 +35,7 @@ import random
 from bean.optimization.autodev import Journal
 
 OBJECTIVE = "bean.method_selection.trial.v1"
+REVISION = "bean.method_selection.revision.v1"
 SCHEMA = "bean.method_selection.v1"
 ASK = "ask"
 
@@ -52,9 +53,16 @@ class MethodSelector:
         self.prior_strength = float(prior_strength)
         self.rng = random.Random(f"method-selection:{seed}")
         self.court = court
+        self.revisions = []
+        self._history = []
         self._reset()
-        for event in self.journal.events(OBJECTIVE):
-            self._apply(event)
+        for event in self.journal.events():
+            if event.get("objective") == OBJECTIVE:
+                self._history.append(event)
+                self._apply(event)
+            elif event.get("objective") == REVISION:
+                self.revisions.append(event)
+                self._rebuild()
 
     def _reset(self):
         self.ctx = {}        # (method, context_key) -> [successes, failures]
@@ -66,8 +74,25 @@ class MethodSelector:
         self.brier = {}      # method -> [sum squared error, n]
         self.trials = set()
         self.conflicts = set()
+        self._seen_index = {}
 
     # ------------------------------------------------------------- record
+    def _excluded(self, e, index):
+        """Is this trial's outcome set aside by a recorded revision? (``index``: its position in method+family)"""
+        for r in self.revisions:
+            if r["family"] != e["family"]:
+                continue
+            if r["kind"] == "forget_before" and r["method"] == e["method"] and index < r["before_index"]:
+                return True
+            if r["kind"] == "distrust_source" and e.get("feedback_source", "host") == r["source"]:
+                return True
+        return False
+
+    def _rebuild(self):
+        self._reset()
+        for e in self._history:
+            self._apply(e)
+
     def _apply(self, e):
         m, k, ok = e["method"], _key(e["context"]), e["correct"]
         self.trials.add(e["trial_id"])
@@ -78,6 +103,11 @@ class MethodSelector:
         self.reward[m][0] += e["reward"]
         self.reward[m][1] += 1
         if m == ASK or ok is None:
+            return
+        # Costs above were really paid; a revision only sets aside what an outcome says about success.
+        index = self._seen_index.get((m, e["family"]), 0)
+        self._seen_index[(m, e["family"])] = index + 1
+        if self.revisions and self._excluded(e, index):
             return
         self.ctx.setdefault((m, k), [0, 0])[0 if ok else 1] += 1
         self.ctxfam.setdefault((m, k, e["family"]), [0, 0])[0 if ok else 1] += 1
@@ -95,7 +125,9 @@ class MethodSelector:
     def digest(self):
         body = {"ctx": sorted([list(k), v] for k, v in self.ctx.items()),
                 "ctxfam": sorted([list(k), v] for k, v in self.ctxfam.items()),
-                "glob": sorted(self.glob.items()), "trials": len(self.trials)}
+                "glob": sorted(self.glob.items()), "trials": len(self.trials),
+                **({"revisions": [[r["kind"], r["family"], r["method"], r["before_index"], r["source"]]
+                                  for r in self.revisions]} if self.revisions else {})}
         return hashlib.sha256(json.dumps(body, sort_keys=True).encode()).hexdigest()
 
     # ------------------------------------------------------------ predict
@@ -177,8 +209,37 @@ class MethodSelector:
         if conflict:
             event["conflicts_filed"].append(conflict)
         tip = self.journal.append(event)
+        self._history.append(event)
         self._apply(event)
         return {"recorded": True, "duplicate": False, "journal_tip": tip, "conflict": conflict}
+
+    def revise(self, *, kind, family, reason, evidence_ref, method=None, before_index=None, source=None):
+        """Record a reviewed revision of what counts as evidence, then rebuild from the full history.
+
+        ``forget_before``: outcomes of ``method`` in ``family`` before position ``before_index`` no longer
+        describe the situation (it changed). ``distrust_source``: outcomes reported by feedback ``source``
+        in ``family`` are set aside. Nothing is deleted: the trials stay in the journal and the revision is
+        itself a journal entry, so restart reproduces the same state.
+        """
+        if kind == "forget_before":
+            if not method or type(before_index) is not int or before_index < 1:
+                raise ValueError("forget_before needs method and a positive before_index")
+        elif kind == "distrust_source":
+            if not source:
+                raise ValueError("distrust_source needs a source")
+        else:
+            raise ValueError("unknown revision kind")
+        event = {"objective": REVISION, "iteration": len(self.revisions), "kind": kind, "family": family,
+                 "method": method, "before_index": before_index, "source": source, "reason": str(reason),
+                 "evidence_ref": str(evidence_ref)}
+        same = [r for r in self.revisions if all(r.get(f) == event[f] for f in
+                                                ("kind", "family", "method", "before_index", "source"))]
+        if same:
+            return {"recorded": False, "duplicate": True}
+        tip = self.journal.append(event)
+        self.revisions.append(event)
+        self._rebuild()
+        return {"recorded": True, "journal_tip": tip, "digest": self.digest()}
 
     def _check_contradiction(self, method, family, correct, p):
         """A method predicted to succeed keeps failing in a family: file it once."""
