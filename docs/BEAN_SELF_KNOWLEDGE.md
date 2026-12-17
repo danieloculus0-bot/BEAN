@@ -185,6 +185,15 @@ in every family; where it proves reliable in the same situations as another sour
 checker had become honest 20/20 with no cost. [Lab045](../experiments/self_correction/evidence_lab045/README.md):
 with a checker wrong only half the time, still better 15/20 and no harm; lifted early in only 1/20.
 
+**Turning it on.** All of this is opt-in at boot:
+
+* `BEAN_SELECTOR_DB=… BEAN_SELF_CORRECTION=1` enables investigation-driven self-correction, generalising
+  lessons about sources, and pattern-driven vigilance.
+* `BEAN_ANALOGY=1` adds outcome and description analogy.
+
+A boot test on a journal where a method worked and then broke logged the investigation, the `forget_before`
+revision and the wisdom pattern in the first session, and nothing new after restart.
+
 ## 5. Still disconnected (measured, December 16)
 
 148 of 291 Core modules are reachable from `bean_run.py`. The rest are evaluation labs (expected) plus:

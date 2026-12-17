@@ -331,10 +331,15 @@ def main():
         if os.environ.get("BEAN_SELF_CORRECTION") == "1" and sk_sources["selector"]:
             from bean.learning.method_selection import MethodSelector
             from bean.relationship.trust_model import TrustModel
-            sk_selector, sk_trust = MethodSelector(sk_sources["selector"]), TrustModel()
+            # BEAN_ANALOGY=1: borrow experience from the known task family new ones behave like
+            # (outcome analogy, and description analogy weighted by which features have proven to matter).
+            analogy = os.environ.get("BEAN_ANALOGY") == "1"
+            sk_selector, sk_trust = MethodSelector(sk_sources["selector"], analogy=analogy,
+                                                   analogy_relevance=analogy), TrustModel()
             ctx["method_selector"] = sk_selector
         self_knowledge = SelfKnowledge({k: v for k, v in sk_sources.items() if v}, selector=sk_selector,
-                                       trust_model=sk_trust, self_correct=sk_selector is not None)
+                                       trust_model=sk_trust, self_correct=sk_selector is not None,
+                                       generalize=sk_selector is not None, use_patterns=sk_selector is not None)
         register_self_knowledge_handlers(inbox, self_knowledge, lambda: session_uuid)
         ctx["self_knowledge"] = self_knowledge
         try:
