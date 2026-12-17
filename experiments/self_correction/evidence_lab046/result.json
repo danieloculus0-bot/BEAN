@@ -1,0 +1,26 @@
+{
+  "R1": {
+    "mean_diff": 0.0,
+    "pass": false,
+    "seeds_better": 0
+  },
+  "R2": {
+    "mean_diff": 0.0,
+    "pass": true
+  },
+  "R3": {
+    "forgets_none": 0.0,
+    "forgets_patterns": 0.0,
+    "pass": true
+  },
+  "all_pass": false,
+  "early_syncs_mean": {
+    "change": 0.45,
+    "stationary": 0.0
+  },
+  "pattern_established": {
+    "change": 2,
+    "stationary": 0
+  },
+  "seeds": 20
+}

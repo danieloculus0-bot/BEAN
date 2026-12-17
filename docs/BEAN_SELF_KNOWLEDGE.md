@@ -177,7 +177,7 @@ Analogy from descriptions (December 17):
 **Wisdom.** Each conclusion now updates a Brain 0.9 loop signature (`self:situation_changed`,
 `self:feedback_wrong`, …), and each self-correction is recorded as an `evidence_update` repair attempt.
 Conclusions reached repeatedly become `self.patterns.*` beliefs ("I have concluded 3 times that a method stopped
-working after a change"). These patterns do not yet change behaviour.
+working after a change"). With `use_patterns=True` an established "situation changed" pattern makes BEAN check after surprising failures and accept less evidence for a change; [Lab046](../experiments/self_correction/evidence_lab046/README.md) failed to exercise it (the pattern rarely formed in that world), so this is untested.
 
 **Lessons about sources carry over (`generalize=True`).** A source shown wrong in two task families is set aside
 in every family; where it proves reliable in the same situations as another source, BEAN counts it again there.
