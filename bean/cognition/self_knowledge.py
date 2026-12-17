@@ -49,6 +49,13 @@ CREATE TABLE IF NOT EXISTS self_knowledge_index (
     evidence_level TEXT NOT NULL,
     updated_at TEXT NOT NULL DEFAULT (datetime('now','utc'))
 );
+CREATE TABLE IF NOT EXISTS self_knowledge_investigations (
+    uncertainty_id TEXT PRIMARY KEY,
+    key TEXT NOT NULL,
+    signature TEXT NOT NULL,
+    conclusion TEXT,
+    updated_at TEXT NOT NULL DEFAULT (datetime('now','utc'))
+);
 """
 
 
@@ -143,9 +150,13 @@ def selector_findings(path):
         if e["method"] == "ask" or e.get("correct") is None:
             continue
         k = (e["method"], e["family"])
-        row = by.setdefault(k, {"s": 0, "n": 0, "p": 0.0, "pn": 0})
+        row = by.setdefault(k, {"s": 0, "n": 0, "p": 0.0, "pn": 0, "seq": [], "src": {}})
         row["n"] += 1
         row["s"] += 1 if e["correct"] else 0
+        row["seq"].append(1 if e["correct"] else 0)
+        src = row["src"].setdefault(e.get("feedback_source", "host"), [0, 0])
+        src[0] += 1 if e["correct"] else 0
+        src[1] += 1
         if e.get("predicted_p") is not None:
             row["p"] += e["predicted_p"]
             row["pn"] += 1
@@ -169,7 +180,8 @@ def selector_findings(path):
                            value={"method": method, "family": family, "successes": r["s"], "trials": r["n"],
                                   "rate": round(rate, 4), "interval_90": [round(lo, 4), round(hi, 4)],
                                   "mean_predicted": None if predicted is None else round(predicted, 4),
-                                  "works": works, "measured_on": "situations where I chose this method"},
+                                  "works": works, "measured_on": "situations where I chose this method",
+                                  **_series_stats(r["seq"], r["src"])},
                            source=f"selector:{Path(path).name}@{j['tip'][:16]}"))
     # Calibration of BEAN's own pre-action predictions, judged prequentially against
     # a running base rate (what it would have said knowing only its overall record).
@@ -198,6 +210,82 @@ def selector_findings(path):
                            value={"predictions": n, "brier": round(brier, 5), "base_rate_brier": round(base_brier, 5)},
                            source=f"selector:{Path(path).name}@{j['tip'][:16]}"))
     return out, j
+
+
+def _series_stats(seq, by_source):
+    return {"outcomes": "".join(map(str, seq[-200:])), "by_source": {k: list(v) for k, v in sorted(by_source.items())}}
+
+
+def _best_split(seq, min_side=4):
+    """The split where the method looks most clearly good before and bad after (or None)."""
+    best = None
+    for k in range(min_side, len(seq) - min_side + 1):
+        es, en, ls, ln = sum(seq[:k]), k, sum(seq[k:]), len(seq) - k
+        gap = wilson(es, en)[0] - wilson(ls, ln)[1]
+        if best is None or gap > best[0]:
+            best = (gap, k, es, en, ls, ln)
+    return best
+
+
+DIAGNOSES = ("It does not work in this situation", "The situation changed after I learned it",
+             "The feedback I received was wrong", "It was transient (noise or a passing change)")
+
+
+def diagnose(value):
+    """Which explanation does the evidence favour for a contradicted competence belief?
+
+    Uses only the recorded verified outcomes. Returns the favoured option index (or None), whether the
+    test is decisive, and every test run with its result, so the conclusion can be checked.
+    """
+    tests, lean, decisive = [], None, False
+    s, n = value.get("successes", 0), value.get("trials", 0)
+    seq = [int(c) for c in value.get("outcomes", "")]
+    recent = seq[-10:]
+    rs, rn = sum(recent), len(recent)
+    sources = value.get("by_source", {})
+    # Wrong feedback: one feedback source reports success where another reports failure.
+    if len(sources) >= 2:
+        good = [k for k, (a, b) in sources.items() if b >= 5 and wilson(a, b)[0] >= 0.5]
+        bad = [k for k, (a, b) in sources.items() if b >= 5 and wilson(a, b)[1] < 0.5]
+        tests.append(f"feedback sources disagree: reliable-looking {good or 'none'}, failing {bad or 'none'}")
+        if good and bad:
+            return {"option": 2, "decisive": True, "tests": tests,
+                    "reason": f"Failures come only from feedback source(s) {bad}; {good} report success on the same kind of task."}
+    else:
+        tests.append("only one feedback source, so a wrong label cannot be separated from a real failure")
+    # Recovery.
+    if rn >= 8 and wilson(rs, rn)[0] >= 0.5:
+        tests.append(f"last {rn} outcomes recovered ({rs}/{rn})")
+        return {"option": 3, "decisive": True, "tests": tests,
+                "reason": f"The most recent {rn} outcomes recovered ({rs}/{rn})."}
+    # Change: good before some point, bad after it (best split; both sides need >= 4 outcomes).
+    split = _best_split(seq)
+    if split:
+        gap, k, es, en, ls, ln = split
+        elo, ehi = wilson(es, en)
+        llo, lhi = wilson(ls, ln)
+        tests.append(f"best split after outcome {k}: before {es}/{en} (90% {elo:.2f}-{ehi:.2f}), "
+                     f"after {ls}/{ln} (90% {llo:.2f}-{lhi:.2f})")
+        if elo >= 0.5 and lhi < 0.5:
+            return {"option": 1, "decisive": True, "tests": tests,
+                    "reason": (f"It worked for its first {en} outcomes ({es}/{en}) and then failed ({ls}/{ln}): "
+                               "the situation changed.")}
+        changed = elo > lhi
+    else:
+        tests.append(f"too few outcomes ({len(seq)}) to look for a change")
+        changed = False
+    # Steady failure.
+    lo, hi = wilson(s, n)
+    tests.append(f"overall {s}/{n} (90% {lo:.2f}-{hi:.2f})")
+    if n >= 6 and hi < 0.5 and not changed:
+        single = len(sources) < 2
+        return {"option": 0, "decisive": True, "tests": tests,
+                "reason": (f"It failed steadily ({s}/{n}) with no sign of an earlier period when it worked"
+                           + (", assuming my single feedback source is right." if single else "."))}
+    if hi < 0.75:
+        lean = 0
+    return {"option": lean, "decisive": False, "tests": tests,
+            "reason": "Not enough evidence yet to separate the explanations."}
 
 
 TRANSFER_LEVEL = {"accepted": "strongly_supported", "accepted_constant": "supported",
@@ -431,14 +519,15 @@ class SelfKnowledge:
                             "hypothesis_id": hyp, "claim_id": claim.claim_id}, severity=severity)
             events += 1
             question = self._tend_garden(f, prior_level)
+            if question and f["kind"] == "competence":
+                self.investigate(session_uuid, f, question)
             changed.append({"key": f["key"], "level": f["level"], "previous_level": prior_level,
                             "uncertainty_id": question})
         return {"schema": SCHEMA, "findings": len(findings), "changed": changed, "events_logged": events,
                 "sources": sources}
 
     _GARDEN_NS = uuid.UUID("6b1f6f0e-5f2b-4f37-9c55-0b8a2f1d7e11")
-    _OPTIONS = ("It does not work in this situation", "The situation changed after I learned it",
-                "The feedback I received was wrong", "It was transient (noise or a passing change)")
+    _OPTIONS = DIAGNOSES
 
     def _tend_garden(self, f, prior_level):
         """A newly contradicted self-belief becomes an open question; recovery resolves it as transient."""
@@ -467,6 +556,42 @@ class SelfKnowledge:
                            f"Evidence recovered to {f['level']} ({f['source']}).")
             return uid
         return uid if row is not None else None
+
+    def investigate(self, session_uuid, f, uid):
+        """Test the open question's explanations against recorded outcomes; resolve it when one test is decisive."""
+        from ..memory.store import get_store
+        from .uncertainty_garden import UncertaintyGarden
+        row = get_store().fetchone("SELECT status FROM uncertainty_records WHERE uncertainty_id=?", (uid,))
+        if row is None or row["status"] != "open":
+            return None
+        d = diagnose(f["value"])
+        signature = hashlib.sha256(_canonical([d["option"], d["decisive"], d["tests"]])).hexdigest()
+        prev = self._conn.execute("SELECT signature FROM self_knowledge_investigations WHERE uncertainty_id=?",
+                                  (uid,)).fetchone()
+        if prev and prev[0] == signature:
+            return d
+        garden = UncertaintyGarden()
+        opts = {o["interpretation"]: o["option_id"] for o in garden.options(uid)}
+        evidence = f"{'; '.join(d['tests'])} [{f['source']}]"
+        conclusion = None
+        if d["option"] is not None and d["decisive"]:
+            conclusion = DIAGNOSES[d["option"]]
+            garden.resolve(uid, opts[conclusion], d["reason"] + " Tests: " + "; ".join(d["tests"]))
+        elif d["option"] is not None:
+            garden.add_evidence(uid, opts[DIAGNOSES[d["option"]]], evidence, supports=True, weight_delta=0.1)
+            garden.review(uid)
+        else:
+            garden.review(uid)
+        self._conn.execute("INSERT OR REPLACE INTO self_knowledge_investigations(uncertainty_id, key, signature,"
+                           " conclusion) VALUES (?,?,?,?)", (uid, f["key"], signature, conclusion))
+        self._conn.commit()
+        log_event(session_uuid, EventType.REFLECTION,
+                  (f"I investigated why '{f['key']}' was contradicted: " +
+                   (f"concluded '{conclusion}'. {d['reason']}" if conclusion else d["reason"]))[:500],
+                  Source.SYSTEM, subtype="self_investigation",
+                  data={"schema": SCHEMA, "key": f["key"], "uncertainty_id": uid, "conclusion": conclusion,
+                        "decisive": d["decisive"], "tests": d["tests"], "source_ref": f["source"]})
+        return d
 
     def _mirror_hypothesis(self, session_uuid, f):
         """Keep a Brain 0.13 hypothesis in step with the evidence for this self-claim."""

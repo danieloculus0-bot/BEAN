@@ -204,25 +204,25 @@ def test_native_rules_are_known_as_taught_confirmed_or_refuted(core):
 def test_contradiction_opens_one_question_and_recovery_resolves_it_as_transient(core):
     from bean.cognition.uncertainty_garden import UncertaintyGarden
     root, session = core
-    sel = MethodSelector(root / "sel.sqlite", court=True)
-    feed(sel, 150, lambda m, c, r: m == "costly" or bool(c["easy"]))
-    feed(sel, 80, lambda m, c, r: m == "costly", family="g", start=5000, seed=1)
+    sel = MethodSelector(root / "sel.sqlite", court=False)
+    _force(sel, "blip", [0, 0, 0, 0])
     sel.close()
     sk = SelfKnowledge({"selector": root / "sel.sqlite"})
     out = sk.sync(session)
-    uid = next(c["uncertainty_id"] for c in out["changed"] if c["key"] == "self.competence.cheap.g")
+    uid = next(c["uncertainty_id"] for c in out["changed"] if c["key"] == "self.competence.cheap.blip")
     garden = UncertaintyGarden()
     open_q = [q for q in garden.open_uncertainties() if q["uncertainty_id"] == uid]
     assert len(open_q) == 1 and "contradicted" in open_q[0]["question"]
     assert len(garden.options(uid)) == 4
     sk.sync(session)                                   # restart / resync: no duplicate question
     assert len([q for q in garden.open_uncertainties() if q["uncertainty_id"] == uid]) == 1
-    sk._tend_garden({"key": "self.competence.cheap.g", "kind": "competence", "level": "supported",
-                     "source": "selector:test@0"}, "contradicted")
+    sel = MethodSelector(root / "sel.sqlite", court=False)
+    _force(sel, "blip", [1] * 12, start=100)
+    sel.close()
+    sk.sync(session)
     assert uid not in [q["uncertainty_id"] for q in garden.open_uncertainties()]
     chosen = [o for o in garden.options(uid) if o["weight"] == 1.0]
     assert chosen and chosen[0]["interpretation"].startswith("It was transient")
-
 
 def test_q_learned_policy_is_known_from_scored_checkpoints_only(core):
     from bean.learning.runtime import LearningRuntime
@@ -243,3 +243,53 @@ def test_q_learned_policy_is_known_from_scored_checkpoints_only(core):
     rt.close()
     sk.sync(session)
     assert ModelStore().get_active("self.lessons.policy.q_learning").notes == "evidence_level=contradicted"
+
+
+def _force(sel, family, outcomes, method="cheap", sources=None, start=0):
+    for i, ok in enumerate(outcomes):
+        ctx = {"easy": 1}
+        plan = sel.predict(ctx, {"cheap": 0.0, "costly": 6.0}, family=family)
+        sel.record(trial_id=f"{family}-{start + i}", context=ctx, method=method, family=family, correct=bool(ok),
+                   cost=1.0, reward=9.0 if ok else -21.0, predicted=plan,
+                   feedback_source=None if sources is None else sources[i])
+
+
+def _conclusion(sk, family):
+    import uuid as _uuid
+    from bean.cognition.self_knowledge import SelfKnowledge as _SK
+    uid = str(_uuid.uuid5(_SK._GARDEN_NS, f"self.competence.cheap.{family}"))
+    row = get_store().fetchone("SELECT status FROM uncertainty_records WHERE uncertainty_id=?", (uid,))
+    inv = sk._conn.execute("SELECT conclusion FROM self_knowledge_investigations WHERE uncertainty_id=?",
+                           (uid,)).fetchone()
+    return (row["status"] if row else None), (inv[0] if inv else None)
+
+
+@pytest.mark.parametrize("family,outcomes,sources,expected", [
+    ("steady", [0] * 12, None, "It does not work in this situation"),
+    ("drift", [1] * 8 + [0] * 24, None, "The situation changed after I learned it"),
+    ("labels", [1, 0, 0, 0] * 5, ["checker", "intern", "intern", "intern"] * 5, "The feedback I received was wrong"),
+])
+def test_bean_investigates_why_it_was_wrong(core, family, outcomes, sources, expected):
+    root, session = core
+    sel = MethodSelector(root / "sel.sqlite", court=False)
+    _force(sel, family, outcomes, sources=sources)
+    sel.close()
+    sk = SelfKnowledge({"selector": root / "sel.sqlite"})
+    sk.sync(session)
+    assert _conclusion(sk, family) == ("resolved", expected)
+    ev = get_store().fetchall("SELECT summary FROM events WHERE subtype='self_investigation'")
+    assert ev and expected in ev[-1]["summary"]
+    before = len(ev)
+    sk.sync(session)                                       # nothing new: no new investigation
+    assert len(get_store().fetchall("SELECT 1 FROM events WHERE subtype='self_investigation'")) == before
+
+
+def test_too_little_evidence_keeps_the_question_open(core):
+    root, session = core
+    sel = MethodSelector(root / "sel.sqlite", court=False)
+    _force(sel, "thin", [0, 0, 0, 0])
+    sel.close()
+    sk = SelfKnowledge({"selector": root / "sel.sqlite"})
+    sk.sync(session)
+    status, conclusion = _conclusion(sk, "thin")
+    assert status == "open" and conclusion is None

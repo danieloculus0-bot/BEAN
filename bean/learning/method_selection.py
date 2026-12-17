@@ -156,7 +156,8 @@ class MethodSelector:
         plan["thompson"] = sampled
         return choice, plan
 
-    def record(self, *, trial_id, context, method, family, correct, cost, reward, predicted=None):
+    def record(self, *, trial_id, context, method, family, correct, cost, reward, predicted=None,
+               feedback_source=None):
         if not isinstance(trial_id, str) or not trial_id:
             raise ValueError("trial_id required")
         if trial_id in self.trials:
@@ -170,6 +171,8 @@ class MethodSelector:
                  "reward": float(reward), "predicted_p": p,
                  "predicted_utility": predicted["methods"][method]["expected_utility"] if predicted else None,
                  "conflicts_filed": []}
+        if feedback_source is not None:
+            event["feedback_source"] = str(feedback_source)
         conflict = self._check_contradiction(method, family, correct, p)
         if conflict:
             event["conflicts_filed"].append(conflict)
