@@ -1,0 +1,15 @@
+{
+  "Q1": {
+    "mean_diff": 0.7717,
+    "pass": true
+  },
+  "Q2": {
+    "pass": true,
+    "seeds_better": 15
+  },
+  "all_pass": true,
+  "distrusted_anywhere": 15,
+  "distrusted_everywhere": 8,
+  "family4_lift": 1,
+  "seeds": 20
+}

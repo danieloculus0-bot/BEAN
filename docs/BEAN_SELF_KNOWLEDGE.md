@@ -179,6 +179,12 @@ Analogy from descriptions (December 17):
 Conclusions reached repeatedly become `self.patterns.*` beliefs ("I have concluded 3 times that a method stopped
 working after a change"). These patterns do not yet change behaviour.
 
+**Lessons about sources carry over (`generalize=True`).** A source shown wrong in two task families is set aside
+in every family; where it proves reliable in the same situations as another source, BEAN counts it again there.
+[Lab044](../experiments/self_correction/evidence_lab044/README.md): better in a new family 20/20, lifted where the
+checker had become honest 20/20 with no cost. [Lab045](../experiments/self_correction/evidence_lab045/README.md):
+with a checker wrong only half the time, still better 15/20 and no harm; lifted early in only 1/20.
+
 ## 5. Still disconnected (measured, December 16)
 
 148 of 291 Core modules are reachable from `bean_run.py`. The rest are evaluation labs (expected) plus:
