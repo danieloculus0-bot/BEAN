@@ -1,0 +1,327 @@
+{
+  "checkpoint": {
+    "checkpoint_saved": true,
+    "delta": 6.0,
+    "memory_sha256": "fc0e172becc2cafbeaf930c1d224fbdc2c4da1de5c4a6003d09805e81438b0a8",
+    "promotable": true,
+    "sample_count": 40,
+    "score": 84.0
+  },
+  "open_contradictions": [
+    {
+      "against": "transfer:periodic",
+      "summary": "Lesson 'estimate-trust' failed to transfer to periodic: worse than the safe default on probe tasks"
+    }
+  ],
+  "restart": {
+    "after_restart": {
+      "fea": {
+        "ignoring_transfer_decisions": {
+          "accuracy": 1.0,
+          "fine_rate": 0.3,
+          "mean_reward": 7.2
+        },
+        "no_memory": {
+          "accuracy": 0.7,
+          "fine_rate": 0.0,
+          "mean_reward": 0.0
+        },
+        "safe_default": {
+          "accuracy": 1.0,
+          "fine_rate": 1.0,
+          "mean_reward": 3.0
+        },
+        "with_lessons": {
+          "accuracy": 1.0,
+          "fine_rate": 0.3,
+          "mean_reward": 7.2
+        }
+      },
+      "math": {
+        "ignoring_transfer_decisions": {
+          "accuracy": 1.0,
+          "fine_rate": 0.3,
+          "mean_reward": 7.2
+        },
+        "no_memory": {
+          "accuracy": 0.7,
+          "fine_rate": 0.0,
+          "mean_reward": 0.0
+        },
+        "safe_default": {
+          "accuracy": 1.0,
+          "fine_rate": 1.0,
+          "mean_reward": 3.0
+        },
+        "with_lessons": {
+          "accuracy": 1.0,
+          "fine_rate": 0.3,
+          "mean_reward": 7.2
+        }
+      },
+      "periodic": {
+        "ignoring_transfer_decisions": {
+          "accuracy": 0.0,
+          "fine_rate": 0.0,
+          "mean_reward": -21.0
+        },
+        "no_memory": {
+          "accuracy": 0.0,
+          "fine_rate": 0.0,
+          "mean_reward": -21.0
+        },
+        "safe_default": {
+          "accuracy": 1.0,
+          "fine_rate": 1.0,
+          "mean_reward": 3.0
+        },
+        "with_lessons": {
+          "accuracy": 1.0,
+          "fine_rate": 1.0,
+          "mean_reward": 3.0
+        }
+      },
+      "spatial": {
+        "ignoring_transfer_decisions": {
+          "accuracy": 1.0,
+          "fine_rate": 0.35,
+          "mean_reward": 6.9
+        },
+        "no_memory": {
+          "accuracy": 0.65,
+          "fine_rate": 0.0,
+          "mean_reward": -1.5
+        },
+        "safe_default": {
+          "accuracy": 1.0,
+          "fine_rate": 1.0,
+          "mean_reward": 3.0
+        },
+        "with_lessons": {
+          "accuracy": 1.0,
+          "fine_rate": 0.35,
+          "mean_reward": 6.9
+        }
+      }
+    },
+    "journal_events": 247,
+    "journal_verified": true,
+    "policy_restored_exactly": true,
+    "receipts": {
+      "episode": 244,
+      "transfer": 3
+    },
+    "witness_actions": {
+      "fea": {
+        "action": "coarse",
+        "correct": true,
+        "why": "policy experienced (frozen)"
+      },
+      "math": {
+        "action": "coarse",
+        "correct": true,
+        "why": "policy experienced (frozen)"
+      },
+      "periodic": {
+        "action": "fine",
+        "correct": true,
+        "why": "lesson refused for periodic: worse than the safe default on probe tasks"
+      },
+      "spatial": {
+        "action": "coarse",
+        "correct": true,
+        "why": "policy experienced (frozen)"
+      }
+    }
+  },
+  "schema": "bean.universal_transfer_lab.v1",
+  "seed": 13,
+  "source_holdout": {
+    "after_20_episodes": {
+      "accuracy": 0.925,
+      "fine_rate": 0.15,
+      "mean_reward": 5.85
+    },
+    "experienced": {
+      "accuracy": 1.0,
+      "fine_rate": 0.225,
+      "mean_reward": 7.65
+    },
+    "no_memory": {
+      "accuracy": 0.775,
+      "fine_rate": 0.0,
+      "mean_reward": 2.25
+    },
+    "strong": {
+      "accuracy": 1.0,
+      "fine_rate": 1.0,
+      "mean_reward": 3.0
+    }
+  },
+  "source_learning_curve": [
+    1.95,
+    6.45,
+    6.75,
+    7.65,
+    6.75,
+    6.45
+  ],
+  "space": "estimate-trust",
+  "toolbox": [
+    {
+      "program": "ez-cad",
+      "reason": null,
+      "role": "parametric CAD",
+      "status": "integrated",
+      "tools": [
+        "ez-cad.inspect",
+        "ez-cad.verify",
+        "ez-cad.sheet_inspect",
+        "ez-cad.interference",
+        "ez-cad.motion_scan",
+        "ez-cad.closed_loop_scan",
+        "ez-cad.timed_trajectory",
+        "ez-cad.trajectory_plan",
+        "ez-cad.cartesian_path",
+        "ez-cad.inverse_kinematics",
+        "ez-cad.motion_sequence",
+        "ez-cad.swept_envelope",
+        "ez-cad.mate_motion_info",
+        "ez-cad.mate_faces",
+        "ez-cad.mate_suggest",
+        "ez-cad.mate_solve",
+        "ez-cad.mate_pick_geometry",
+        "ez-cad.loop_drive_info",
+        "ez-cad.hardware_catalog",
+        "ez-cad.hardware_stack_plan",
+        "ez-cad.bolt_stack_plan",
+        "ez-cad.radial_support_plan",
+        "ez-cad.fourbar",
+        "ez-cad.gear_dimensions",
+        "ez-cad.gear_pair",
+        "ez-cad.spatial_status",
+        "ez-cad.spatial_inspect"
+      ],
+      "transport": "python",
+      "version": "source"
+    },
+    {
+      "program": "ez-cam",
+      "reason": "not installed in this environment",
+      "role": "manufacturing process planning",
+      "status": "disconnected",
+      "tools": [],
+      "transport": "python"
+    },
+    {
+      "program": "ez-fea",
+      "reason": null,
+      "role": "finite-element analysis",
+      "status": "integrated",
+      "tools": [
+        "ez-fea.axial_bar_solve"
+      ],
+      "transport": "python",
+      "version": "0.1.0"
+    },
+    {
+      "program": "ezstimate",
+      "reason": "not installed in this environment",
+      "role": "estimating",
+      "status": "disconnected",
+      "tools": [],
+      "transport": "python"
+    },
+    {
+      "program": "ez-fair",
+      "reason": "not installed in this environment",
+      "role": "first-article inspection",
+      "status": "disconnected",
+      "tools": [],
+      "transport": "python"
+    },
+    {
+      "program": "pm-tracker",
+      "reason": "not installed in this environment",
+      "role": "preventive maintenance records",
+      "status": "disconnected",
+      "tools": [],
+      "transport": "python"
+    },
+    {
+      "program": "ez-ppap",
+      "reason": "not installed in this environment",
+      "role": "PPAP documentation",
+      "status": "disconnected",
+      "tools": [],
+      "transport": "python"
+    },
+    {
+      "program": "ez-office",
+      "reason": "not installed in this environment",
+      "role": "office documents",
+      "status": "disconnected",
+      "tools": [],
+      "transport": "python"
+    },
+    {
+      "program": "axiom",
+      "reason": "integrated through bean.integration.axiom_experience (learning contract), not a tool manifest",
+      "role": "operations hub",
+      "status": "integrated (adapter)",
+      "tools": []
+    },
+    {
+      "program": "ez-methods",
+      "reason": "part of AXIOM (routing); reached through the AXIOM adapter",
+      "role": "routing",
+      "status": "integrated (adapter)",
+      "tools": []
+    }
+  ],
+  "transfer": {
+    "fea": {
+      "audit_sha256": "70afb08daba661230f2eb098a8742f262580578f4a6358b894a3fca637aaead9",
+      "conflict_id": null,
+      "decision": "accepted",
+      "holdout_means": {
+        "always:coarse": -1.5,
+        "always:fine": 3.0,
+        "experienced": 6.3,
+        "frozen": -1.5,
+        "grammar_matched": 1.35,
+        "no_memory": -1.5,
+        "strong": 3.0
+      },
+      "probe_advantage": 3.0,
+      "reason": "beat every control and every constant action on held-out tasks with a paired 95% lower bound above zero",
+      "selection_sha256": "5ddd0f4db5c97a25de96f8b404159bbf521a720f56d36c0241f0a49b64e472e0"
+    },
+    "math": {
+      "audit_sha256": "e5785f9020f82eb90d44897af151e369229e7e5ac1020c1bd6ed0e3fba332677",
+      "conflict_id": null,
+      "decision": "accepted",
+      "holdout_means": {
+        "always:coarse": -1.5,
+        "always:fine": 3.0,
+        "experienced": 6.0,
+        "frozen": -1.5,
+        "grammar_matched": -0.9,
+        "no_memory": -1.5,
+        "strong": 3.0
+      },
+      "probe_advantage": 2.5,
+      "reason": "beat every control and every constant action on held-out tasks with a paired 95% lower bound above zero",
+      "selection_sha256": "f5fc0af6282152e40186e8667396b6adc8b1c30f71c922e1b9f202c87c440f05"
+    },
+    "periodic": {
+      "audit_sha256": null,
+      "conflict_id": "d2a99040-b253-465b-b163-9db62560f60e",
+      "decision": "rejected",
+      "holdout_means": null,
+      "probe_advantage": -24.0,
+      "reason": "worse than the safe default on probe tasks",
+      "selection_sha256": "ef62c55c52d080d0cab742de4498174138f9a773c15bfb657f916dafda1862e7"
+    }
+  }
+}

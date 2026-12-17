@@ -59,6 +59,7 @@ class ConflictType(str, Enum):
     CAPABILITY_STATUS_CONFLICT = "capability_status_conflict"
     UNCERTAINTY_CONFLICT = "uncertainty_conflict"
     SIMULATION_REALITY_CONFLICT = "simulation_reality_conflict"
+    OUTCOME_CONFLICT = "outcome_conflict"
 
 
 class CourtVerdict(str, Enum):
@@ -171,6 +172,13 @@ class ContradictionCourt:
                 verdict=CourtVerdict.REQUIRES_SUPERVISOR_REVIEW,
                 reasoning="Real hardware motion claim conflicts with simulator-only or unverified hardware state.",
                 repair_action="keep_hardware_motion_unverified_until_driver_test_record_exists",
+            )
+        if conflict.conflict_type == ConflictType.OUTCOME_CONFLICT:
+            return ClaimVerdict(
+                conflict_id=conflict.conflict_id,
+                verdict=CourtVerdict.REQUIRES_SUPERVISOR_REVIEW,
+                reasoning="A measured outcome contradicts an earlier conclusion drawn in a matching context.",
+                repair_action="keep_both_outcomes_and_suspend_dependent_adjustments_until_reviewed",
             )
         return ClaimVerdict(
             conflict_id=conflict.conflict_id,

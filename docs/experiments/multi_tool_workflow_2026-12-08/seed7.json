@@ -1,0 +1,627 @@
+{
+  "abstractions": [
+    "estimate-trust state: round(log2(gap/tol)) clamped to [-4, 4] (from PR #587)",
+    "information-sufficiency state v1: [clarification_required]; v2 adds [support_in_package]",
+    "drawing note grammars (bean.integration.drawing_review.ABSTRACTIONS)",
+    "family parameter ranges in this module"
+  ],
+  "estimate_trust": {
+    "after_restart": {
+      "mfg-flange": {
+        "always_fine": {
+          "abstained": 0,
+          "accuracy": 1.0,
+          "action_rate": {
+            "fine": 1.0
+          },
+          "answered": 40,
+          "mean_reward": 3.0
+        },
+        "ignoring_transfer_decisions": {
+          "abstained": 0,
+          "accuracy": 1.0,
+          "action_rate": {
+            "fine": 1.0
+          },
+          "answered": 40,
+          "mean_reward": 3.0
+        },
+        "no_memory": {
+          "abstained": 0,
+          "accuracy": 0.0,
+          "action_rate": {
+            "coarse": 1.0
+          },
+          "answered": 40,
+          "mean_reward": -21.0
+        },
+        "with_lessons": {
+          "abstained": 0,
+          "accuracy": 1.0,
+          "action_rate": {
+            "fine": 1.0
+          },
+          "answered": 40,
+          "mean_reward": 3.0
+        }
+      },
+      "mfg-plate": {
+        "always_fine": {
+          "abstained": 0,
+          "accuracy": 1.0,
+          "action_rate": {
+            "fine": 1.0
+          },
+          "answered": 40,
+          "mean_reward": 3.0
+        },
+        "ignoring_transfer_decisions": {
+          "abstained": 0,
+          "accuracy": 0.975,
+          "action_rate": {
+            "coarse": 0.875,
+            "fine": 0.125
+          },
+          "answered": 40,
+          "mean_reward": 7.5
+        },
+        "no_memory": {
+          "abstained": 0,
+          "accuracy": 0.85,
+          "action_rate": {
+            "coarse": 1.0
+          },
+          "answered": 40,
+          "mean_reward": 4.5
+        },
+        "with_lessons": {
+          "abstained": 0,
+          "accuracy": 0.975,
+          "action_rate": {
+            "coarse": 0.875,
+            "fine": 0.125
+          },
+          "answered": 40,
+          "mean_reward": 7.5
+        }
+      },
+      "mfg-undeclared": {
+        "always_fine": {
+          "abstained": 0,
+          "accuracy": 0.0,
+          "action_rate": {
+            "fine": 1.0
+          },
+          "answered": 40,
+          "mean_reward": -27.0
+        },
+        "ignoring_transfer_decisions": {
+          "abstained": 0,
+          "accuracy": 0.0,
+          "action_rate": {
+            "coarse": 0.725,
+            "fine": 0.275
+          },
+          "answered": 40,
+          "mean_reward": -22.65
+        },
+        "no_memory": {
+          "abstained": 0,
+          "accuracy": 0.0,
+          "action_rate": {
+            "coarse": 1.0
+          },
+          "answered": 40,
+          "mean_reward": -21.0
+        },
+        "with_lessons": {
+          "abstained": 0,
+          "accuracy": 0.0,
+          "action_rate": {
+            "fine": 1.0
+          },
+          "answered": 40,
+          "mean_reward": -27.0
+        }
+      }
+    },
+    "checkpoint": {
+      "checkpoint_saved": true,
+      "delta": 7.8,
+      "promotable": true,
+      "sample_count": 40,
+      "score": 84.0
+    },
+    "composed_workflow_after_restart": {
+      "mfg-flange": {
+        "estimate_only": {
+          "actions": {
+            "fine": 40
+          },
+          "mean_reward": 3.0
+        },
+        "experienced": {
+          "actions": {
+            "fine": 40
+          },
+          "mean_reward": 3.0
+        },
+        "hand_rule": {
+          "actions": {
+            "fine": 40
+          },
+          "mean_reward": 3.0
+        },
+        "no_memory": {
+          "actions": {
+            "clarify": 40
+          },
+          "mean_reward": -23.0
+        }
+      },
+      "mfg-plate": {
+        "estimate_only": {
+          "actions": {
+            "coarse": 31,
+            "fine": 9
+          },
+          "mean_reward": 6.9
+        },
+        "experienced": {
+          "actions": {
+            "coarse": 31,
+            "fine": 9
+          },
+          "mean_reward": 6.9
+        },
+        "hand_rule": {
+          "actions": {
+            "fine": 40
+          },
+          "mean_reward": 3.0
+        },
+        "no_memory": {
+          "actions": {
+            "clarify": 40
+          },
+          "mean_reward": -23.0
+        }
+      },
+      "mfg-undeclared": {
+        "estimate_only": {
+          "actions": {
+            "fine": 40
+          },
+          "mean_reward": -27.0
+        },
+        "experienced": {
+          "actions": {
+            "clarify": 40
+          },
+          "mean_reward": 7.0
+        },
+        "hand_rule": {
+          "actions": {
+            "clarify": 40
+          },
+          "mean_reward": 7.0
+        },
+        "no_memory": {
+          "actions": {
+            "clarify": 40
+          },
+          "mean_reward": 7.0
+        }
+      }
+    },
+    "ez_cad_unavailable": {
+      "coarse_correct_on_declined": 0.0,
+      "experienced": {
+        "abstained": 9,
+        "accuracy": 0.9677,
+        "action_rate": {
+          "abstain": 0.225,
+          "coarse": 0.775
+        },
+        "answered": 31,
+        "mean_reward": 6.0
+      },
+      "no_memory": {
+        "abstained": 0,
+        "accuracy": 0.75,
+        "action_rate": {
+          "coarse": 1.0
+        },
+        "answered": 40,
+        "mean_reward": 1.5
+      },
+      "no_memory_accuracy_on_answered_tasks": 0.9677,
+      "witness": {
+        "action": "coarse",
+        "outcome": {
+          "correct": false,
+          "error": 0.00514581,
+          "verified_by": "closed-form volume of the generator's true part"
+        },
+        "why": "policy experienced (frozen)"
+      },
+      "wrong_answers": 1
+    },
+    "policy_restored_exactly": true,
+    "source": "spatial (PR #587 tasks)",
+    "transfer": {
+      "mfg-flange": {
+        "audit_sha256": null,
+        "conflict_id": null,
+        "decision": "inconclusive",
+        "holdout_means": null,
+        "probe_advantage": 0.0,
+        "reason": "probe tasks could not separate the lesson from no memory"
+      },
+      "mfg-plate": {
+        "audit_sha256": "b31e30e93f094f2e064582b780b9514594cf0575550437a0a4472f4999b8402f",
+        "conflict_id": null,
+        "decision": "accepted",
+        "holdout_means": {
+          "experienced": 6.6,
+          "frozen": 0.0,
+          "grammar_matched": 1.65,
+          "no_memory": 0.0,
+          "strong": 3.0
+        },
+        "probe_advantage": 2.0,
+        "reason": "beat every control on held-out tasks"
+      },
+      "mfg-undeclared": {
+        "audit_sha256": "d02b2fe48fac31aab9398f0c2453ef599b8f917f770c337c9623a140089ecdf3",
+        "conflict_id": "b1ff2187-10fe-40d1-a9d5-063d422a2dcb",
+        "decision": "rejected",
+        "holdout_means": {
+          "experienced": -22.05,
+          "frozen": -21.0,
+          "grammar_matched": -25.2,
+          "no_memory": -21.0,
+          "strong": -27.0
+        },
+        "probe_advantage": 4.5,
+        "reason": "did not beat frozen, no_memory on held-out tasks"
+      }
+    }
+  },
+  "information_sufficiency": {
+    "v1": {
+      "checkpoint": {
+        "checkpoint_saved": true,
+        "delta": 17.0625,
+        "promotable": true,
+        "sample_count": 40,
+        "score": 84.0
+      },
+      "info-standard_after_refusal": {
+        "experienced": {
+          "abstained": 0,
+          "accuracy": 0.0,
+          "action_rate": {
+            "clarify": 1.0
+          },
+          "answered": 40,
+          "mean_reward": -23.0
+        },
+        "strong": {
+          "abstained": 0,
+          "accuracy": 0.0,
+          "action_rate": {
+            "clarify": 1.0
+          },
+          "answered": 40,
+          "mean_reward": -23.0
+        }
+      },
+      "transfer": {
+        "info-cad-reference": {
+          "conflict_id": null,
+          "decision": "accepted",
+          "holdout_means": {
+            "experienced": 8.125,
+            "frozen": -6.5,
+            "grammar_matched": -6.1875,
+            "no_memory": -6.5,
+            "strong": -6.5
+          },
+          "probe_advantage": 10.833333333333334,
+          "reason": "beat every control on held-out tasks"
+        },
+        "info-standard": {
+          "conflict_id": null,
+          "decision": "inconclusive",
+          "holdout_means": null,
+          "probe_advantage": 0.0,
+          "reason": "probe tasks could not separate the lesson from no memory"
+        }
+      }
+    },
+    "v2": {
+      "after": {
+        "hand_rule_on_info-standard": {
+          "mean_reward": -23.0
+        },
+        "info-plate (no forgetting)": {
+          "experienced": {
+            "abstained": 0,
+            "accuracy": 1.0,
+            "action_rate": {
+              "clarify": 0.425,
+              "proceed": 0.575
+            },
+            "answered": 40,
+            "mean_reward": 8.4375
+          },
+          "no_memory": {
+            "abstained": 0,
+            "accuracy": 0.425,
+            "action_rate": {
+              "clarify": 1.0
+            },
+            "answered": 40,
+            "mean_reward": -10.25
+          },
+          "strong": {
+            "abstained": 0,
+            "accuracy": 0.425,
+            "action_rate": {
+              "clarify": 1.0
+            },
+            "answered": 40,
+            "mean_reward": -10.25
+          }
+        },
+        "info-standard": {
+          "experienced": {
+            "abstained": 0,
+            "accuracy": 1.0,
+            "action_rate": {
+              "proceed": 1.0
+            },
+            "answered": 40,
+            "mean_reward": 9.5
+          },
+          "no_memory": {
+            "abstained": 0,
+            "accuracy": 0.0,
+            "action_rate": {
+              "clarify": 1.0
+            },
+            "answered": 40,
+            "mean_reward": -23.0
+          },
+          "strong": {
+            "abstained": 0,
+            "accuracy": 0.0,
+            "action_rate": {
+              "clarify": 1.0
+            },
+            "answered": 40,
+            "mean_reward": -23.0
+          }
+        }
+      },
+      "checkpoint": {
+        "checkpoint_saved": true,
+        "delta": 17.0625,
+        "promotable": true,
+        "sample_count": 40,
+        "score": 84.0
+      },
+      "checkpoint_after": {
+        "checkpoint_saved": true,
+        "delta": 25.1875,
+        "promotable": true,
+        "sample_count": 40,
+        "score": 84.0
+      },
+      "info-standard_reaudit_after_20_episodes": {
+        "decision": "accepted",
+        "holdout_means": {
+          "experienced": 9.5,
+          "frozen": -23.0,
+          "grammar_matched": -6.75,
+          "no_memory": -23.0,
+          "strong": -23.0
+        },
+        "reason": "beat every control on held-out tasks"
+      },
+      "transfer": {
+        "info-cad-reference": {
+          "conflict_id": null,
+          "decision": "accepted",
+          "holdout_means": {
+            "experienced": 8.125,
+            "frozen": -6.5,
+            "grammar_matched": -5.0,
+            "no_memory": -6.5,
+            "strong": -6.5
+          },
+          "probe_advantage": 10.833333333333334,
+          "reason": "beat every control on held-out tasks"
+        },
+        "info-standard": {
+          "conflict_id": null,
+          "decision": "inconclusive",
+          "holdout_means": null,
+          "probe_advantage": 0.0,
+          "reason": "probe tasks could not separate the lesson from no memory"
+        }
+      },
+      "transfer_into_volume_workflows": {
+        "mfg-flange": {
+          "decision": "accepted",
+          "holdout_means": {
+            "experienced": 9.5,
+            "frozen": -23.0,
+            "grammar_matched": -5.9375,
+            "no_memory": -23.0,
+            "strong": -23.0
+          },
+          "reason": "beat every control on held-out tasks"
+        },
+        "mfg-plate": {
+          "decision": "accepted",
+          "holdout_means": {
+            "experienced": 9.5,
+            "frozen": -23.0,
+            "grammar_matched": -5.9375,
+            "no_memory": -23.0,
+            "strong": -23.0
+          },
+          "reason": "beat every control on held-out tasks"
+        },
+        "mfg-undeclared": {
+          "decision": "inconclusive",
+          "holdout_means": null,
+          "reason": "probe tasks could not separate the lesson from no memory"
+        }
+      }
+    }
+  },
+  "journal_events": 432,
+  "open_contradictions": [
+    {
+      "against": "transfer:mfg-undeclared",
+      "summary": "Lesson 'estimate-trust' failed to transfer to mfg-undeclared: did not beat frozen, no_memory on held-out tasks"
+    }
+  ],
+  "schema": "bean.multi_tool_workflow_lab.v1",
+  "seed": 7,
+  "tool_calls": {
+    "ez-cad.inspect": 678,
+    "ez-fair.extract_candidates": 845
+  },
+  "toolbox": [
+    {
+      "program": "ez-cad",
+      "reason": null,
+      "role": "parametric CAD",
+      "status": "integrated",
+      "tools": [
+        "ez-cad.inspect",
+        "ez-cad.verify",
+        "ez-cad.sheet_inspect",
+        "ez-cad.interference",
+        "ez-cad.motion_scan",
+        "ez-cad.closed_loop_scan",
+        "ez-cad.timed_trajectory",
+        "ez-cad.trajectory_plan",
+        "ez-cad.cartesian_path",
+        "ez-cad.inverse_kinematics",
+        "ez-cad.motion_sequence",
+        "ez-cad.swept_envelope",
+        "ez-cad.mate_motion_info",
+        "ez-cad.mate_faces",
+        "ez-cad.mate_suggest",
+        "ez-cad.mate_solve",
+        "ez-cad.mate_pick_geometry",
+        "ez-cad.loop_drive_info",
+        "ez-cad.hardware_catalog",
+        "ez-cad.hardware_stack_plan",
+        "ez-cad.bolt_stack_plan",
+        "ez-cad.radial_support_plan",
+        "ez-cad.fourbar",
+        "ez-cad.gear_dimensions",
+        "ez-cad.gear_pair",
+        "ez-cad.spatial_status",
+        "ez-cad.spatial_inspect"
+      ],
+      "transport": "python",
+      "version": "source"
+    },
+    {
+      "program": "ez-cam",
+      "reason": null,
+      "role": "manufacturing process planning",
+      "status": "integrated",
+      "tools": [
+        "ez-cam.capability_status",
+        "ez-cam.plan_facing",
+        "ez-cam.validate_plan",
+        "ez-cam.setup_sheet",
+        "ez-cam.compare_feedback"
+      ],
+      "transport": "python",
+      "version": "0.2.0"
+    },
+    {
+      "program": "ez-fea",
+      "reason": null,
+      "role": "finite-element analysis",
+      "status": "integrated",
+      "tools": [
+        "ez-fea.axial_bar_solve"
+      ],
+      "transport": "python",
+      "version": "0.1.0"
+    },
+    {
+      "program": "ezstimate",
+      "reason": null,
+      "role": "estimating",
+      "status": "integrated",
+      "tools": [
+        "ezstimate.quantity_breaks"
+      ],
+      "transport": "python",
+      "version": "0.1.0"
+    },
+    {
+      "program": "ez-fair",
+      "reason": null,
+      "role": "first-article inspection",
+      "status": "integrated",
+      "tools": [
+        "ez-fair.extract_candidates"
+      ],
+      "transport": "cli",
+      "version": "0.2.0b1"
+    },
+    {
+      "program": "pm-tracker",
+      "reason": null,
+      "role": "preventive maintenance records",
+      "status": "integrated",
+      "tools": [
+        "pm-tracker.equipment_status"
+      ],
+      "transport": "python",
+      "version": "0.1.0"
+    },
+    {
+      "program": "ez-ppap",
+      "reason": "not installed in this environment",
+      "role": "PPAP documentation",
+      "status": "disconnected",
+      "tools": [],
+      "transport": "python"
+    },
+    {
+      "program": "ez-office",
+      "reason": "not installed in this environment",
+      "role": "office documents",
+      "status": "disconnected",
+      "tools": [],
+      "transport": "python"
+    },
+    {
+      "program": "axiom",
+      "reason": "integrated through bean.integration.axiom_experience (learning contract), not a tool manifest",
+      "role": "operations hub",
+      "status": "integrated (adapter)",
+      "tools": []
+    },
+    {
+      "program": "ez-methods",
+      "reason": "part of AXIOM (routing); reached through the AXIOM adapter",
+      "role": "routing",
+      "status": "integrated (adapter)",
+      "tools": []
+    }
+  ]
+}
