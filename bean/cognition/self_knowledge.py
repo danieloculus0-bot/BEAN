@@ -146,9 +146,14 @@ def selector_findings(path):
     trials = [e for e in j["events"] if e.get("objective") == "bean.method_selection.trial.v1"]
     by = {}
     contradictions = set()
+    outcomes = []
     for e in trials:
-        if e["method"] == "ask" or e.get("correct") is None:
-            continue
+        if e["method"] == "ask":
+            outcomes += [{**e, "method": m, "correct": v, "predicted_p": None, "conflicts_filed": []}
+                         for m, v in (e.get("shadow") or {}).items()]
+        elif e.get("correct") is not None:
+            outcomes.append(e)
+    for e in outcomes:
         k = (e["method"], e["family"])
         row = by.setdefault(k, {"s": 0, "n": 0, "p": 0.0, "pn": 0, "seq": [], "src": {}, "srcctx": {}})
         row["n"] += 1
@@ -181,7 +186,8 @@ def selector_findings(path):
         works = lo >= 0.5
         # Selection bias, stated: a learner uses a method mostly where it expects it to work.
         text = (f"Using {method} on {family} tasks succeeded in {r['s']} of {r['n']} verified trials "
-                f"(90% interval {lo:.2f}-{hi:.2f}), measured only in the situations where I chose it.")
+                f"(90% interval {lo:.2f}-{hi:.2f}), measured only in the situations where I chose it or graded it in "
+                f"shadow while asking.")
         if (method, family) in contradictions:
             text += f" I trusted it more than that (mean prediction {predicted:.2f}); trust was formally contested."
         out.append(Finding(key=f"self.competence.{_slug(method)}.{_slug(family)}",

@@ -350,3 +350,24 @@ def test_a_checker_who_only_judges_hard_tasks_is_not_blamed(core):
     sk.sync(session)
     status, conclusion = _conclusion(sk, "split")
     assert conclusion != "The feedback I received was wrong"
+
+
+def test_asking_grades_shadow_answers(core):
+    root, session = core
+    sel = MethodSelector(root / "sel.sqlite", court=False)
+    ctx = {"easy": 1}
+    before = sel.posterior("cheap", ctx, "q")["p_success"]
+    for i in range(10):
+        plan = sel.predict(ctx, COSTS, family="q")
+        sel.record(trial_id=f"q{i}", context=ctx, method="ask", family="q", correct=None, cost=2.0, reward=-2.0,
+                   predicted=plan, shadow={"cheap": True})
+    assert sel.posterior("cheap", ctx, "q")["p_success"] > before
+    with pytest.raises(ValueError):
+        sel.record(trial_id="bad", context=ctx, method="cheap", family="q", correct=True, cost=1, reward=9,
+                   shadow={"costly": True})
+    digest = sel.digest()
+    sel.close()
+    assert MethodSelector(root / "sel.sqlite", court=False).digest() == digest
+    SelfKnowledge({"selector": root / "sel.sqlite"}).sync(session)
+    c = ModelStore().get_active("self.competence.cheap.q")
+    assert c is not None and "shadow" in c.content and c.parsed_value()["trials"] == 10

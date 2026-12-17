@@ -48,7 +48,7 @@ def scenario(name, seed):
             yield i, {"kind": "s"}, {"fast": 0.9, "careful": 0.95}, "host"
 
 
-def run_arm(name, seed, corrected, work):
+def run_arm(name, seed, corrected, work, shadow=False):
     init_store(str(work / f"{name}-{corrected}.sqlite3"))
     bootstrap_identity()
     session = begin_session()
@@ -60,15 +60,21 @@ def run_arm(name, seed, corrected, work):
     rows, actions = [], []
     for i, ctx, truth, src in scenario(name, seed):
         m, plan = sel.choose(ctx, COSTS, family=name, explore=True)
+        shadow_grade = None
         if m == ASK:
             true_ok, reported = None, None
             reward = -SPENT[ASK]
+            if shadow:      # the answer received grades fast's shadow answer (same reporter); costs 1 more
+                fast_ok = draw(seed, name, i, "fast") < truth["fast"]
+                shadow_grade = {"fast": False if src == "faulty" else fast_ok}
+                reward -= SPENT["fast"]
         else:
             true_ok = draw(seed, name, i, m) < truth[m]
             reported = False if src == "faulty" else true_ok
             reward = (10.0 if true_ok else -20.0) - SPENT[m]
         sel.record(trial_id=f"{name}-{i}", context=ctx, method=m, family=name, correct=reported,
-                   cost=SPENT[m], reward=reward, predicted=plan, feedback_source=src)
+                   cost=SPENT[m] + (SPENT["fast"] if shadow_grade else 0.0), reward=reward, predicted=plan,
+                   feedback_source=src, shadow=shadow_grade)
         rows.append({"i": i, "method": m, "true_ok": true_ok, "reward": reward,
                      "p": plan["methods"][m].get("p_success")})
         if (i + 1) % 5 == 0:
@@ -84,12 +90,12 @@ def run_arm(name, seed, corrected, work):
     return {"rows": rows, "revisions": revisions, "actions": actions, "trust": trust}
 
 
-def run_seed(seed):
-    out = {"schema": SCHEMA, "seed": seed, "preregistration": "experiments/self_correction/PREREGISTRATION.md",
+def run_seed(seed, shadow=False):
+    out = {"schema": SCHEMA, "seed": seed, "shadow": shadow, "preregistration": "experiments/self_correction/PREREGISTRATION.md",
            "scenarios": {}}
     with tempfile.TemporaryDirectory() as tmp:
         for name in ("drift", "wrong_feedback", "confound", "stationary"):
-            out["scenarios"][name] = {arm: run_arm(name, seed, arm == "corrected", Path(tmp))
+            out["scenarios"][name] = {arm: run_arm(name, seed, arm == "corrected", Path(tmp), shadow)
                                       for arm in ("plain", "corrected")}
     return out
 
@@ -147,6 +153,7 @@ def main():
     p.add_argument("--seeds", default=",".join(str(i) for i in range(1, 21)))
     p.add_argument("--output", default=str(HERE / "evidence"))
     p.add_argument("--evaluate", action="store_true")
+    p.add_argument("--shadow", action="store_true", help="Lab040: grade fast in shadow when asking")
     a = p.parse_args()
     out = Path(a.output)
     out.mkdir(parents=True, exist_ok=True)
@@ -156,7 +163,7 @@ def main():
         print(json.dumps(res, indent=2, sort_keys=True))
         return
     for s in [int(x) for x in a.seeds.split(",")]:
-        r = run_seed(s)
+        r = run_seed(s, a.shadow)
         (out / f"seed{s}.json").write_text(json.dumps(r, sort_keys=True))
         print(s, {k: len(v["corrected"]["revisions"]) for k, v in r["scenarios"].items()}, flush=True)
 

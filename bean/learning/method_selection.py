@@ -102,9 +102,17 @@ class MethodSelector:
         self.reward.setdefault(m, [0.0, 0])
         self.reward[m][0] += e["reward"]
         self.reward[m][1] += 1
-        if m == ASK or ok is None:
+        if m == ASK:
+            for sm, sok in (e.get("shadow") or {}).items():
+                self._outcome({**e, "method": sm, "correct": sok, "predicted_p": None, "conflicts_filed": []})
             return
-        # Costs above were really paid; a revision only sets aside what an outcome says about success.
+        if ok is None:
+            return
+        self._outcome(e)
+
+    def _outcome(self, e):
+        m, k, ok = e["method"], _key(e["context"]), e["correct"]
+        # Costs were tallied by the caller; a revision only sets aside what an outcome says about success.
         index = self._seen_index.get((m, e["family"]), 0)
         self._seen_index[(m, e["family"])] = index + 1
         if self.revisions and self._excluded(e, index):
@@ -189,7 +197,7 @@ class MethodSelector:
         return choice, plan
 
     def record(self, *, trial_id, context, method, family, correct, cost, reward, predicted=None,
-               feedback_source=None):
+               feedback_source=None, shadow=None):
         if not isinstance(trial_id, str) or not trial_id:
             raise ValueError("trial_id required")
         if trial_id in self.trials:
@@ -205,6 +213,11 @@ class MethodSelector:
                  "conflicts_filed": []}
         if feedback_source is not None:
             event["feedback_source"] = str(feedback_source)
+        if shadow:
+            # Asking reveals the answer, which grades methods run in shadow (not chosen, not acted on).
+            if method != ASK or any(m == ASK or type(v) is not bool for m, v in shadow.items()):
+                raise ValueError("shadow outcomes are boolean grades of non-ask methods, recorded when asking")
+            event["shadow"] = {m: bool(v) for m, v in sorted(shadow.items())}
         conflict = self._check_contradiction(method, family, correct, p)
         if conflict:
             event["conflicts_filed"].append(conflict)
