@@ -371,3 +371,23 @@ def test_asking_grades_shadow_answers(core):
     SelfKnowledge({"selector": root / "sel.sqlite"}).sync(session)
     c = ModelStore().get_active("self.competence.cheap.q")
     assert c is not None and "shadow" in c.content and c.parsed_value()["trials"] == 10
+
+
+def test_analogy_names_the_family_a_new_one_behaves_like(tmp_path):
+    sel = MethodSelector(tmp_path / "a.sqlite", court=False, analogy=True)
+    def rec(fam, i, hard, m, ok):
+        ctx = {"hard": hard}
+        sel.record(trial_id=f"{fam}{i}", context=ctx, method=m, family=fam, correct=ok, cost=1, reward=0,
+                   predicted=sel.predict(ctx, COSTS, family=fam))
+    for i in range(30):
+        rec("good", i, i % 2, "cheap", True)
+        rec("bad", i, i % 2, "cheap", False)
+    assert sel.analog("new") is None                     # no outcomes yet: no analogy
+    for i in range(4):
+        rec("new", i, i % 2, "cheap", False)
+    a = sel.analog("new")
+    assert a and a["family"] == "bad" and a["bayes_factor"] >= 3
+    assert sel.posterior("cheap", {"hard": 0}, "new")["analogy"]["family"] == "bad"
+    plain = MethodSelector(tmp_path / "a.sqlite", court=False)
+    assert plain.posterior("cheap", {"hard": 0}, "new")["analogy"] is None
+    sel.close(); plain.close()

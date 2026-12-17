@@ -46,7 +46,8 @@ def _key(context):
 
 class MethodSelector:
     def __init__(self, path, *, correct=10.0, wrong=-20.0, prior_strength=2.0, seed=0,
-                 court=True, family_strength=6.0):
+                 court=True, family_strength=6.0, analogy=False, analogy_factor=3.0):
+        self.analogy, self.analogy_factor = bool(analogy), float(analogy_factor)
         self.family_strength = float(family_strength)
         self.journal = Journal(path)
         self.correct, self.wrong = float(correct), float(wrong)
@@ -152,16 +153,61 @@ class MethodSelector:
         a, b = 1.0 + self.prior_strength * g, 1.0 + self.prior_strength * (1.0 - g)
         A, B = s + a, f + b
         fam_trials = 0
+        source = None
         if family is not None:
             sf, ff = self.ctxfam.get((method, k, family), (0, 0))
             fam_trials = sf + ff
             m1 = A / (A + B)
             strength = min(A + B, self.family_strength)
+            source = self.analog(family) if self.analogy else None
+            if source:
+                ss, fs = self.ctxfam.get((method, k, source["family"]), (0, 0))
+                if ss + fs:
+                    m1 = (ss + a) / (ss + fs + a + b)
+                    strength = min(ss + fs + a + b, self.family_strength)
             A, B = sf + strength * m1, ff + strength * (1 - m1)
         mean = A / (A + B)
         sd = math.sqrt(A * B / ((A + B) ** 2 * (A + B + 1.0)))
         return {"p_success": mean, "sd": sd, "context_trials": s + f, "family_context_trials": fam_trials,
-                "method_trials": S + F, "alpha": A, "beta": B}
+                "method_trials": S + F, "alpha": A, "beta": B, "analogy": source}
+
+    def analog(self, family):
+        """Which known family do this family's outcomes so far resemble? (Bayes factor vs pooled experience)
+
+        Returns {"family", "bayes_factor", "outcomes"} or None. Uses only recorded outcomes; the family's own
+        outcomes are left out of the pooled rates it is compared against.
+        """
+        own = {(m, k): v for (m, k, f), v in self.ctxfam.items() if f == family}
+        n = sum(s + f for s, f in own.values())
+        if n < 2:
+            return None
+
+        def rate(s, f):
+            return (s + 1.0) / (s + f + 2.0)
+
+        def loglik(rates):
+            return sum(s * math.log(rates[c]) + f * math.log(1 - rates[c]) for c, (s, f) in own.items())
+
+        pooled = {}
+        for (m, k), (s, f) in own.items():
+            cs, cf = self.ctx.get((m, k), (0, 0))
+            pooled[(m, k)] = rate(cs - s, cf - f)
+        base = loglik(pooled)
+        best = None
+        for other in {f for (_, _, f) in self.ctxfam if f != family}:
+            rates = {}
+            for (m, k) in own:
+                os_, of = self.ctxfam.get((m, k, other), (0, 0))
+                rates[(m, k)] = rate(os_, of) if os_ + of else pooled[(m, k)]
+            ll = loglik(rates)
+            if best is None or ll > best[0] or (ll == best[0] and other < best[1]):
+                best = (ll, other)
+        if best is None:
+            return None
+        bf = math.exp(min(best[0] - base, 700.0))
+        if bf < self.analogy_factor:
+            return None
+        return {"family": best[1], "bayes_factor": round(bf, 3), "outcomes": n}
 
     def expected_cost(self, method, declared):
         return declared if declared is not None else (
