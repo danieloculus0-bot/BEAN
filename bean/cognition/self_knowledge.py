@@ -527,6 +527,7 @@ class SelfKnowledge:
     def sync(self, session_uuid):
         """Bring self-claims, hypotheses and the event spine up to date. Idempotent."""
         findings, sources = self.gather()
+        findings += self._pattern_findings()
         findings.append(self._summary(findings, sources))
         changed, events, actions = [], 0, []
         for f in findings:
@@ -624,6 +625,8 @@ class SelfKnowledge:
         self._conn.commit()
         if conclusion and self.self_correct:
             d["actions"] = self._act(session_uuid, f, d, uid)
+        if conclusion:
+            self._remember_in_wisdom(session_uuid, f, d, uid, conclusion)
         log_event(session_uuid, EventType.REFLECTION,
                   (f"I investigated why '{f['key']}' was contradicted: " +
                    (f"concluded '{conclusion}'. {d['reason']}" if conclusion else d["reason"]))[:500],
@@ -632,6 +635,39 @@ class SelfKnowledge:
                         "decisive": d["decisive"], "tests": d["tests"], "source_ref": f["source"],
                         "actions": d.get("actions", [])})
         return d
+
+    def _remember_in_wisdom(self, session_uuid, f, d, uid, conclusion):
+        """Brain 0.9 wisdom: a conclusion is a recurring pattern; an action taken on it is a repair attempt."""
+        from ..wisdom import record_repair_attempt, update_loop_signature
+        kind = {0: "method_fails_here", 1: "situation_changed", 2: "feedback_wrong", 3: "transient"}[d["option"]]
+        actions = d.get("actions", [])
+        update_loop_signature(f"self:{kind}", {"kind": kind, "conclusion": conclusion},
+                              role_a_pattern=f["value"].get("method", ""), role_b_pattern=f["value"].get("family", ""),
+                              repair_pattern=",".join(sorted({a["action"] for a in actions})) or "none")
+        if actions:
+            record_repair_attempt(session_uuid, "evidence_update",
+                                  f"Acted on '{conclusion}' for {f['key']}: "
+                                  + "; ".join(a["action"] for a in actions),
+                                  pressure_before={}, evidence_refs=[f"uncertainty:{uid}", f["source"]])
+
+    def _pattern_findings(self):
+        """Conclusions I keep reaching become a belief about my own situation (counted, never inferred)."""
+        from ..wisdom import list_loop_signatures
+        text_for = {"method_fails_here": "a method I relied on turned out not to work in that kind of task",
+                    "situation_changed": "a method stopped working after a change in the situation",
+                    "feedback_wrong": "a feedback source turned out to be wrong",
+                    "transient": "a contradiction turned out to be transient"}
+        out = []
+        for loop in list_loop_signatures(limit=50):
+            if not loop["name"].startswith("self:"):
+                continue
+            kind, n = loop["name"][5:], int(loop["recurrence_count"])
+            level = "supported" if n >= 3 else "weakly_supported" if n == 2 else "speculative"
+            out.append(Finding(key=f"self.patterns.{kind}", kind="pattern",
+                               text=f"I have concluded {n} time(s) that {text_for.get(kind, kind)}.",
+                               level=level, hypothesis=None, value={"kind": kind, "recurrences": n},
+                               source=f"wisdom:{loop['loop_id']}"))
+        return out
 
     def _act(self, session_uuid, f, d, uid):
         """Change what counts as evidence, as the conclusion says. Every change is a journal entry."""

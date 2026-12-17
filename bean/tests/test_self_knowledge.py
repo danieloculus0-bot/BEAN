@@ -410,3 +410,23 @@ def test_relevance_learning_ignores_an_irrelevant_feature(tmp_path):
     assert a and a["relevant_features"] == ["kind"]
     assert sel.posterior("cheap", {"easy": 1}, "new")["p_success"] < 0.3
     sel.close()
+
+
+def test_recurring_conclusions_become_wisdom_patterns_and_actions_repairs(core):
+    from bean.wisdom import list_loop_signatures
+    root, session = core
+    path = root / "sel.sqlite"
+    sel = MethodSelector(path, court=False)
+    for fam in ("d1", "d2", "d3"):
+        _force(sel, fam, [1] * 8 + [0] * 24)
+    sk = SelfKnowledge({"selector": path}, selector=sel, self_correct=True)
+    sk.sync(session)
+    loops = {l["name"]: l for l in list_loop_signatures()}
+    assert loops["self:situation_changed"]["recurrence_count"] == 3
+    assert loops["self:situation_changed"]["repair_pattern"] == "forget_before"
+    repairs = get_store().fetchall("SELECT repair_type FROM wisdom_repair_attempts")
+    assert len(repairs) == 3 and all(r["repair_type"] == "evidence_update" for r in repairs)
+    sk.sync(session)                                  # the pattern becomes a self-belief on the next sync
+    c = ModelStore().get_active("self.patterns.situation_changed")
+    assert c is not None and "3 time" in c.content and c.notes == "evidence_level=supported"
+    sel.close()
