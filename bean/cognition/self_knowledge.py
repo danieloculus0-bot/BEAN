@@ -267,6 +267,41 @@ def neural_findings(path):
     return out, j
 
 
+def policy_findings(path):
+    """SpongeTD Q-learning (BEAN's oldest learner): scored checkpoints only; host-attested, so capped at supported."""
+    j = read_journal(path)
+    if j["status"] == "absent":
+        return [], j
+    cks = [e for e in j["events"] if e.get("objective") == "sponge.td.v1" and isinstance(e.get("quality"), dict)]
+    if not cks:
+        return [], j
+    last = cks[-1]
+    q = last["quality"]
+    domains = {}
+    try:
+        from ..optimization.sponge_td import unpack
+        for k in unpack(last["memory"]):
+            st = json.loads(k)
+            if isinstance(st, list) and len(st) == 3 and st[0] == "bean-learning-v1":
+                domains[st[1]] = domains.get(st[1], 0) + 1
+    except Exception:  # an unreadable memory blob is reported, not guessed at
+        domains = None
+    improved = sum(1 for e in cks if e["quality"].get("delta", 0) > 0)
+    level = ("contradicted" if q.get("delta", 0) <= 0 else
+             "supported" if q.get("promotable") else "weakly_supported")
+    text = (f"My Q-learned policy has {len(cks)} scored checkpoint(s), {improved} beating their baseline. "
+            f"The latest changed the host's score by {q.get('delta')} over {q.get('sample_count')} evaluation "
+            f"episodes ({'promotable' if q.get('promotable') else 'not promotable'}); these scores are reported by "
+            f"the host and not independently verified.")
+    if domains:
+        text += f" It holds learned values for {sum(domains.values())} states in {', '.join(sorted(domains))}."
+    return [Finding(key="self.lessons.policy.q_learning", kind="lesson", text=text, level=level,
+                    hypothesis="My Q-learned policy beats its baseline",
+                    value={"checkpoints": len(cks), "improved": improved, "latest": q, "steps": last.get("steps"),
+                           "domains": domains},
+                    source=f"policy:{Path(path).name}@{j['tip'][:16]}")], j
+
+
 def reasoning_findings(path, refute_after=2):
     """Native symbolic rules (procedural memory): taught-only, confirmed by experience, or refuted."""
     j = read_journal(path)
@@ -317,7 +352,7 @@ def ledger_findings(path):
 
 
 READERS = {"selector": selector_findings, "experience": experience_findings,
-           "neural": neural_findings, "reasoning": reasoning_findings, "ledger": ledger_findings}
+           "neural": neural_findings, "policy": policy_findings, "reasoning": reasoning_findings, "ledger": ledger_findings}
 
 
 # ------------------------------------------------------------------ engine

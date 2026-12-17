@@ -222,3 +222,24 @@ def test_contradiction_opens_one_question_and_recovery_resolves_it_as_transient(
     assert uid not in [q["uncertainty_id"] for q in garden.open_uncertainties()]
     chosen = [o for o in garden.options(uid) if o["weight"] == 1.0]
     assert chosen and chosen[0]["interpretation"].startswith("It was transient")
+
+
+def test_q_learned_policy_is_known_from_scored_checkpoints_only(core):
+    from bean.learning.runtime import LearningRuntime
+    root, session = core
+    rt = LearningRuntime(root / "policy.sqlite")
+    for i in range(5):
+        rt.choose(episode_id=f"e{i}", domain="corridor", state=[0], location_ref=[0], legal_actions=["right", "left"])
+        rt.feedback(episode_id=f"e{i}", reward=1.0, done=True)
+    rt.checkpoint(baseline=0.2, candidate=0.8, samples=40, evaluation_sha256="a" * 64)
+    rt.close()
+    sk = SelfKnowledge({"policy": root / "policy.sqlite"})
+    sk.sync(session)
+    c = ModelStore().get_active("self.lessons.policy.q_learning")
+    assert c is not None and c.notes == "evidence_level=supported"
+    assert "not independently verified" in c.content and "corridor" in c.content
+    rt = LearningRuntime(root / "policy.sqlite")
+    rt.checkpoint(baseline=0.8, candidate=0.5, samples=40, evaluation_sha256="b" * 64)
+    rt.close()
+    sk.sync(session)
+    assert ModelStore().get_active("self.lessons.policy.q_learning").notes == "evidence_level=contradicted"

@@ -320,6 +320,7 @@ def main():
             "selector": os.environ.get("BEAN_SELECTOR_DB"),
             "experience": os.environ.get("BEAN_EXPERIENCE_DB"),
             "neural": neural_db,
+            "policy": learning_db,
             "reasoning": os.environ.get("BEAN_REASONING_LESSONS_DB") or str(
                 Path(ctx["db_path"]).with_name("bean_reasoning_lessons.sqlite3")),
             "ledger": os.environ.get("BEAN_RESEARCH_LEDGER") or (str(default_ledger) if default_ledger.exists() else None),

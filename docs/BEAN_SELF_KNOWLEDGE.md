@@ -141,9 +141,8 @@ Cost: drift stream errors 60 → 121 while the change is confirmed. [Details](..
 * `integration` (AXIOM, tools, GitHub bridge; reached by labs, not boot);
 * `spatial`, `studio3d`, `bioinformatics`, most of `voice` and `optimization`.
 
-Self-knowledge does not yet read:
+Self-knowledge now also reads the SpongeTD Q-learning checkpoints (`BEAN_LEARNING_DB`; host-attested scores, so capped at *supported*). It does not yet read:
 
-* the SpongeTD policy journal behind `BEAN_LEARNING_DB`;
 * skill incubation or native skills;
 * the drawing benchmark.
 
