@@ -166,6 +166,19 @@ asking.
 | [Lab040](../experiments/self_correction/evidence_lab040/README.md) + learning while asking, fresh seeds | **all pass**: wrong feedback 20/20, drift 18/20, nulls 20/20. Shadow grading *without* self-correction made things worse. |
 | [Lab041](../experiments/analogy/evidence/README.md) analogy (`analogy=True`) | recognises which known kind a new kind resembles (84%), no harm without structure; **reward gain failed 13/20**, real only where its usual method always fails |
 
+Analogy from descriptions (December 17):
+
+* [Lab042](../experiments/analogy/evidence_lab042/README.md) matched on "most equal features". It never trusted
+  meaningless descriptions, but failed its reward criteria because an irrelevant feature diluted the matches.
+* [Lab043](../experiments/analogy/evidence_lab043/README.md) learns which features matter (leave-one-out per
+  feature). On fresh seeds it passed every criterion, at threshold: it beat outcome-only analogy in the first 5
+  trials (16/20) and no analogy in the first 10 (16/20), with no harm when descriptions mean nothing.
+
+**Wisdom.** Each conclusion now updates a Brain 0.9 loop signature (`self:situation_changed`,
+`self:feedback_wrong`, …), and each self-correction is recorded as an `evidence_update` repair attempt.
+Conclusions reached repeatedly become `self.patterns.*` beliefs ("I have concluded 3 times that a method stopped
+working after a change"). These patterns do not yet change behaviour.
+
 ## 5. Still disconnected (measured, December 16)
 
 148 of 291 Core modules are reachable from `bean_run.py`. The rest are evaluation labs (expected) plus:
@@ -180,4 +193,4 @@ Self-knowledge now also reads the SpongeTD Q-learning checkpoints (`BEAN_LEARNIN
 * the drawing benchmark.
 
 Wisdom, Relationship/Trust and the Uncertainty Garden do not yet consume self-knowledge (for example, trust in a
-method or an uncertainty question opened when a belief is contradicted). Self-knowledge now feeds the Uncertainty Garden and relationship trust (above); Wisdom does not yet use it.
+method or an uncertainty question opened when a belief is contradicted). Self-knowledge now feeds the Uncertainty Garden, relationship trust and Wisdom's loop and repair records (above); recurring patterns do not yet change behaviour.
