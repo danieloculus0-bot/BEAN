@@ -191,7 +191,7 @@ class BeanCore:
         import sqlite3
         if not self.selector_db.exists():
             return 0
-        con = sqlite3.connect(f"file:{self.selector_db}?mode=ro", uri=True)
+        con = sqlite3.connect(self.selector_db.resolve().as_uri() + "?mode=ro", uri=True)
         try:
             tables = [r[0] for r in con.execute("SELECT name FROM sqlite_master WHERE type='table'")]
             return sum(con.execute(f"SELECT COUNT(*) FROM {t}").fetchone()[0] for t in tables

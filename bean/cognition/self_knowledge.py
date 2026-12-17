@@ -80,7 +80,7 @@ def read_journal(path):
     p = Path(path)
     if not p.exists():
         return {"status": "absent", "events": [], "tip": None, "path": str(p)}
-    conn = sqlite3.connect(f"file:{p}?mode=ro", uri=True)
+    conn = sqlite3.connect(p.resolve().as_uri() + "?mode=ro", uri=True)
     try:
         has = conn.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='attempts'").fetchone()
         if not has:
@@ -103,7 +103,7 @@ def _ro(path, sql, params=()):
     p = Path(path)
     if not p.exists():
         return None
-    conn = sqlite3.connect(f"file:{p}?mode=ro", uri=True)
+    conn = sqlite3.connect(p.resolve().as_uri() + "?mode=ro", uri=True)
     try:
         return conn.execute(sql, params).fetchall()
     except sqlite3.OperationalError:
