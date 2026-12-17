@@ -139,7 +139,34 @@ to 0.151 against 0.353 for a frozen copy (10/10 fresh seeds). On the family wher
 a contradiction opened an Uncertainty Garden question by a median of the 5th task. Cost: +0.023 Brier on an easy
 family from exploration. [Lab038](../experiments/self_knowledge/evidence_lab038/README.md) · ledger LESSON-0017.
 
-## 4. Still disconnected (measured, December 16)
+## 4. Investigating and acting on contradictions (December 17)
+
+A contradicted competence belief opens a question that BEAN now *investigates* against its recorded outcomes:
+
+* **Wrong feedback:** sources compared only within the same situation, so a checker of hard tasks isn't blamed.
+* **Situation changed:** the best split between a period where the method worked and one where it failed.
+* **Steady failure** and **recovery**.
+
+A decisive test resolves the question, with every test written into the review and the event spine. A method
+that stopped working, or feedback sources that disagree, count as contradictions even when the overall record
+looks fine.
+
+With `BEAN_SELF_CORRECTION=1` the conclusion changes what counts as evidence, through reviewed journal
+revisions that are replayed on restart and never delete anything:
+
+* stale outcomes from before a change are set aside;
+* a wrong source's reports are set aside and its relationship trust is lowered.
+
+When BEAN asks for help, the answer also grades its own quick method run in shadow, so it keeps learning while
+asking.
+
+| Lab (pre-registered) | Result |
+|---|---|
+| [Lab039](../experiments/self_correction/evidence/README.md) self-correction | drift 20/20 (switch after 5 trials vs 23); nulls held; **wrong feedback failed 13/20**, because BEAN retreated to asking and stopped gathering evidence |
+| [Lab040](../experiments/self_correction/evidence_lab040/README.md) + learning while asking, fresh seeds | **all pass**: wrong feedback 20/20, drift 18/20, nulls 20/20. Shadow grading *without* self-correction made things worse. |
+| [Lab041](../experiments/analogy/evidence/README.md) analogy (`analogy=True`) | recognises which known kind a new kind resembles (84%), no harm without structure; **reward gain failed 13/20**, real only where its usual method always fails |
+
+## 5. Still disconnected (measured, December 16)
 
 148 of 291 Core modules are reachable from `bean_run.py`. The rest are evaluation labs (expected) plus:
 
@@ -153,4 +180,4 @@ Self-knowledge now also reads the SpongeTD Q-learning checkpoints (`BEAN_LEARNIN
 * the drawing benchmark.
 
 Wisdom, Relationship/Trust and the Uncertainty Garden do not yet consume self-knowledge (for example, trust in a
-method or an uncertainty question opened when a belief is contradicted). Those are the next joins.
+method or an uncertainty question opened when a belief is contradicted). Self-knowledge now feeds the Uncertainty Garden and relationship trust (above); Wisdom does not yet use it.
