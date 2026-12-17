@@ -49,6 +49,13 @@ CREATE TABLE IF NOT EXISTS self_knowledge_index (
     evidence_level TEXT NOT NULL,
     updated_at TEXT NOT NULL DEFAULT (datetime('now','utc'))
 );
+CREATE TABLE IF NOT EXISTS self_knowledge_experiences (
+    seq INTEGER PRIMARY KEY AUTOINCREMENT,
+    key TEXT NOT NULL,
+    kind TEXT NOT NULL,
+    created_at TEXT NOT NULL DEFAULT (datetime('now','utc')),
+    UNIQUE(key, kind)
+);
 CREATE TABLE IF NOT EXISTS self_knowledge_investigations (
     uncertainty_id TEXT PRIMARY KEY,
     key TEXT NOT NULL,
@@ -478,7 +485,8 @@ class SelfKnowledge:
     """Fold verified learning records into BEAN's self-model, hypotheses and event spine."""
 
     def __init__(self, sources: dict, *, model_store=None, speculation_conn=None, selector=None,
-                 trust_model=None, self_correct=False, generalize=False, use_patterns=False):
+                 trust_model=None, self_correct=False, generalize=False, use_patterns=False,
+                 pattern_window=6):
         unknown = set(sources) - set(READERS)
         if unknown:
             raise ValueError(f"unknown self-knowledge sources: {sorted(unknown)}")
@@ -491,6 +499,9 @@ class SelfKnowledge:
         self.generalize = bool(generalize)
         # Let established patterns about myself change how I check (Lab046).
         self.use_patterns = bool(use_patterns)
+        # Vigilance follows the recent rate of change: of my last `pattern_window` experiences (concluded changes
+        # and stable experiences), at least 2 must be changes. None = never fade (Lab047 behaviour).
+        self.pattern_window = pattern_window
         self.models = model_store or ModelStore()
         from ..memory.store import get_store
         self._conn = speculation_conn or get_store()._conn()
@@ -534,6 +545,8 @@ class SelfKnowledge:
         """Bring self-claims, hypotheses and the event spine up to date. Idempotent."""
         findings, sources = self.gather()
         findings += self._pattern_findings()
+        if self.use_patterns:
+            self._note_stable(findings)
         lifted = self._lift_generalisations(findings) if (self.generalize and self.self_correct
                                                           and self.selector is not None) else []
         findings.append(self._summary(findings, sources))
@@ -645,12 +658,42 @@ class SelfKnowledge:
         return d
 
     def expects_change(self):
-        """True once I have concluded >= 3 times that a situation changed under me (and patterns are in use)."""
+        """Am I currently vigilant for change? (>= 3 concluded changes and, unless fading is off, changes are recent)"""
         if not self.use_patterns:
             return False
-        from ..wisdom import list_loop_signatures
-        return any(l["name"] == "self:situation_changed" and int(l["recurrence_count"]) >= 3
-                   for l in list_loop_signatures(limit=50))
+        if self.pattern_window is None:
+            from ..wisdom import list_loop_signatures
+            return any(l["name"] == "self:situation_changed" and int(l["recurrence_count"]) >= 3
+                       for l in list_loop_signatures(limit=50))
+        rows = self._conn.execute("SELECT kind FROM self_knowledge_experiences ORDER BY seq").fetchall()
+        kinds = [r[0] for r in rows]
+        recent = kinds[-int(self.pattern_window):]
+        return kinds.count("changed") >= 3 and recent.count("changed") >= 2
+
+    def _note_experience(self, key, kind):
+        cur = self._conn.execute("INSERT OR IGNORE INTO self_knowledge_experiences(key, kind) VALUES (?,?)", (key, kind))
+        self._conn.commit()
+        return cur.rowcount == 1
+
+    def _note_stable(self, findings):
+        """A method that has kept working in a family, with no change found, is a stable experience (once)."""
+        noted = []
+        for f in findings:
+            if f["kind"] != "competence":
+                continue
+            v = f["value"]
+            if v.get("trials", 0) < 30 or wilson(v.get("successes", 0), v["trials"])[0] < 0.5:
+                continue
+            concluded = self._conn.execute("SELECT 1 FROM self_knowledge_investigations WHERE key=? AND "
+                                           "conclusion IS NOT NULL", (f["key"],)).fetchone()
+            if concluded or diagnose(v, self._change_min_side())["option"] == 1:
+                continue
+            if self._note_experience(f["key"], "stable"):
+                from ..wisdom import update_loop_signature
+                update_loop_signature("self:stable", {"kind": "stable"}, role_a_pattern=v.get("method", ""),
+                                      role_b_pattern=v.get("family", ""))
+                noted.append(f["key"])
+        return noted
 
     def _change_min_side(self):
         return 3 if self.expects_change() else 4
@@ -685,6 +728,8 @@ class SelfKnowledge:
         """Brain 0.9 wisdom: a conclusion is a recurring pattern; an action taken on it is a repair attempt."""
         from ..wisdom import record_repair_attempt, update_loop_signature
         kind = {0: "method_fails_here", 1: "situation_changed", 2: "feedback_wrong", 3: "transient"}[d["option"]]
+        if kind == "situation_changed":
+            self._note_experience(f["key"], "changed")
         actions = d.get("actions", [])
         update_loop_signature(f"self:{kind}", {"kind": kind, "conclusion": conclusion},
                               role_a_pattern=f["value"].get("method", ""), role_b_pattern=f["value"].get("family", ""),
@@ -701,7 +746,8 @@ class SelfKnowledge:
         text_for = {"method_fails_here": "a method I relied on turned out not to work in that kind of task",
                     "situation_changed": "a method stopped working after a change in the situation",
                     "feedback_wrong": "a feedback source turned out to be wrong",
-                    "transient": "a contradiction turned out to be transient"}
+                    "transient": "a contradiction turned out to be transient",
+                    "stable": "a method kept working in a kind of task with no change"}
         out = []
         for loop in list_loop_signatures(limit=50):
             if not loop["name"].startswith("self:"):

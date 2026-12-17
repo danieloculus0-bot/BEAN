@@ -19,16 +19,17 @@ HERE = Path(__file__).resolve().parent
 SCHEMA = "bean.lab046.patterns.v1"
 
 
-def run_arm(seed, world, patterns, work, own_methods=False):
+def run_arm(seed, world, patterns, work, own_methods=False, pattern_window=None, families=8):
     init_store(str(work / f"{world}-{patterns}.sqlite3"))
     bootstrap_identity()
     session = begin_session()
     ModelStore()
     path = work / f"sel-{world}-{patterns}.sqlite"
     sel = MethodSelector(path, seed=seed, court=False)
-    sk = SelfKnowledge({"selector": path}, selector=sel, self_correct=True, use_patterns=patterns)
+    sk = SelfKnowledge({"selector": path}, selector=sel, self_correct=True, use_patterns=patterns,
+                       pattern_window=pattern_window)       # None: Lab046/047 behaviour (never fades)
     rows, changes, early_syncs = [], {}, 0
-    for fi in range(8):
+    for fi in range(families):
         fam = f"F{fi + 1}"
         change = 20 + int(draw(seed, world, fam, "change") * 16)
         drifting = fi < 3 or world == "change"
@@ -55,6 +56,7 @@ def run_arm(seed, world, patterns, work, own_methods=False):
                 sk.sync(session)
             elif surprising and sk.expects_change():
                 early_syncs += 1
+                rows[-1]["early_sync"] = True
                 sk.sync(session)
     revisions = [{k: r[k] for k in ("kind", "family", "method", "before_index")} for r in sel.revisions]
     expects = sk.expects_change()

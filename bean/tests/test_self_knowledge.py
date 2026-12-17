@@ -248,7 +248,7 @@ def test_q_learned_policy_is_known_from_scored_checkpoints_only(core):
 def _force(sel, family, outcomes, method="cheap", sources=None, start=0):
     for i, ok in enumerate(outcomes):
         ctx = {"easy": 1}
-        plan = sel.predict(ctx, {"cheap": 0.0, "costly": 6.0}, family=family)
+        plan = sel.predict(ctx, {"cheap": 0.0, "costly": 6.0, method: 0.0}, family=family)
         sel.record(trial_id=f"{family}-{start + i}", context=ctx, method=method, family=family, correct=bool(ok),
                    cost=1.0, reward=9.0 if ok else -21.0, predicted=plan,
                    feedback_source=None if sources is None else sources[i])
@@ -473,4 +473,31 @@ def test_established_change_pattern_lowers_the_evidence_needed_for_a_change(core
     _force(sel, "late", [1] * 8 + [0] * 3)               # 3 failures after the split
     sk.sync(session)
     assert any(r["kind"] == "forget_before" and r["family"] == "late" for r in sel.revisions)
+    sel.close()
+
+
+def test_vigilance_fades_when_changes_stop_and_returns_when_they_resume(core):
+    root, session = core
+    path = root / "sel.sqlite"
+    sel = MethodSelector(path, court=False)
+    sk = SelfKnowledge({"selector": path}, selector=sel, self_correct=True, use_patterns=True, pattern_window=6)
+    keep = SelfKnowledge({"selector": path}, selector=sel, self_correct=True, use_patterns=True, pattern_window=None)
+    for fam in ("d1", "d2", "d3"):
+        _force(sel, fam, [1] * 8 + [0] * 24, method=f"tool_{fam}")
+    sk.sync(session)
+    assert sk.expects_change() and keep.expects_change()
+    for j in range(5):                                   # five kinds of task that just keep working
+        _force(sel, f"s{j}", [1] * 35, method=f"tool_s{j}")
+        sk.sync(session)
+    assert not sk.expects_change()                       # 1 change in the last 6 experiences
+    assert keep.expects_change()                         # the old behaviour never fades
+    _force(sel, "d4", [1] * 8 + [0] * 24, method="tool_d4")
+    sk.sync(session)
+    assert not sk.expects_change()                       # one change after five quiet ones: not yet
+    _force(sel, "d5", [1] * 8 + [0] * 24, method="tool_d5")
+    sk.sync(session)
+    assert sk.expects_change()                           # changes resumed: 2 of the last 6
+    sk.sync(session)
+    c = ModelStore().get_active("self.patterns.stable")
+    assert c is not None and "5 time" in c.content
     sel.close()
