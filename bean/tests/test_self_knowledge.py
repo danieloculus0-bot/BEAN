@@ -430,3 +430,25 @@ def test_recurring_conclusions_become_wisdom_patterns_and_actions_repairs(core):
     c = ModelStore().get_active("self.patterns.situation_changed")
     assert c is not None and "3 time" in c.content and c.notes == "evidence_level=supported"
     sel.close()
+
+
+def test_a_source_wrong_in_two_families_is_distrusted_everywhere_until_it_proves_reliable(core):
+    root, session = core
+    path = root / "sel.sqlite"
+    sel = MethodSelector(path, court=False)
+    for fam in ("a", "b"):
+        _force(sel, fam, [1, 0, 0, 0] * 5, sources=["checker2", "rater", "rater", "rater"] * 5)
+    sk = SelfKnowledge({"selector": path}, selector=sel, self_correct=True, generalize=True)
+    out = sk.sync(session)
+    assert any(a["action"] == "distrust_source_everywhere" and a["source"] == "rater" for a in out["actions"])
+    ctx = {"easy": 1}
+    before = sel.posterior("cheap", ctx, "c")["p_success"]
+    _force(sel, "c", [0] * 3, sources=["rater"] * 3)           # set aside at once in a new family
+    assert sel.posterior("cheap", ctx, "c")["p_success"] == before
+    _force(sel, "c", [1] * 20, sources=["rater", "checker2"] * 10, start=50)  # rater agrees here
+    out = sk.sync(session)
+    assert {"action": "trust_source", "source": "rater", "family": "c"} in out["actions"]
+    assert sel.posterior("cheap", ctx, "c")["p_success"] > before
+    digest = sel.digest()
+    sel.close()
+    assert MethodSelector(path, court=False).digest() == digest

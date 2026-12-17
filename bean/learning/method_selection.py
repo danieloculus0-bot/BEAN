@@ -86,12 +86,16 @@ class MethodSelector:
     # ------------------------------------------------------------- record
     def _excluded(self, e, index):
         """Is this trial's outcome set aside by a recorded revision? (``index``: its position in method+family)"""
+        src = e.get("feedback_source", "host")
+        trusted_here = any(r["kind"] == "trust_source" and r["family"] == e["family"] and r["source"] == src
+                           for r in self.revisions)
         for r in self.revisions:
-            if r["family"] != e["family"]:
+            if r["family"] not in (e["family"], "*"):
                 continue
-            if r["kind"] == "forget_before" and r["method"] == e["method"] and index < r["before_index"]:
+            if r["kind"] == "forget_before" and r["family"] == e["family"] and r["method"] == e["method"] \
+                    and index < r["before_index"]:
                 return True
-            if r["kind"] == "distrust_source" and e.get("feedback_source", "host") == r["source"]:
+            if r["kind"] == "distrust_source" and src == r["source"] and not (r["family"] == "*" and trusted_here):
                 return True
         return False
 
@@ -404,7 +408,7 @@ class MethodSelector:
         if kind == "forget_before":
             if not method or type(before_index) is not int or before_index < 1:
                 raise ValueError("forget_before needs method and a positive before_index")
-        elif kind == "distrust_source":
+        elif kind in ("distrust_source", "trust_source"):
             if not source:
                 raise ValueError("distrust_source needs a source")
         else:

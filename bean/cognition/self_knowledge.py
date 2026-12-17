@@ -478,7 +478,7 @@ class SelfKnowledge:
     """Fold verified learning records into BEAN's self-model, hypotheses and event spine."""
 
     def __init__(self, sources: dict, *, model_store=None, speculation_conn=None, selector=None,
-                 trust_model=None, self_correct=False):
+                 trust_model=None, self_correct=False, generalize=False):
         unknown = set(sources) - set(READERS)
         if unknown:
             raise ValueError(f"unknown self-knowledge sources: {sorted(unknown)}")
@@ -486,6 +486,9 @@ class SelfKnowledge:
         # Acting on conclusions is opt-in: a writable selector (to set aside stale or untrusted evidence)
         # and the relationship trust model (to lower trust in a feedback source shown to be wrong).
         self.selector, self.trust_model, self.self_correct = selector, trust_model, bool(self_correct)
+        # Generalise a source shown wrong in >= 2 families to all families; lift it per family when it proves
+        # reliable there. Requires self_correct and a writable selector.
+        self.generalize = bool(generalize)
         self.models = model_store or ModelStore()
         from ..memory.store import get_store
         self._conn = speculation_conn or get_store()._conn()
@@ -528,6 +531,8 @@ class SelfKnowledge:
         """Bring self-claims, hypotheses and the event spine up to date. Idempotent."""
         findings, sources = self.gather()
         findings += self._pattern_findings()
+        lifted = self._lift_generalisations(findings) if (self.generalize and self.self_correct
+                                                          and self.selector is not None) else []
         findings.append(self._summary(findings, sources))
         changed, events, actions = [], 0, []
         for f in findings:
@@ -561,7 +566,7 @@ class SelfKnowledge:
             changed.append({"key": f["key"], "level": f["level"], "previous_level": prior_level,
                             "uncertainty_id": question})
         return {"schema": SCHEMA, "findings": len(findings), "changed": changed, "events_logged": events,
-                "actions": actions,
+                "actions": actions + lifted,
                 "sources": sources}
 
     _GARDEN_NS = uuid.UUID("6b1f6f0e-5f2b-4f37-9c55-0b8a2f1d7e11")
@@ -636,6 +641,32 @@ class SelfKnowledge:
                         "actions": d.get("actions", [])})
         return d
 
+    def _lift_generalisations(self, findings):
+        """Where an everywhere-distrusted source agrees with another source in the same situations, trust it there."""
+        wild = {r["source"] for r in self.selector.revisions if r["kind"] == "distrust_source" and r["family"] == "*"}
+        if not wild:
+            return []
+        lifted = []
+        for f in findings:
+            if f["kind"] != "competence":
+                continue
+            fam = f["value"].get("family")
+            for ctx_key, srcs in f["value"].get("by_source_in_shared_contexts", {}).items():
+                for src in wild:
+                    if src not in srcs:
+                        continue
+                    others = [k for k in srcs if k != src]
+                    a, b = srcs[src]
+                    ok_src = b >= 5 and wilson(a, b)[0] >= 0.5
+                    ok_other = any(srcs[o][1] >= 5 and wilson(*srcs[o])[0] >= 0.5 for o in others)
+                    if ok_src and ok_other:
+                        r = self.selector.revise(kind="trust_source", family=fam, source=src,
+                                                 reason=f"In {fam}, {src} agreed with {others} in the same situations "
+                                                        f"({ctx_key}).", evidence_ref=f["source"])
+                        if r["recorded"]:
+                            lifted.append({"action": "trust_source", "source": src, "family": fam})
+        return lifted
+
     def _remember_in_wisdom(self, session_uuid, f, d, uid, conclusion):
         """Brain 0.9 wisdom: a conclusion is a recurring pattern; an action taken on it is a repair attempt."""
         from ..wisdom import record_repair_attempt, update_loop_signature
@@ -686,6 +717,16 @@ class SelfKnowledge:
                                              reason=d["reason"], evidence_ref=ref)
                     actions.append({"action": "distrust_source", "source": src, "family": family,
                                     "recorded": r["recorded"]})
+                if self.generalize and self.selector is not None:
+                    fams = {x["family"] for x in self.selector.revisions
+                            if x["kind"] == "distrust_source" and x["source"] == src and x["family"] != "*"}
+                    if len(fams) >= 2:
+                        g = self.selector.revise(kind="distrust_source", family="*", source=src,
+                                                 reason=f"{src} was shown wrong in {len(fams)} task families: "
+                                                        f"{', '.join(sorted(fams))}", evidence_ref=ref)
+                        if g["recorded"]:
+                            actions.append({"action": "distrust_source_everywhere", "source": src,
+                                            "families": sorted(fams)})
                 if self.trust_model is not None:
                     t = self.trust_model.apply_evidence(
                         src, "contradiction_created",
