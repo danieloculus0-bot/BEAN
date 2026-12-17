@@ -28,6 +28,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import uuid
 import math
 import re
 import sqlite3
@@ -394,9 +395,43 @@ class SelfKnowledge:
                             "previous_level": prior_level, "value": f["value"], "source_ref": f["source"],
                             "hypothesis_id": hyp, "claim_id": claim.claim_id}, severity=severity)
             events += 1
-            changed.append({"key": f["key"], "level": f["level"], "previous_level": prior_level})
+            question = self._tend_garden(f, prior_level)
+            changed.append({"key": f["key"], "level": f["level"], "previous_level": prior_level,
+                            "uncertainty_id": question})
         return {"schema": SCHEMA, "findings": len(findings), "changed": changed, "events_logged": events,
                 "sources": sources}
+
+    _GARDEN_NS = uuid.UUID("6b1f6f0e-5f2b-4f37-9c55-0b8a2f1d7e11")
+    _OPTIONS = ("It does not work in this situation", "The situation changed after I learned it",
+                "The feedback I received was wrong", "It was transient (noise or a passing change)")
+
+    def _tend_garden(self, f, prior_level):
+        """A newly contradicted self-belief becomes an open question; recovery resolves it as transient."""
+        from .uncertainty_garden import UncertaintyGarden, UncertaintyRecord
+        if f.get("kind") not in ("competence", "lesson", "rule", "neural"):
+            return None
+        uid = str(uuid.uuid5(self._GARDEN_NS, f["key"]))
+        garden = UncertaintyGarden()
+        from ..memory.store import get_store
+        row = get_store().fetchone("SELECT status FROM uncertainty_records WHERE uncertainty_id=?", (uid,))
+        if f["level"] == "contradicted" and (row is None or row["status"] != "open"):
+            if row is not None:   # re-opened after an earlier resolution
+                get_store().execute("UPDATE uncertainty_records SET status='open' WHERE uncertainty_id=?", (uid,))
+                get_store().commit()
+                return uid
+            garden.plant(UncertaintyRecord(
+                question=f"Why was my belief contradicted? {f['text'][:300]}",
+                what_would_resolve_it=("Further verified outcomes in the same situation: sustained failure means "
+                                       "it does not work here; recovery means it was transient; a check of the "
+                                       "feedback source separates wrong labels from a changed situation."),
+                significance=0.8, uncertainty_id=uid), [(o, 0.25) for o in self._OPTIONS])
+            return uid
+        if row is not None and row["status"] == "open" and f["level"] in ("supported", "strongly_supported", "observed"):
+            opts = {o["interpretation"]: o["option_id"] for o in garden.options(uid)}
+            garden.resolve(uid, opts[self._OPTIONS[3]],
+                           f"Evidence recovered to {f['level']} ({f['source']}).")
+            return uid
+        return uid if row is not None else None
 
     def _mirror_hypothesis(self, session_uuid, f):
         """Keep a Brain 0.13 hypothesis in step with the evidence for this self-claim."""

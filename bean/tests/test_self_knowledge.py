@@ -199,3 +199,26 @@ def test_native_rules_are_known_as_taught_confirmed_or_refuted(core):
              for c in ModelStore().get_all_active() if c.key.startswith("self.skills.rule.")}
     assert rules["orchid/digit_desc"] == "evidence_level=hypothetical"        # taught, never tested
     assert rules["harbor/maximum"] == "evidence_level=contradicted"           # refuted by experience
+
+
+def test_contradiction_opens_one_question_and_recovery_resolves_it_as_transient(core):
+    from bean.cognition.uncertainty_garden import UncertaintyGarden
+    root, session = core
+    sel = MethodSelector(root / "sel.sqlite", court=True)
+    feed(sel, 150, lambda m, c, r: m == "costly" or bool(c["easy"]))
+    feed(sel, 80, lambda m, c, r: m == "costly", family="g", start=5000, seed=1)
+    sel.close()
+    sk = SelfKnowledge({"selector": root / "sel.sqlite"})
+    out = sk.sync(session)
+    uid = next(c["uncertainty_id"] for c in out["changed"] if c["key"] == "self.competence.cheap.g")
+    garden = UncertaintyGarden()
+    open_q = [q for q in garden.open_uncertainties() if q["uncertainty_id"] == uid]
+    assert len(open_q) == 1 and "contradicted" in open_q[0]["question"]
+    assert len(garden.options(uid)) == 4
+    sk.sync(session)                                   # restart / resync: no duplicate question
+    assert len([q for q in garden.open_uncertainties() if q["uncertainty_id"] == uid]) == 1
+    sk._tend_garden({"key": "self.competence.cheap.g", "kind": "competence", "level": "supported",
+                     "source": "selector:test@0"}, "contradicted")
+    assert uid not in [q["uncertainty_id"] for q in garden.open_uncertainties()]
+    chosen = [o for o in garden.options(uid) if o["weight"] == 1.0]
+    assert chosen and chosen[0]["interpretation"].startswith("It was transient")
