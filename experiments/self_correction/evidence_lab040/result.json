@@ -1,0 +1,35 @@
+{
+  "D1": {
+    "mean_diff": 2.3013,
+    "pass": true,
+    "seeds_better": 18
+  },
+  "D2": {
+    "mean_diff": 7.5345,
+    "pass": true,
+    "seeds_better": 20
+  },
+  "D3": {
+    "mean_reward_diff": -0.0063,
+    "pass": true,
+    "seeds_without_distrust": 20
+  },
+  "D4": {
+    "mean_reward_diff": 0.0,
+    "pass": true,
+    "seeds_without_revision": 20
+  },
+  "all_pass": true,
+  "drift_revisions": 20,
+  "drift_switch_latency_median": {
+    "corrected": 5.0,
+    "plain": 22.0
+  },
+  "drift_switch_never": {
+    "corrected": 0,
+    "plain": 0
+  },
+  "faulty_trust_mean": 0.42299999999999993,
+  "seeds": 20,
+  "wrong_feedback_revisions": 20
+}
