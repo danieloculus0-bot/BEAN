@@ -52,7 +52,7 @@ def step(sel, seed, world, fam, arch, i):
     return {"i": i, "method": m, "reward": reward, "analogy_kind": a and a["kind"]}
 
 
-def run(seed, world, work):
+def run(seed, world, work, relevance=False):
     train, test = families(seed, world, "T", 4), families(seed, world, "N", 2)
     path = work / f"train-{world}.sqlite"
     sel = MethodSelector(path, seed=seed, court=False)
@@ -66,11 +66,16 @@ def run(seed, world, work):
     for arm in ("none", "outcome", "structural"):
         p = work / f"{world}-{arm}.sqlite"
         shutil.copy(path, p)
-        s = MethodSelector(p, seed=seed, court=False, analogy=arm != "none")
+        s = MethodSelector(p, seed=seed, court=False, analogy=arm != "none",
+                           analogy_relevance=relevance and arm == "structural")
         if arm == "structural":
             for fam, d in test.items():
                 s.describe(fam, d["features"])
-            predictive = s.descriptions_predictive()["predictive"]
+            if relevance:
+                rel = s.relevant_features()
+                predictive = sorted(f for f, v in rel.items() if v["relevant"])
+            else:
+                predictive = s.descriptions_predictive()["predictive"]
         elif arm == "outcome":
             s.descriptions = {}          # descriptions ignored: outcome analogy only
         rows = {}
@@ -100,6 +105,9 @@ def evaluate(paths):
            "G2": {"seeds_better": sum(d > 0 for d in g2), "mean_diff": round(statistics.fmean(g2), 4),
                   "pass": sum(d > 0 for d in g2) >= 16},
            "G3": {"null_mean_diff": round(statistics.fmean(g3), 4), "pass": statistics.fmean(g3) >= -0.5},
+           "relevant_features": {w: {f: sum(f in (r["worlds"][w]["descriptions_predictive"] or [])
+                                            for r in runs if isinstance(r["worlds"][w]["descriptions_predictive"], list))
+                                        for f in ("periodic", "tight", "vendor")} for w in ("descriptive", "null")},
            "descriptions_judged_predictive": {
                "descriptive": sum(bool(r["worlds"]["descriptive"]["descriptions_predictive"]) for r in runs),
                "null": sum(bool(r["worlds"]["null"]["descriptions_predictive"]) for r in runs)}}
@@ -112,6 +120,7 @@ def main():
     p.add_argument("--seeds", default=",".join(str(i) for i in range(1, 21)))
     p.add_argument("--output", default=str(HERE / "evidence_lab042"))
     p.add_argument("--evaluate", action="store_true")
+    p.add_argument("--relevance", action="store_true", help="Lab043: learn which description features matter")
     a = p.parse_args()
     out = Path(a.output)
     out.mkdir(parents=True, exist_ok=True)
@@ -123,7 +132,8 @@ def main():
     for s in [int(x) for x in a.seeds.split(",")]:
         with tempfile.TemporaryDirectory() as tmp:
             r = {"schema": SCHEMA, "seed": s, "preregistration": "experiments/analogy/PREREGISTRATION_LAB042.md",
-                 "worlds": {w: run(s, w, Path(tmp)) for w in ("descriptive", "null")}}
+                 "relevance": a.relevance,
+                 "worlds": {w: run(s, w, Path(tmp), a.relevance) for w in ("descriptive", "null")}}
         (out / f"seed{s}.json").write_text(json.dumps(r, sort_keys=True))
         print(s, r["worlds"]["descriptive"]["descriptions_predictive"], r["worlds"]["null"]["descriptions_predictive"],
               flush=True)

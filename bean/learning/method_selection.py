@@ -47,8 +47,9 @@ def _key(context):
 
 class MethodSelector:
     def __init__(self, path, *, correct=10.0, wrong=-20.0, prior_strength=2.0, seed=0,
-                 court=True, family_strength=6.0, analogy=False, analogy_factor=3.0):
+                 court=True, family_strength=6.0, analogy=False, analogy_factor=3.0, analogy_relevance=False):
         self.analogy, self.analogy_factor = bool(analogy), float(analogy_factor)
+        self.analogy_relevance = bool(analogy_relevance)
         self.family_strength = float(family_strength)
         self.journal = Journal(path)
         self.correct, self.wrong = float(correct), float(wrong)
@@ -273,10 +274,53 @@ class MethodSelector:
         self._desc_cache = (key, result)
         return result
 
+    def _loo_gain(self, groups):
+        """Leave-one-out log-likelihood gain of 'families in my group' over pooled rates, summed over known families."""
+        gain = 0.0
+        for f, peers in groups.items():
+            if not peers:
+                continue
+            for (m, k, fam), (s, fl) in self.ctxfam.items():
+                if fam != f:
+                    continue
+                cs, cf = self.ctx.get((m, k), (0, 0))
+                pooled = (cs - s + 1.0) / (cs - s + cf - fl + 2.0)
+                ns = sum(self.ctxfam.get((m, k, o), (0, 0))[0] for o in peers)
+                nf = sum(self.ctxfam.get((m, k, o), (0, 0))[1] for o in peers)
+                near = (ns + 1.0) / (ns + nf + 2.0)
+                gain += s * (math.log(near) - math.log(pooled)) + fl * (math.log(1 - near) - math.log(1 - pooled))
+        return gain
+
+    def relevant_features(self):
+        """Description features whose shared value predicts known families' outcomes (leave-one-out BF >= factor)."""
+        key = ("rel", len(self._history), len(self.descriptions), len(self.revisions))
+        if getattr(self, "_rel_cache", None) and self._rel_cache[0] == key:
+            return self._rel_cache[1]
+        known = self._known()
+        features = sorted({k for f in known for k in self.descriptions[f]})
+        out = {}
+        for feat in features:
+            groups = {f: [o for o in known if o != f and feat in self.descriptions[o]
+                          and self.descriptions[o][feat] == self.descriptions[f].get(feat)] for f in known}
+            bf = math.exp(max(min(self._loo_gain(groups), 700.0), -700.0))
+            out[feat] = {"bayes_factor": bf, "relevant": len(known) >= 3 and bf >= self.analogy_factor}
+        self._rel_cache = (key, out)
+        return out
+
     def structural_analog(self, family):
         """Known families whose descriptions match this one best, if descriptions have proven predictive."""
         if family not in self.descriptions:
             return None
+        if self.analogy_relevance:
+            rel = [f for f, v in self.relevant_features().items() if v["relevant"]]
+            if not rel:
+                return None
+            mine = self.descriptions[family]
+            nbrs = [o for o in self._known() if o != family
+                    and all(self.descriptions[o].get(f) == mine.get(f) for f in rel)]
+            if not nbrs:
+                return None
+            return {"kind": "structural", "families": nbrs, "relevant_features": rel}
         check = self.descriptions_predictive()
         if not check["predictive"]:
             return None

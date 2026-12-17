@@ -391,3 +391,22 @@ def test_analogy_names_the_family_a_new_one_behaves_like(tmp_path):
     plain = MethodSelector(tmp_path / "a.sqlite", court=False)
     assert plain.posterior("cheap", {"hard": 0}, "new")["analogy"] is None
     sel.close(); plain.close()
+
+
+def test_relevance_learning_ignores_an_irrelevant_feature(tmp_path):
+    sel = MethodSelector(tmp_path / "r.sqlite", court=False, analogy=True, analogy_relevance=True)
+    import itertools
+    for j, (kind, noise) in enumerate(itertools.product((0, 1), (0, 1, 0, 1))):
+        fam = f"f{j}"
+        sel.describe(fam, {"kind": kind, "noise": noise})
+        for i in range(20):
+            ctx = {"easy": 1}
+            sel.record(trial_id=f"{fam}-{i}", context=ctx, method="cheap", family=fam, correct=bool(kind),
+                       cost=1, reward=0, predicted=sel.predict(ctx, COSTS, family=fam))
+    rel = sel.relevant_features()
+    assert rel["kind"]["relevant"] and not rel["noise"]["relevant"]
+    sel.describe("new", {"kind": 0, "noise": 1})
+    a = sel.structural_analog("new")
+    assert a and a["relevant_features"] == ["kind"]
+    assert sel.posterior("cheap", {"easy": 1}, "new")["p_success"] < 0.3
+    sel.close()
