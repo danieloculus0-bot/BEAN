@@ -36,6 +36,7 @@ from bean.optimization.autodev import Journal
 
 OBJECTIVE = "bean.method_selection.trial.v1"
 REVISION = "bean.method_selection.revision.v1"
+DESCRIPTION = "bean.method_selection.description.v1"
 SCHEMA = "bean.method_selection.v1"
 ASK = "ask"
 
@@ -55,6 +56,8 @@ class MethodSelector:
         self.rng = random.Random(f"method-selection:{seed}")
         self.court = court
         self.revisions = []
+        self.descriptions = {}
+        self._desc_cache = None
         self._history = []
         self._reset()
         for event in self.journal.events():
@@ -64,6 +67,8 @@ class MethodSelector:
             elif event.get("objective") == REVISION:
                 self.revisions.append(event)
                 self._rebuild()
+            elif event.get("objective") == DESCRIPTION:
+                self.descriptions[event["family"]] = event["features"]
 
     def _reset(self):
         self.ctx = {}        # (method, context_key) -> [successes, failures]
@@ -165,6 +170,14 @@ class MethodSelector:
                 if ss + fs:
                     m1 = (ss + a) / (ss + fs + a + b)
                     strength = min(ss + fs + a + b, self.family_strength)
+            elif self.analogy:
+                source = self.structural_analog(family)
+                if source:
+                    ss = sum(self.ctxfam.get((method, k, f), (0, 0))[0] for f in source["families"])
+                    fs = sum(self.ctxfam.get((method, k, f), (0, 0))[1] for f in source["families"])
+                    if ss + fs:
+                        m1 = (ss + a) / (ss + fs + a + b)
+                        strength = min(ss + fs + a + b, self.family_strength)
             A, B = sf + strength * m1, ff + strength * (1 - m1)
         mean = A / (A + B)
         sd = math.sqrt(A * B / ((A + B) ** 2 * (A + B + 1.0)))
@@ -207,7 +220,71 @@ class MethodSelector:
         bf = math.exp(min(best[0] - base, 700.0))
         if bf < self.analogy_factor:
             return None
-        return {"family": best[1], "bayes_factor": round(bf, 3), "outcomes": n}
+        return {"kind": "outcome", "family": best[1], "bayes_factor": round(bf, 3), "outcomes": n}
+
+    # ------------------------------------------------------ descriptions
+    def describe(self, family, features):
+        """Record what a task family looks like before any outcome (a journal entry; re-describing is a no-op)."""
+        if not isinstance(features, dict) or not features:
+            raise ValueError("features must be a nonempty dict")
+        features = {str(k): v for k, v in sorted(features.items())}
+        if self.descriptions.get(family) == features:
+            return {"recorded": False, "duplicate": True}
+        event = {"objective": DESCRIPTION, "iteration": len(self.descriptions), "family": family,
+                 "features": features}
+        tip = self.journal.append(event)
+        self.descriptions[family] = features
+        return {"recorded": True, "journal_tip": tip}
+
+    def _known(self):
+        return sorted({f for (_, _, f) in self.ctxfam} & set(self.descriptions))
+
+    def _neighbours(self, family, among):
+        mine = self.descriptions[family]
+        scored = [(sum(self.descriptions[o].get(k) == v for k, v in mine.items()), o) for o in among if o != family]
+        if not scored:
+            return [], 0
+        top = max(sc for sc, _ in scored)
+        return [o for sc, o in scored if sc == top], top
+
+    def descriptions_predictive(self):
+        """Leave-one-out: do description neighbours predict each known family better than pooled experience?"""
+        key = (len(self._history), len(self.descriptions), len(self.revisions))
+        if self._desc_cache and self._desc_cache[0] == key:
+            return self._desc_cache[1]
+        known = self._known()
+        gain = 0.0
+        for f in known:
+            nbrs, _ = self._neighbours(f, known)
+            if not nbrs:
+                continue
+            for (m, k, fam), (s, fl) in self.ctxfam.items():
+                if fam != f:
+                    continue
+                cs, cf = self.ctx.get((m, k), (0, 0))
+                pooled = (cs - s + 1.0) / (cs - s + cf - fl + 2.0)
+                ns = sum(self.ctxfam.get((m, k, o), (0, 0))[0] for o in nbrs)
+                nf = sum(self.ctxfam.get((m, k, o), (0, 0))[1] for o in nbrs)
+                near = (ns + 1.0) / (ns + nf + 2.0)
+                gain += s * (math.log(near) - math.log(pooled)) + fl * (math.log(1 - near) - math.log(1 - pooled))
+        bf = math.exp(max(min(gain, 700.0), -700.0))
+        result = {"predictive": len(known) >= 3 and bf >= self.analogy_factor, "bayes_factor": bf,
+                  "families": len(known)}
+        self._desc_cache = (key, result)
+        return result
+
+    def structural_analog(self, family):
+        """Known families whose descriptions match this one best, if descriptions have proven predictive."""
+        if family not in self.descriptions:
+            return None
+        check = self.descriptions_predictive()
+        if not check["predictive"]:
+            return None
+        nbrs, overlap = self._neighbours(family, self._known())
+        if not nbrs:
+            return None
+        return {"kind": "structural", "families": nbrs, "matching_features": overlap,
+                "description_bayes_factor": round(min(check["bayes_factor"], 1e12), 3)}
 
     def expected_cost(self, method, declared):
         return declared if declared is not None else (
