@@ -19,7 +19,7 @@ HERE = Path(__file__).resolve().parent
 SCHEMA = "bean.lab046.patterns.v1"
 
 
-def run_arm(seed, world, patterns, work):
+def run_arm(seed, world, patterns, work, own_methods=False):
     init_store(str(work / f"{world}-{patterns}.sqlite3"))
     bootstrap_identity()
     session = begin_session()
@@ -37,14 +37,17 @@ def run_arm(seed, world, patterns, work):
         for i in range(60):
             ctx = {"kind": i % 2}
             p_fast = (0.95 if i < change else 0.05) if drifting else 0.85
-            truth = {"fast": p_fast, "careful": 0.95}
-            m, plan = sel.choose(ctx, COSTS, family=fam, explore=True)
+            fastm = f"fast_{fam}" if own_methods else "fast"     # Lab047: each family's own quick tool
+            truth = {fastm: p_fast, "careful": 0.95}
+            costs = {fastm: 1.0, "careful": 6.0, ASK: None}
+            spent = {fastm: 1.0, "careful": 6.0, ASK: SPENT[ASK]}
+            m, plan = sel.choose(ctx, costs, family=fam, explore=True)
             if m == ASK:
-                ok, reward = None, -SPENT[ASK]
+                ok, reward = None, -spent[ASK]
             else:
-                ok = draw(seed, world, fam, i, m) < truth[m]
-                reward = (10.0 if ok else -20.0) - SPENT[m]
-            sel.record(trial_id=f"{fam}-{i}", context=ctx, method=m, family=fam, correct=ok, cost=SPENT[m],
+                ok = draw(seed, world, fam, i, "fast" if m == fastm else m) < truth[m]
+                reward = (10.0 if ok else -20.0) - spent[m]
+            sel.record(trial_id=f"{fam}-{i}", context=ctx, method=m, family=fam, correct=ok, cost=spent[m],
                        reward=reward, predicted=plan)
             rows.append({"family": fam, "i": i, "method": m, "reward": reward})
             surprising = ok is False and (plan["methods"][m].get("p_success") or 0) >= 0.8
@@ -61,10 +64,11 @@ def run_arm(seed, world, patterns, work):
             "expects_change_at_end": expects}
 
 
-def run_seed(seed):
+def run_seed(seed, own_methods=False):
     with tempfile.TemporaryDirectory() as tmp:
         return {"schema": SCHEMA, "seed": seed, "preregistration": "experiments/self_correction/PREREGISTRATION_LAB046.md",
-                "worlds": {w: {arm: run_arm(seed, w, arm == "patterns", Path(tmp)) for arm in ("none", "patterns")}
+                "worlds": {w: {arm: run_arm(seed, w, arm == "patterns", Path(tmp), own_methods)
+                               for arm in ("none", "patterns")}
                            for w in ("change", "stationary")}}
 
 
@@ -108,6 +112,7 @@ def main():
     p.add_argument("--seeds", default=",".join(str(i) for i in range(1, 21)))
     p.add_argument("--output", default=str(HERE / "evidence_lab046"))
     p.add_argument("--evaluate", action="store_true")
+    p.add_argument("--own-methods", action="store_true", help="Lab047: each family has its own quick method")
     a = p.parse_args()
     out = Path(a.output)
     out.mkdir(parents=True, exist_ok=True)
@@ -117,7 +122,7 @@ def main():
         print(json.dumps(res, indent=2, sort_keys=True))
         return
     for s in [int(x) for x in a.seeds.split(",")]:
-        (out / f"seed{s}.json").write_text(json.dumps(run_seed(s), sort_keys=True))
+        (out / f"seed{s}.json").write_text(json.dumps(run_seed(s, a.own_methods), sort_keys=True))
         print(s, flush=True)
 
 
