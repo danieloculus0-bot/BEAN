@@ -350,9 +350,9 @@ def main():
                                       selector_db=sk_sources["selector"],
                                       attach_store=True, selector=sk_selector, self_knowledge=self_knowledge,
                                       session_uuid=session_uuid)
-            inbox.register("core_ask", lambda msg, _: core_interface.ask(msg.sender, **msg.args))
-            inbox.register("core_tell", lambda msg, _: core_interface.tell(msg.sender, **msg.args))
-            inbox.register("core_know", lambda msg, _: core_interface.know(msg.sender, **msg.args))
+            from bean.interface.core import inbox_handler
+            for op in ("ask", "tell", "know"):
+                inbox.register(f"core_{op}", inbox_handler(core_interface, op))
         register_self_knowledge_handlers(inbox, self_knowledge, lambda: session_uuid)
         ctx["self_knowledge"] = self_knowledge
         try:

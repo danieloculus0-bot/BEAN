@@ -316,7 +316,7 @@ class BeanCore:
         return {"interface": INTERFACE, "decision_id": decision_id, "task_kind": kind,
                 "choice": self._describe_choice(chosen, info),
                 "alternatives": [self._describe_choice(m, i) for m, i in plan["methods"].items() if m != chosen],
-                "reasons": self._reasons(kind, chosen, best, info),
+                "reasons": self._reasons(kind, chosen, best, info, plan),
                 **proactive}
 
     @staticmethod
@@ -329,10 +329,19 @@ class BeanCore:
                         "analogy": info.get("analogy")})
         return out
 
-    def _reasons(self, kind, chosen, best, info):
+    def _reasons(self, kind, chosen, best, info, plan=None):
         r = []
         if chosen == ASK:
-            r.append("No method's expected value beats asking a person in this situation.")
+            others = {m: i for m, i in (plan or {}).get("methods", {}).items() if m != ASK}
+            if others:
+                top = max(others, key=lambda m: others[m]["expected_utility"])
+                t = others[top]
+                r.append(f"Escalating: the best method, {top}, has estimated success {t['p_success']:.2f} from "
+                         f"{t.get('family_context_trials', 0)} verified outcome(s) here (expected value "
+                         f"{t['expected_utility']:.1f}), below the cost of asking a person "
+                         f"({-plan['methods'][ASK]['expected_utility']:.1f}).")
+            else:
+                r.append("No method is offered; asking a person.")
         else:
             n = info.get("family_context_trials", 0)
             r.append(f"{chosen}: estimated success {info['p_success']:.2f} from {n} verified outcome(s) in {kind} "
@@ -554,6 +563,33 @@ class BeanCore:
         return {"interface": INTERFACE, "version": VERSION, "core_db": str(self.core_db),
                 "selector_db": str(self.selector_db), "selector_digest": self.selector.digest(),
                 "session_uuid": self.session_uuid}
+
+
+def inbox_handler(core, operation):
+    """CommandInbox handler for core_ask / core_tell / core_know. The sender must be a registered app. The
+    answer (or refusal) is written to ``<inbox>/replies/<request file stem>.json`` so file-based applications
+    (the Bridge, EZ-FEA's transport) can read their decision id; the inbox itself is unchanged."""
+    def handle(msg, _session):
+        try:
+            result = getattr(core, operation)(msg.sender, **msg.args)
+        except InterfaceError as exc:
+            result = {"interface": INTERFACE, "error": {"code": exc.code, "message": str(exc)}}
+            _reply(msg, result)
+            raise
+        _reply(msg, result)
+        return result
+    return handle
+
+
+def _reply(msg, result):
+    if not getattr(msg, "path", None):
+        return
+    replies = Path(msg.path).parent / "replies"
+    replies.mkdir(exist_ok=True)
+    target = replies / f"{Path(msg.path).stem}.json"
+    tmp = target.with_suffix(".tmp")
+    tmp.write_text(json.dumps(result, sort_keys=True, default=str), encoding="utf-8")
+    os.replace(tmp, target)
 
 
 def wilson_interval(s, n):

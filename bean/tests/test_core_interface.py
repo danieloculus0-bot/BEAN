@@ -193,3 +193,22 @@ def test_mcp_tools(tmp_path, monkeypatch):
     t = server.bean_tell(decision_id=d["decision_id"], success=True, source="engineer")
     assert t["recorded"] and server.bean_know(decision_id=d["decision_id"])["told_by"] == "claude"
     sys.modules.pop("integrations.chatgpt.server", None)
+
+
+def test_command_inbox_transport_writes_replies(core, tmp_path):
+    from bean.interface.core import inbox_handler
+    from bean.runtime.inbox import CommandInbox
+    inbox = CommandInbox(tmp_path / "inbox")
+    for op in ("ask", "tell", "know"):
+        inbox.register(f"core_{op}", inbox_handler(core, op))
+    p = inbox.drop("core_ask", {"task_kind": "bar", "situation": {"taper": "none"}, "options": {"quick": 1.0}},
+                   sender="ez-fea")
+    bad = inbox.drop("core_ask", {"task_kind": "bar", "situation": {}, "options": {"quick": 1.0}}, sender="intruder")
+    inbox.poll(core.session_uuid)
+    reply = json.loads((tmp_path / "inbox" / "replies" / f"{p.stem}.json").read_text())
+    assert reply["decision_id"].startswith("dec_")
+    refused = json.loads((tmp_path / "inbox" / "replies" / f"{bad.stem}.json").read_text())
+    assert refused["error"]["code"] == "unauthorized_app"
+    t = inbox.drop("core_tell", {"decision_id": reply["decision_id"], "success": True}, sender="ez-fea")
+    inbox.poll(core.session_uuid)
+    assert json.loads((tmp_path / "inbox" / "replies" / f"{t.stem}.json").read_text())["recorded"] is True
