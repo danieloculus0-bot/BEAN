@@ -1,16 +1,16 @@
 {
-  "boots": 133,
+  "boots": 134,
   "consciousness_proven": false,
   "databases": {
     "core": {
-      "archive": "bean_memory.sqlite3.gz.g00133",
-      "bytes": 23461888,
-      "sha256": "246ae682eb8aa763b9d231d48af0086e114fd45f606c1d2d6e094e21e56bbfca"
+      "archive": "bean_memory.sqlite3.gz.g00134",
+      "bytes": 23613440,
+      "sha256": "e92896d5f40017e8e8ac578ef7fdb914b3debd5c36744ff1cfe5a1441c61cb1c"
     },
     "reasoning": {
-      "archive": "bean_reasoning.sqlite3.gz.g00133",
-      "bytes": 11010048,
-      "sha256": "e62bb88b515bd129d5b5fb82d307651016d8840ae2ba3ecbae9519dd915edf2a"
+      "archive": "bean_reasoning.sqlite3.gz.g00134",
+      "bytes": 11108352,
+      "sha256": "33ea5580a046c30f76bf47bece0a76259e35402365560ce47669ef67d42202fc"
     }
   },
   "digital_learning": {
@@ -18,7 +18,7 @@
     "blind_cases_total": 144,
     "candidate_correct_total": 144,
     "candidate_minus_grammar_matched_correct_total": 0,
-    "candidate_minus_passive_correct_total": 48,
+    "candidate_minus_passive_correct_total": 0,
     "families": {
       "channel": {
         "abstentions": {
@@ -36,14 +36,14 @@
           "passive": 48,
           "shuffled": 0
         },
-        "evaluation_sha256": "77723afeafd16c9a2758a8d214255cb13189b9ee697ca9891db0f1c1058b650f",
+        "evaluation_sha256": "44ea32427ae1b044b4498da13dab5869d4216e1e2a5ea79855e7348fac6d9fd1",
         "hypothesis_grammar_expanded": false,
         "incomplete_fields": {},
-        "learning_receipt_id": "8cd12ef778e29cf76d035a4e8091fdc12cc62465cd2e0a25912a657849635dfc",
+        "learning_receipt_id": "5152d2b71f15631b78f652d5d2ef8a449aca98093a49e125546a5a337b68b9eb",
         "learning_status": "provisional_rule",
         "learning_strategy": "revise_prior_rule_from_fresh_feedback",
         "prior_generation_transfer_attempted": 48,
-        "prior_generation_transfer_correct": 22,
+        "prior_generation_transfer_correct": 0,
         "revision_decision": "updated_from_fresh_feedback"
       },
       "difference": {
@@ -51,7 +51,7 @@
           "candidate": 0,
           "grammar_matched": 0,
           "memory_ablated": 0,
-          "passive": 48,
+          "passive": 0,
           "shuffled": 48
         },
         "correct": {
@@ -59,17 +59,17 @@
           "candidate": 48,
           "grammar_matched": 48,
           "memory_ablated": 48,
-          "passive": 0,
+          "passive": 48,
           "shuffled": 0
         },
-        "evaluation_sha256": "299e549d291543a0f6d7ea6a6ed884477c24a4bb44de2cba2eaa5c7032a4ef27",
+        "evaluation_sha256": "ef716f710283bc4c5d8a5f356e2e401fcd7f740cb9c18ab24da9439f4b2fd11f",
         "hypothesis_grammar_expanded": false,
         "incomplete_fields": {},
-        "learning_receipt_id": "737a3a6b18bfcc803581290ef35bef4791de0fd254e90139a1d295a7ed0c457a",
+        "learning_receipt_id": "217efc9d16ff7c57e81b8b2afca0173dbbbfe23508380da7a43a807f8f18aeb7",
         "learning_status": "provisional_rule",
         "learning_strategy": "revise_prior_rule_from_fresh_feedback",
         "prior_generation_transfer_attempted": 48,
-        "prior_generation_transfer_correct": 15,
+        "prior_generation_transfer_correct": 32,
         "revision_decision": "updated_from_fresh_feedback"
       },
       "parity": {
@@ -88,41 +88,41 @@
           "passive": 48,
           "shuffled": 0
         },
-        "evaluation_sha256": "8dea3e6ff391ad4711342ec8770e8ea77c1c027804b8323c45051cbb549349c4",
+        "evaluation_sha256": "2a533da7a6b45131ed1c6410bb24bf3d07053ecbc394a02efef88a0b298475db",
         "hypothesis_grammar_expanded": true,
         "incomplete_fields": {},
-        "learning_receipt_id": "ec37e757aaf0a49b5d7e6c80e13fef591730ef6df912c9d382732241900cccdd",
+        "learning_receipt_id": "eb94da880c8ee8dad40a7ecb2b4f68b645b36ecec0b00952f9bd791f555ad0a0",
         "learning_status": "provisional_rule",
         "learning_strategy": "revise_prior_rule_from_fresh_feedback",
         "prior_generation_transfer_attempted": 48,
-        "prior_generation_transfer_correct": 26,
+        "prior_generation_transfer_correct": 30,
         "revision_decision": "updated_from_fresh_feedback"
       }
     },
-    "generation": 133,
+    "generation": 134,
     "grammar_matched_correct_total": 144,
     "independently_audited": false,
     "memory_ablated_correct_total": 96,
     "memory_specific_advantage_observed": false,
     "new_evaluation": true,
-    "passive_correct_total": 96,
+    "passive_correct_total": 144,
     "schema": "bean.github.digital_feedback.v1",
     "scope": "synthetic_numeric_control_not_general_intelligence",
     "shuffled_correct_total": 0,
-    "source_evidence_sha256": "aa9d1cf2387bda0c6fbbda8ebe24ff865fd2713b1fadfc6a8c205a668b8a919a",
-    "source_sha": "56d1504688eaf83cd96d80f11982d73adce55ca5"
+    "source_evidence_sha256": "0dc33bcb7e2421e166e95137f0ecebb6151b1c1fa1be78768c46f71880f16701",
+    "source_sha": "0e07fa39b276b3671d5c6bc07fa05f8d65593143"
   },
-  "events": 4494,
-  "generation": 133,
+  "events": 4528,
+  "generation": 134,
   "github_run_attempt": "1",
-  "github_run_id": "50252993397",
+  "github_run_id": "50320371183",
   "model_weights_trained": false,
-  "previous_receipt_sha256": "a11e6d705eb76cebe13db9653707688d1efa0f33437d8d35c21002dc614bd0fa",
+  "previous_receipt_sha256": "5a682611fede3e201816c642570140722222fa77fb40f3912b4e8e27f5ab1ba9",
   "processed_digital_commands": 2,
-  "receipt_sha256": "5a682611fede3e201816c642570140722222fa77fb40f3912b4e8e27f5ab1ba9",
+  "receipt_sha256": "c9a7c4fbc3fa87dff5aefaa8bbb0aec9384925f43f62a341f1082a764eeaab89",
   "schema": "bean.github.invoke.v1",
   "scope": "synthetic digital Core runtime and restart continuity, not subjective experience",
-  "source_sha": "56d1504688eaf83cd96d80f11982d73adce55ca5",
+  "source_sha": "0e07fa39b276b3671d5c6bc07fa05f8d65593143",
   "synthetic_only": true,
   "ticks": 12
 }
